@@ -1053,13 +1053,7 @@ function getFilteredEntries() {
       if (e.t.toLowerCase().indexOf(q)<0 && (e.d||'').toLowerCase().indexOf(q)<0 &&
           (e.c1||'').toLowerCase().indexOf(q)<0 && (e.c2||'').toLowerCase().indexOf(q)<0 &&
           (e.c3||'').toLowerCase().indexOf(q)<0) continue;
-      // 精确标题命中(如图谱点知识点跳转)不受"必须已挂教材"限制
-      const _exactHit = (e.t || '').trim() === (st.q || '').trim();
-      if (!_exactHit) {
-        // 只检索已关联到教材小节的 KP
-        buildKpLocIndex();
-        if (!(kpLocIndex[(e.t || '').trim()] || []).length) continue;
-      }
+      // 未关联教材的知识点也参与检索(只是不会出现在左侧教材定位里)
     }
     out.push(e);
   }
@@ -1284,7 +1278,7 @@ function renderResults() {
 
   // Info
   const pts = ['共 <strong>'+fil.length+'</strong> 条知识'];
-  if (st.q) pts.push('搜索: "'+esc(st.q)+'" <span style="font-weight:500;color:var(--text-muted)">(仅检索已关联教材的知识点)</span>');
+  if (st.q) pts.push('搜索: "'+esc(st.q)+'"');
   if (st.m && st.m!=='中考数学') pts.push(st.m);
   if (st.c1 && st.m!=='中考数学') pts.push(st.c1+(st.c2?' → '+st.c2:''));
   if (st.loc) {
@@ -1301,7 +1295,7 @@ function renderResults() {
 
   // Empty state
   if (fil.length === 0) {
-    const tip = st.q ? '<p style="font-size:13px;color:var(--text-muted);margin-top:8px">当前检索仅包含已挂到教材章节小节的 KP，备注不参与检索</p>' : '';
+    const tip = st.q ? '<p style="font-size:13px;color:var(--text-muted);margin-top:8px">可以换个关键词试试；备注不参与检索</p>' : '';
     document.getElementById('rs').innerHTML = '<div class="em"><div class="e">🔍</div><h3>没有找到匹配的知识</h3>'+tip+'</div>';
     return;
   }
