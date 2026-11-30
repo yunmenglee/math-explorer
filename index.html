@@ -1036,9 +1036,13 @@ function getFilteredEntries() {
       if (e.t.toLowerCase().indexOf(q)<0 && (e.d||'').toLowerCase().indexOf(q)<0 &&
           (e.c1||'').toLowerCase().indexOf(q)<0 && (e.c2||'').toLowerCase().indexOf(q)<0 &&
           (e.c3||'').toLowerCase().indexOf(q)<0) continue;
-      // 只检索已关联到教材小节的 KP
-      buildKpLocIndex();
-      if (!(kpLocIndex[(e.t || '').trim()] || []).length) continue;
+      // 精确标题命中(如图谱点知识点跳转)不受"必须已挂教材"限制
+      const _exactHit = (e.t || '').trim() === (st.q || '').trim();
+      if (!_exactHit) {
+        // 只检索已关联到教材小节的 KP
+        buildKpLocIndex();
+        if (!(kpLocIndex[(e.t || '').trim()] || []).length) continue;
+      }
     }
     out.push(e);
   }
@@ -1468,6 +1472,7 @@ function randomKnowledge() {
 // ===== KNOWLEDGE GRAPH (D3.js) =====
 let graphActive = false;
 let graphBuilt = false;
+let graphExpanded = new Set();   // 已展开的 c2 节点 key
 
 function toggleGraph() {
   graphActive = !graphActive;
@@ -1482,7 +1487,7 @@ function toggleGraph() {
     const parent = results.parentNode;
     parent.insertBefore(graphContainer, results);
     results.style.display = 'none';
-    if (!graphBuilt) setTimeout(buildGraph, 100);
+    setTimeout(buildGraph, 60);   // 每次打开都按当前筛选重建
     document.querySelector('[onclick*="toggleGraph"]').textContent = '📇 卡片';
   } else {
     results.style.display = '';
@@ -1494,28 +1499,46 @@ function toggleGraph() {
 function buildGraph() {
   if (!D || !D.length || typeof d3 === 'undefined') return;
 
-  // Build tree: module → c1 → c2
+  // 跟随当前筛选/搜索:只用当前筛选结果构图
+  const base = (typeof getFilteredEntries === 'function') ? getFilteredEntries() : D;
+  const container = document.getElementById('graphSvg');
+  if (!container) return;
+  container.innerHTML = '';
+  const legendEl = document.getElementById('graphLegend');
+  if (graphActive && base.length === 0) {
+    container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:13px">当前筛选下没有知识点</div>';
+    if (legendEl) legendEl.innerHTML = '';
+    return;
+  }
+
+  // 构建树: 学段 → 一级分类 → 二级分类 → (展开时)知识点
   const treeData = { name: '数学探索中心', children: [] };
   const moduleMap = {};
-
-  for (const e of D) {
-    const m = e.m || '其他', c1 = e.c1 || '未分类', c2 = e.c2 || '';
+  const c2Entries = {};
+  for (const e of base) {
+    const m = e.m || '其他', c1 = e.c1 || '未分类', c2 = e.c2 || '（未分二级）';
     if (!moduleMap[m]) moduleMap[m] = { name: m, children: [], _count: 0 };
     moduleMap[m]._count++;
     let n1 = moduleMap[m].children.find(c => c.name === c1);
     if (!n1) { n1 = { name: c1, children: [], _count: 0 }; moduleMap[m].children.push(n1); }
     n1._count++;
-    if (c2) {
-      let n2 = n1.children.find(s => s.name === c2);
-      if (!n2) { n2 = { name: c2, children: [], _count: 0 }; n1.children.push(n2); }
-      n2._count++;
-    }
+    let n2 = n1.children.find(c => c.name === c2);
+    if (!n2) { n2 = { name: c2, children: [], _count: 0 }; n1.children.push(n2); }
+    n2._count++;
+    const key = m + '/' + c1 + '/' + c2;
+    (c2Entries[key] = c2Entries[key] || []).push(e);
   }
-
   for (const mod of Object.values(moduleMap)) {
     for (const c1 of mod.children) {
       c1.children.sort((a, b) => b._count - a._count);
-      if (c1.children.length > 8) c1.children = c1.children.slice(0, 8);
+      if (c1.children.length > 12) c1.children = c1.children.slice(0, 12);
+      // 已展开的二级分类挂上知识点叶子
+      for (const c2 of c1.children) {
+        const key = mod.name + '/' + c1.name + '/' + c2.name;
+        if (!graphExpanded.has(key)) continue;
+        const list = (c2Entries[key] || []).slice(0, 16);
+        c2.children = list.map((e, idx) => ({ name: e.t, _entry: e, _count: 1, _uid: key + '#' + idx }));
+      }
     }
     mod.children.sort((a, b) => b._count - a._count);
   }
@@ -1524,18 +1547,13 @@ function buildGraph() {
   const modColors = { '小学': '#f97316', '初中': '#22c55e', '中考数学': '#a855f7', '其他': '#64748b' };
   const modLabels = { '小学': '🎒 小学', '初中': '📐 初中', '中考数学': '🎯 中考', '其他': '其他' };
 
-  const container = document.getElementById('graphSvg');
-  if (!container) return;
-  container.innerHTML = '';
-
   const W = container.clientWidth || 800;
   const H = Math.max(500, window.innerHeight * 0.65);
 
-  const legendEl = document.getElementById('graphLegend');
   if (legendEl) {
     legendEl.innerHTML = Object.entries(modColors).map(([k, v]) =>
       `<span class="gl-item" style="background:${v}22;color:${v}">${modLabels[k] || k}</span>`
-    ).join('');
+    ).join('') + `<span class="gl-item" style="background:var(--tag-bg);color:var(--text-muted)">共 ${base.length} 条 · 点分类展开 · 点知识点跳转</span>`;
   }
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H).attr('viewBox', [0, 0, W, H]);
@@ -1543,27 +1561,37 @@ function buildGraph() {
   const root = d3.hierarchy(treeData);
   const nodes = root.descendants(), links = root.links();
 
-  function nodeId(d) { return d.ancestors().reverse().slice(1).map(n => n.data.name).join('/'); }
+  function nodeId(d) {
+    if (d.depth === 4 && d.data._uid) return 'leaf:' + d.data._uid;
+    return d.ancestors().reverse().slice(1).map(n => n.data.name).join('/');
+  }
 
-  const showNodes = nodes.filter(n => n.depth === 0 || n.depth === 1 || n.depth === 2 ||
-    (n.depth === 3 && n.parent && n.parent.children.indexOf(n) < 4));
+  // 全部展示(root/学段/一级/二级),展开的二级节点下面的知识点叶子也展示
+  const showNodes = nodes.filter(n => n.depth <= 3 || (n.depth === 4 && graphExpanded.has(modulePath(n))));
+  function modulePath(d) {
+    // d.depth===4 时: root/module/c1/c2/leaf
+    const parts = d.ancestors().reverse().map(x => x.data.name);
+    return parts.slice(1, 4).join('/');
+  }
   const ns = new Set(showNodes.map(n => nodeId(n)));
   const showLinks = links.filter(l => ns.has(nodeId(l.source)) && ns.has(nodeId(l.target)));
 
   function nc(d) {
     if (d.depth === 0) return '#6366f1';
     if (d.depth === 1) return modColors[d.data.name] || '#64748b';
-    return modColors[d.depth === 2 ? d.parent.data.name : d.parent.parent.data.name] || '#64748b';
+    const modName = d.depth === 2 ? d.parent.data.name : d.depth === 3 ? d.parent.parent.data.name : d.parent.parent.parent.data.name;
+    return modColors[modName] || '#64748b';
   }
   function nl(d) {
     if (d.depth === 0) return '🧮 数学探索中心';
     if (d.depth === 1) return modLabels[d.data.name] || d.data.name;
+    if (d.depth === 4) { const t = d.data.name || ''; return t.length > 10 ? t.slice(0, 9) + '…' : t; }
     return d.data.name;
   }
   function sz(d) {
-    const base = { 0: 32, 1: 26, 2: 18, 3: 10 };
-    const extra = d.depth >= 2 ? Math.min((d.data._count || 1) / 15, 10) : 0;
-    return (base[d.depth] || 8) + extra;
+    const base = { 0: 32, 1: 26, 2: 18, 3: 12, 4: 6 };
+    const extra = d.depth >= 2 && d.depth <= 3 ? Math.min((d.data._count || 1) / 15, 10) : 0;
+    return (base[d.depth] || 6) + extra;
   }
 
   const g = svg.append('g');
@@ -1573,35 +1601,59 @@ function buildGraph() {
   g.selectAll('.link').data(showLinks).join('line').attr('class', 'link');
   const ng = g.selectAll('.node').data(showNodes).join('g').attr('class', 'node');
 
+  // 文字描边:用 stroke + paint-order,暗色下一层即可
   ng.append('text').attr('text-anchor', 'middle').attr('dy', d => d.depth >= 2 ? 4 : 5)
-    .style('font-size', d => d.depth === 0 ? 14 : d.depth === 1 ? 13 : 11)
-    .style('fill', '#f1f5f9').style('stroke', 'none').text(d => nl(d));
-
-  ng.append('text').attr('text-anchor', 'middle').attr('dy', d => d.depth >= 2 ? 4 : 5)
-    .style('font-size', d => d.depth === 0 ? 14 : d.depth === 1 ? 13 : 11)
+    .style('opacity', d => d.depth === 4 ? 0 : 1)
+    .style('font-size', d => d.depth === 0 ? 14 : d.depth === 1 ? 13 : d.depth === 4 ? 10 : 11)
     .style('font-weight', d => d.depth <= 1 ? 700 : 500)
-    .style('fill', d => d.depth === 0 ? '#4338ca' : '#1e293b').text(d => nl(d));
+    .style('fill', 'var(--text)')
+    .style('stroke', 'var(--bg)').style('stroke-width', '3px').style('paint-order', 'stroke')
+    .text(d => nl(d));
 
   ng.append('circle').attr('r', d => sz(d))
-    .style('fill', d => { const c = nc(d); return d.depth <= 1 ? c : c + '30'; })
+    .style('fill', d => { const c = nc(d); return d.depth <= 1 ? c : (d.depth === 4 ? 'var(--card-bg)' : c + '30'); })
     .style('stroke', d => nc(d));
 
-  ng.filter(d => d.depth >= 2).append('text').attr('text-anchor', 'middle')
+  ng.filter(d => d.depth >= 2 && d.depth <= 3).append('text').attr('text-anchor', 'middle')
     .attr('dy', d => sz(d) + 14).style('font-size', '10px').style('fill', '#94a3b8')
     .text(d => `${d.data._count} 条`);
 
+  // 展开的知识点叶子:围绕所属二级分类环形排布,避免挤在一起
+  const leafGroups = [];
+  for (const n of showNodes) {
+    if (n.depth === 3 && n.children && n.children.length) {
+      const kids = n.children.filter(k => k.depth === 4);
+      if (kids.length) leafGroups.push([n, kids]);
+    }
+  }
+  function layoutLeaves() {
+    for (const [p, kids] of leafGroups) {
+      if (!isFinite(p.x) || !isFinite(p.y)) continue;
+      const n = kids.length;
+      const r = 110 + Math.max(0, n - 8) * 6;
+      kids.forEach((k, i) => {
+        const a = (2 * Math.PI * i) / n - Math.PI / 2;
+        k.x = p.x + Math.cos(a) * r;
+        k.y = p.y + Math.sin(a) * r;
+        k.fx = k.x; k.fy = k.y;
+      });
+    }
+  }
   const sim = d3.forceSimulation(showNodes)
     .force('link', d3.forceLink(showLinks).id(d => nodeId(d))
-      .distance(d => d.source.depth === 0 ? 80 : d.source.depth === 1 ? 100 : 60))
-    .force('charge', d3.forceManyBody().strength(d => d.depth === 0 ? -500 : d.depth === 1 ? -300 : d.depth === 2 ? -150 : -40))
+      .distance(d => d.source.depth === 0 ? 80 : d.source.depth === 1 ? 100 : d.source.depth === 2 ? 60 : 35))
+    .force('charge', d3.forceManyBody().strength(d => d.depth === 0 ? -500 : d.depth === 1 ? -300 : d.depth === 2 ? -150 : d.depth === 3 ? -60 : -20))
     .force('center', d3.forceCenter(W / 2, H / 2))
-    .force('collision', d3.forceCollide().radius(d => sz(d) + 20))
+    .force('collision', d3.forceCollide().radius(d => sz(d) + (d.depth === 4 ? 8 : 20)))
     .alphaDecay(0.02)
     .on('tick', () => {
+      layoutLeaves();
       ng.attr('transform', d => `translate(${d.x},${d.y})`);
       g.selectAll('.link').attr('x1', d => d.source.x).attr('y1', d => d.source.y)
         .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
     });
+
+  for (let i = 0; i < 30; i++) sim.tick();
 
   ng.call(d3.drag()
     .on('start', (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
@@ -1610,31 +1662,59 @@ function buildGraph() {
   );
 
   ng.on('mouseenter', (e, d) => {
+    if (d.depth === 4) d3.select(e.currentTarget).select('text').style('opacity', 1);
     tooltip.style('background', nc(d))
-      .html(`<strong>${nl(d)}</strong><br><span style="opacity:.8">${d.data._count || D.length} 条</span>`)
+      .html(`<strong>${nl(d)}</strong><br><span style="opacity:.8">${d.data._count || 1} 条</span>${d.depth === 3 ? '<br><span style="opacity:.7;font-size:11px">点击展开知识点</span>' : d.depth === 4 ? '<br><span style="opacity:.7;font-size:11px">点击查看该知识点</span>' : ''}`)
       .classed('visible', true);
   }).on('mousemove', e => {
     const r = container.getBoundingClientRect();
     tooltip.style('left', (e.clientX - r.left + 14) + 'px').style('top', (e.clientY - r.top - 10) + 'px');
-  }).on('mouseleave', () => tooltip.classed('visible', false));
+  }).on('mouseleave', (e, d) => {
+    if (d && d.depth === 4) d3.select(e.currentTarget).select('text').style('opacity', 0);
+    tooltip.classed('visible', false);
+  });
 
   ng.on('click', (e, d) => {
-    if (d.depth < 2) return;
-    const p = d.parent; if (!p) return;
-    const mod = d.depth === 2 ? p.data.name : p.parent.data.name;
-    const c1 = d.depth === 2 ? d.data.name : p.data.name;
-    const c2 = d.depth === 3 ? d.data.name : '';
-
-    graphActive = false;
-    document.getElementById('graphContainer').style.display = 'none';
-    document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
-    document.getElementById('rs').style.display = '';
-
-    st.m = mod; st.c1 = c1; st.c2 = c2; st.tp = 'all'; st.q = ''; st.ar = '';
-    document.getElementById('sq').value = '';
-    if (typeof renderModuleTabs === 'function') renderModuleTabs();
-    if (typeof renderSidebar === 'function') renderSidebar();
-    if (typeof renderResults === 'function') renderResults();
+    // 点二级分类:就地展开/收起其下知识点
+    if (d.depth === 3) {
+      e.stopPropagation();
+      const key = [d.parent.parent.data.name, d.parent.data.name, d.data.name].join('/');
+      if (graphExpanded.has(key)) graphExpanded.delete(key); else graphExpanded.add(key);
+      buildGraph();
+      return;
+    }
+    // 点知识点:收起图谱,跳到该条知识
+    if (d.depth === 4) {
+      e.stopPropagation();
+      const ent = d.data._entry;
+      if (!ent) return;
+      graphActive = false;
+      document.getElementById('graphContainer').style.display = 'none';
+      document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
+      document.getElementById('rs').style.display = '';
+      st.m = ent.m || ''; st.c1 = ent.c1 || ''; st.c2 = ent.c2 || '';
+      st.tp = 'all'; st.ar = ''; st.loc = ''; st.sdTab = ''; st.q = ent.t || '';
+      const sq = document.getElementById('sq'); if (sq) sq.value = st.q;
+      if (typeof renderModuleTabs === 'function') renderModuleTabs();
+      if (typeof renderSidebar === 'function') renderSidebar();
+      if (typeof renderResults === 'function') renderResults();
+      return;
+    }
+    // 点学段/一级分类:按该层级筛选
+    if (d.depth >= 1 && d.depth <= 2) {
+      const mod = d.depth === 1 ? d.data.name : d.parent.data.name;
+      graphActive = false;
+      document.getElementById('graphContainer').style.display = 'none';
+      document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
+      document.getElementById('rs').style.display = '';
+      st.m = mod === '其他' ? '' : mod; st.c1 = d.depth === 2 ? d.data.name : '';
+      st.c2 = ''; st.tp = 'all'; st.ar = ''; st.loc = ''; st.sdTab = ''; st.q = '';
+      const sq = document.getElementById('sq'); if (sq) sq.value = '';
+      if (typeof renderModuleTabs === 'function') renderModuleTabs();
+      if (typeof renderSidebar === 'function') renderSidebar();
+      if (typeof renderResults === 'function') renderResults();
+      return;
+    }
   });
 
   svg.call(zoom.transform, d3.zoomIdentity);
