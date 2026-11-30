@@ -1496,228 +1496,281 @@ function toggleGraph() {
   }
 }
 
+let graphSectionIndex = null;
+function ensureGraphSectionIndex() {
+  if (graphSectionIndex) return;
+  graphSectionIndex = {};
+  for (const b of TB) {
+    const stage = b.stage || '初中';
+    const bookKey = stage + '|' + b.publisher + '|' + b.grade;
+    for (const ch of b.chapters) {
+      const chKey = bookKey + '|' + ch.num;
+      for (const sec of ch.sections) {
+        const secKey = chKey + '|' + sec.num;
+        graphSectionIndex[secKey] = (sec.kps || [])
+          .map(k => (typeof k === 'string' ? k : (k.name || '')))
+          .filter(Boolean);
+      }
+    }
+  }
+}
+function _commonPrefix(a, b) {
+  let i = 0;
+  const n = Math.min(a.length, b.length);
+  while (i < n && a[i] === b[i]) i++;
+  return i;
+}
+
 function buildGraph() {
   if (!D || !D.length || typeof d3 === 'undefined') return;
-
-  // 跟随当前筛选/搜索:只用当前筛选结果构图
-  const base = (typeof getFilteredEntries === 'function') ? getFilteredEntries() : D;
   const container = document.getElementById('graphSvg');
   if (!container) return;
   container.innerHTML = '';
   const legendEl = document.getElementById('graphLegend');
-  if (graphActive && base.length === 0) {
+  const base = (typeof getFilteredEntries === 'function') ? getFilteredEntries() : D;
+  const q = (st.q || '').trim();
+
+  const nodes = [], links = [];
+  const seen = new Set();
+  function pushNode(id, label, type, opt) {
+    if (seen.has(id)) return null;
+    seen.add(id);
+    const n = Object.assign({ id: id, label: label, type: type }, opt || {});
+    nodes.push(n);
+    return n;
+  }
+  function pushLink(a, b, rel) {
+    if (!a || !b || a === b) return;
+    links.push({ source: a.id, target: b.id, rel: rel });
+  }
+
+  const COLORS = {
+    query: '#6366f1',
+    '小学': '#f97316', '初中': '#22c55e', '中考数学': '#a855f7', '其他': '#64748b',
+    sameSec: '#0ea5e9', sameName: '#f59e0b', sameCat: '#94a3b8'
+  };
+
+  if (q) {
+    const qNode = pushNode('__query__', q, 'query', { size: 26, color: COLORS.query });
+    const byTitle = new Map();
+    for (const e of D) { const t = (e.t || '').trim(); if (t) byTitle.set(t, e); }
+    ensureGraphSectionIndex();
+
+    // 命中:当前搜索结果(与搜索词完全同名的用中心节点代表,不重复画)
+    const hits = base.slice(0, 20);
+    const seedEntries = hits.slice();
+    const hitNodes = [];
+    for (const e of hits) {
+      if ((e.t || '').trim() === q) continue;
+      const stage = e.m || '其他';
+      const n = pushNode('e:' + e.t, e.t, 'hit', { size: 13, color: COLORS[stage] || '#64748b', entry: e });
+      if (n) { hitNodes.push(n); pushLink(qNode, n, 'hit'); }
+    }
+
+    // 相关节点:同小节 + 同名相近 + 同类
+    const relatedIds = [];
+    let relCount = 0;
+    const REL_CAP = 42;
+
+    // 1) 同小节(以命中条目为种子,含与搜索词同名的那条)
+    for (const seedEntry of seedEntries) {
+      if (relCount >= REL_CAP) break;
+      const seedNode = hitNodes.find(h => h.entry === seedEntry) || qNode;
+      const locs = entryLocs(seedEntry);
+      for (const loc of locs) {
+        const names = graphSectionIndex[loc.secKey] || [];
+        for (const nm of names) {
+          if (relCount >= REL_CAP) break;
+          if (nm === ((seedEntry.t || '').trim())) continue;
+          const e2 = byTitle.get(nm);
+          if (!e2) continue;
+          const n2 = pushNode('e:' + nm, nm, 'related', { size: 9, color: COLORS.sameSec, entry: e2, relLabel: '同小节', sec: loc.secName });
+          if (n2) { relatedIds.push(n2); pushLink(seedNode, n2, '同节'); relCount++; }
+        }
+      }
+    }
+    // 2) 同名相近(标题包含或公共前缀≥2)
+    const qCore = q.length >= 2 ? q.slice(0, 2) : q;
+    for (const e of D) {
+      if (relCount >= REL_CAP) break;
+      const t = (e.t || '').trim();
+      if (!t || t === q || seen.has('e:' + t)) continue;
+      if (t.includes(q) || q.includes(t) || t.startsWith(qCore)) {
+        const n2 = pushNode('e:' + t, t, 'related', { size: 8, color: COLORS.sameName, entry: e, relLabel: '同名相近' });
+        if (n2) {
+          relatedIds.push(n2);
+          const anchor = hitNodes.find(h => _commonPrefix(h.label, t) >= 2) || qNode;
+          pushLink(anchor, n2, '同名');
+          relCount++;
+        }
+      }
+    }
+    // 3) 同类(与命中同一二级分类,最多补 8 个)
+    const hitCats = new Set(hitNodes.map(h => (h.entry.c1 || '') + '/' + (h.entry.c2 || '')));
+    let catCount = 0;
+    for (const e of base) {
+      if (catCount >= 8 || relCount >= REL_CAP) break;
+      const key = (e.c1 || '') + '/' + (e.c2 || '');
+      if (!hitCats.has(key) || seen.has('e:' + (e.t || '').trim())) continue;
+      const n2 = pushNode('e:' + (e.t || '').trim(), e.t, 'related', { size: 7, color: COLORS.sameCat, entry: e, relLabel: '同类' });
+      if (n2) {
+        relatedIds.push(n2);
+        const anchor = hitNodes.find(h => (h.entry.c1 || '') + '/' + (h.entry.c2 || '') === key) || qNode;
+        pushLink(anchor, n2, '同类');
+        catCount++; relCount++;
+      }
+    }
+
+    if (legendEl) {
+      legendEl.innerHTML = [
+        ['#6366f1', '搜索词'],
+        ['#22c55e', '命中知识点'],
+        ['#0ea5e9', '同小节相关'],
+        ['#f59e0b', '同名相近'],
+        ['#94a3b8', '同类知识点']
+      ].map(([c, t]) => `<span class="gl-item" style="background:${c}22;color:${c}">${t}</span>`).join('')
+        + `<span class="gl-item" style="background:var(--tag-bg);color:var(--text-muted)">共 ${hits.length} 命中 · ${relatedIds.length} 相关</span>`;
+    }
+  } else {
+    // 无搜索:模块 + 一级分类
+    const modMap = {};
+    for (const e of base) {
+      const m = e.m || '其他', c1 = e.c1 || '未分类';
+      modMap[m] = modMap[m] || { n: 0, c1: {} };
+      modMap[m].n++;
+      modMap[m].c1[c1] = (modMap[m].c1[c1] || 0) + 1;
+    }
+    const modLabels = { '小学': '🎒 小学', '初中': '📐 初中', '中考数学': '🎯 中考', '其他': '其他' };
+    const modNodes = [];
+    for (const [m, d] of Object.entries(modMap).sort((a,b)=>b[1].n-a[1].n)) {
+      const mn = pushNode('m:' + m, modLabels[m] || m, 'module', { size: 22, color: COLORS[m] || '#64748b' });
+      modNodes.push(mn);
+      Object.entries(d.c1).sort((a,b)=>b[1]-a[1]).slice(0, 6).forEach(([c1, cnt]) => {
+        const cn = pushNode('c1:' + m + ':' + c1, c1, 'cat', { size: 10, color: COLORS[m] || '#64748b', cnt: cnt });
+        if (cn) pushLink(mn, cn, 'cat');
+      });
+    }
+    // 模块之间连浅线，避免零散
+    for (let i = 1; i < modNodes.length; i++) pushLink(modNodes[0], modNodes[i], 'module');
+    if (legendEl) {
+      legendEl.innerHTML = Object.entries(COLORS).filter(([k]) => ['小学','初中','中考数学','其他'].includes(k))
+        .map(([c, v]) => `<span class="gl-item" style="background:${v}22;color:${v}">${({ '小学':'🎒 小学','初中':'📐 初中','中考数学':'🎯 中考','其他':'其他' })[c]}</span>`).join('')
+        + `<span class="gl-item" style="background:var(--tag-bg);color:var(--text-muted)">共 ${base.length} 条 · 搜索后可看关联</span>`;
+    }
+  }
+
+  if (!nodes.length) {
     container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:13px">当前筛选下没有知识点</div>';
-    if (legendEl) legendEl.innerHTML = '';
     return;
   }
 
-  // 构建树: 学段 → 一级分类 → 二级分类 → (展开时)知识点
-  const treeData = { name: '数学探索中心', children: [] };
-  const moduleMap = {};
-  const c2Entries = {};
-  for (const e of base) {
-    const m = e.m || '其他', c1 = e.c1 || '未分类', c2 = e.c2 || '（未分二级）';
-    if (!moduleMap[m]) moduleMap[m] = { name: m, children: [], _count: 0 };
-    moduleMap[m]._count++;
-    let n1 = moduleMap[m].children.find(c => c.name === c1);
-    if (!n1) { n1 = { name: c1, children: [], _count: 0 }; moduleMap[m].children.push(n1); }
-    n1._count++;
-    let n2 = n1.children.find(c => c.name === c2);
-    if (!n2) { n2 = { name: c2, children: [], _count: 0 }; n1.children.push(n2); }
-    n2._count++;
-    const key = m + '/' + c1 + '/' + c2;
-    (c2Entries[key] = c2Entries[key] || []).push(e);
-  }
-  for (const mod of Object.values(moduleMap)) {
-    for (const c1 of mod.children) {
-      c1.children.sort((a, b) => b._count - a._count);
-      if (c1.children.length > 12) c1.children = c1.children.slice(0, 12);
-      // 已展开的二级分类挂上知识点叶子
-      for (const c2 of c1.children) {
-        const key = mod.name + '/' + c1.name + '/' + c2.name;
-        if (!graphExpanded.has(key)) continue;
-        const list = (c2Entries[key] || []).slice(0, 16);
-        c2.children = list.map((e, idx) => ({ name: e.t, _entry: e, _count: 1, _uid: key + '#' + idx }));
-      }
-    }
-    mod.children.sort((a, b) => b._count - a._count);
-  }
-  treeData.children = Object.values(moduleMap).sort((a, b) => b._count - a._count);
-
-  const modColors = { '小学': '#f97316', '初中': '#22c55e', '中考数学': '#a855f7', '其他': '#64748b' };
-  const modLabels = { '小学': '🎒 小学', '初中': '📐 初中', '中考数学': '🎯 中考', '其他': '其他' };
-
   const W = container.clientWidth || 800;
   const H = Math.max(500, window.innerHeight * 0.65);
-
-  if (legendEl) {
-    legendEl.innerHTML = Object.entries(modColors).map(([k, v]) =>
-      `<span class="gl-item" style="background:${v}22;color:${v}">${modLabels[k] || k}</span>`
-    ).join('') + `<span class="gl-item" style="background:var(--tag-bg);color:var(--text-muted)">共 ${base.length} 条 · 点分类展开 · 点知识点跳转</span>`;
-  }
-
+  const qn = nodes.find(n => n.type === 'query');
+  if (qn) { qn.fx = W / 2; qn.fy = H / 2; }
+  const relatedCount = nodes.filter(n => n.type === 'related').length;
+  const showRelatedLabels = relatedCount <= 26;
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H).attr('viewBox', [0, 0, W, H]);
   const tooltip = d3.select(container.parentElement).append('div').attr('class', 'graph-tooltip');
-  const root = d3.hierarchy(treeData);
-  const nodes = root.descendants(), links = root.links();
-
-  function nodeId(d) {
-    if (d.depth === 4 && d.data._uid) return 'leaf:' + d.data._uid;
-    return d.ancestors().reverse().slice(1).map(n => n.data.name).join('/');
-  }
-
-  // 全部展示(root/学段/一级/二级),展开的二级节点下面的知识点叶子也展示
-  const showNodes = nodes.filter(n => n.depth <= 3 || (n.depth === 4 && graphExpanded.has(modulePath(n))));
-  function modulePath(d) {
-    // d.depth===4 时: root/module/c1/c2/leaf
-    const parts = d.ancestors().reverse().map(x => x.data.name);
-    return parts.slice(1, 4).join('/');
-  }
-  const ns = new Set(showNodes.map(n => nodeId(n)));
-  const showLinks = links.filter(l => ns.has(nodeId(l.source)) && ns.has(nodeId(l.target)));
-
-  function nc(d) {
-    if (d.depth === 0) return '#6366f1';
-    if (d.depth === 1) return modColors[d.data.name] || '#64748b';
-    const modName = d.depth === 2 ? d.parent.data.name : d.depth === 3 ? d.parent.parent.data.name : d.parent.parent.parent.data.name;
-    return modColors[modName] || '#64748b';
-  }
-  function nl(d) {
-    if (d.depth === 0) return '🧮 数学探索中心';
-    if (d.depth === 1) return modLabels[d.data.name] || d.data.name;
-    if (d.depth === 4) { const t = d.data.name || ''; return t.length > 10 ? t.slice(0, 9) + '…' : t; }
-    return d.data.name;
-  }
-  function sz(d) {
-    const base = { 0: 32, 1: 26, 2: 18, 3: 12, 4: 6 };
-    const extra = d.depth >= 2 && d.depth <= 3 ? Math.min((d.data._count || 1) / 15, 10) : 0;
-    return (base[d.depth] || 6) + extra;
-  }
-
   const g = svg.append('g');
-  const zoom = d3.zoom().scaleExtent([0.3, 4]).on('zoom', e => g.attr('transform', e.transform));
+  const zoom = d3.zoom().scaleExtent([0.25, 4]).on('zoom', e => g.attr('transform', e.transform));
   svg.call(zoom);
 
-  g.selectAll('.link').data(showLinks).join('line').attr('class', 'link');
-  const ng = g.selectAll('.node').data(showNodes).join('g').attr('class', 'node');
+  const LINK_COLORS = { hit: '#22c55e', '同节': '#0ea5e9', '同名': '#f59e0b', '同类': '#94a3b8', 'cat': '#64748b', module: '#334155' };
+  const gLinks = g.selectAll('.link').data(links).join('line').attr('class', 'link')
+    .style('stroke', d => LINK_COLORS[d.rel] || '#94a3b8')
+    .style('stroke-opacity', d => d.rel === 'hit' ? 0.75 : 0.4)
+    .style('stroke-width', d => d.rel === 'hit' ? 2.2 : 1.1);
+  const gNodes = g.selectAll('.node').data(nodes).join('g').attr('class', 'node');
 
-  // 文字描边:用 stroke + paint-order,暗色下一层即可
-  ng.append('text').attr('text-anchor', 'middle').attr('dy', d => d.depth >= 2 ? 4 : 5)
-    .style('opacity', d => d.depth === 4 ? 0 : 1)
-    .style('font-size', d => d.depth === 0 ? 14 : d.depth === 1 ? 13 : d.depth === 4 ? 10 : 11)
-    .style('font-weight', d => d.depth <= 1 ? 700 : 500)
+  function size(d) { return d.size || 8; }
+
+  // 光晕(中心/命中)
+  gNodes.filter(d => d.type === 'query' || d.type === 'hit')
+    .append('circle').attr('r', d => size(d) + 7)
+    .style('fill', d => d.color).style('opacity', 0.16);
+  gNodes.append('circle').attr('r', d => size(d))
+    .style('fill', d => d.type === 'related' ? 'var(--card-bg)' : d.color)
+    .style('stroke', d => d.color)
+    .style('stroke-width', d => d.type === 'related' ? 2 : 1.5)
+    .style('cursor', d => (d.entry ? 'pointer' : 'default'));
+
+  // 文字:中心/命中常显,相关节点悬停显示
+  gNodes.append('text').attr('text-anchor', 'middle').attr('dy', d => size(d) + 12)
+    .style('font-size', d => d.type === 'query' ? 14 : d.type === 'hit' ? 11 : 10)
+    .style('font-weight', d => d.type === 'query' ? 800 : 600)
     .style('fill', 'var(--text)')
     .style('stroke', 'var(--bg)').style('stroke-width', '3px').style('paint-order', 'stroke')
-    .text(d => nl(d));
+    .style('opacity', d => d.type === 'related' ? (showRelatedLabels ? 0.9 : 0) : 1)
+    .text(d => { const t = d.label || ''; return t.length > 16 ? t.slice(0, 15) + '…' : t; });
 
-  ng.append('circle').attr('r', d => sz(d))
-    .style('fill', d => { const c = nc(d); return d.depth <= 1 ? c : (d.depth === 4 ? 'var(--card-bg)' : c + '30'); })
-    .style('stroke', d => nc(d));
-
-  ng.filter(d => d.depth >= 2 && d.depth <= 3).append('text').attr('text-anchor', 'middle')
-    .attr('dy', d => sz(d) + 14).style('font-size', '10px').style('fill', '#94a3b8')
-    .text(d => `${d.data._count} 条`);
-
-  // 展开的知识点叶子:围绕所属二级分类环形排布,避免挤在一起
-  const leafGroups = [];
-  for (const n of showNodes) {
-    if (n.depth === 3 && n.children && n.children.length) {
-      const kids = n.children.filter(k => k.depth === 4);
-      if (kids.length) leafGroups.push([n, kids]);
-    }
-  }
-  function layoutLeaves() {
-    for (const [p, kids] of leafGroups) {
-      if (!isFinite(p.x) || !isFinite(p.y)) continue;
-      const n = kids.length;
-      const r = 110 + Math.max(0, n - 8) * 6;
-      kids.forEach((k, i) => {
-        const a = (2 * Math.PI * i) / n - Math.PI / 2;
-        k.x = p.x + Math.cos(a) * r;
-        k.y = p.y + Math.sin(a) * r;
-        k.fx = k.x; k.fy = k.y;
-      });
-    }
-  }
-  const sim = d3.forceSimulation(showNodes)
-    .force('link', d3.forceLink(showLinks).id(d => nodeId(d))
-      .distance(d => d.source.depth === 0 ? 80 : d.source.depth === 1 ? 100 : d.source.depth === 2 ? 60 : 35))
-    .force('charge', d3.forceManyBody().strength(d => d.depth === 0 ? -500 : d.depth === 1 ? -300 : d.depth === 2 ? -150 : d.depth === 3 ? -60 : -20))
+  const sim = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id)
+      .distance(d => d.rel === 'hit' ? 120 : d.rel === 'cat' ? 90 : d.rel === '同节' ? 95 : 105)
+      .strength(d => d.rel === 'hit' ? 0.9 : 0.4))
+    .force('charge', d3.forceManyBody().strength(d => d.type === 'query' ? -700 : d.type === 'hit' ? -300 : -160))
     .force('center', d3.forceCenter(W / 2, H / 2))
-    .force('collision', d3.forceCollide().radius(d => sz(d) + (d.depth === 4 ? 8 : 20)))
-    .alphaDecay(0.02)
-    .on('tick', () => {
-      layoutLeaves();
-      ng.attr('transform', d => `translate(${d.x},${d.y})`);
-      g.selectAll('.link').attr('x1', d => d.source.x).attr('y1', d => d.source.y)
-        .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
-    });
+    .force('collision', d3.forceCollide().radius(d => size(d) + (d.type === 'related' ? 26 : 18)))
+    .alphaDecay(0.025);
 
-  for (let i = 0; i < 30; i++) sim.tick();
+  sim.on('tick', () => {
+    gNodes.attr('transform', d => `translate(${d.x},${d.y})`);
+    gLinks.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+  });
+  for (let i = 0; i < 40; i++) sim.tick();
 
-  ng.call(d3.drag()
+  gNodes.call(d3.drag()
     .on('start', (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
     .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
     .on('end', (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; })
   );
 
-  ng.on('mouseenter', (e, d) => {
-    if (d.depth === 4) d3.select(e.currentTarget).select('text').style('opacity', 1);
-    tooltip.style('background', nc(d))
-      .html(`<strong>${nl(d)}</strong><br><span style="opacity:.8">${d.data._count || 1} 条</span>${d.depth === 3 ? '<br><span style="opacity:.7;font-size:11px">点击展开知识点</span>' : d.depth === 4 ? '<br><span style="opacity:.7;font-size:11px">点击查看该知识点</span>' : ''}`)
+  gNodes.on('mouseenter', (e, d) => {
+    if (d.type === 'related') d3.select(e.currentTarget).select('text').style('opacity', 1);
+    const stage = d.entry && d.entry.m ? d.entry.m : '';
+    const extra = d.relLabel ? `<br><span style="opacity:.75;font-size:11px">${d.relLabel}${d.sec ? ' · ' + d.sec : ''}</span>` : '';
+    tooltip.style('background', d.color || '#334155')
+      .html(`<strong>${d.label || ''}</strong>${stage ? `<br><span style="opacity:.8">${stage}</span>` : ''}${extra}`)
       .classed('visible', true);
   }).on('mousemove', e => {
     const r = container.getBoundingClientRect();
     tooltip.style('left', (e.clientX - r.left + 14) + 'px').style('top', (e.clientY - r.top - 10) + 'px');
   }).on('mouseleave', (e, d) => {
-    if (d && d.depth === 4) d3.select(e.currentTarget).select('text').style('opacity', 0);
+    if (d && d.type === 'related') d3.select(e.currentTarget).select('text').style('opacity', showRelatedLabels ? 0.9 : 0);
     tooltip.classed('visible', false);
   });
 
-  ng.on('click', (e, d) => {
-    // 点二级分类:就地展开/收起其下知识点
-    if (d.depth === 3) {
-      e.stopPropagation();
-      const key = [d.parent.parent.data.name, d.parent.data.name, d.data.name].join('/');
-      if (graphExpanded.has(key)) graphExpanded.delete(key); else graphExpanded.add(key);
-      buildGraph();
-      return;
-    }
-    // 点知识点:收起图谱,跳到该条知识
-    if (d.depth === 4) {
-      e.stopPropagation();
-      const ent = d.data._entry;
-      if (!ent) return;
-      graphActive = false;
-      document.getElementById('graphContainer').style.display = 'none';
-      document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
-      document.getElementById('rs').style.display = '';
-      st.m = ent.m || ''; st.c1 = ent.c1 || ''; st.c2 = ent.c2 || '';
-      st.tp = 'all'; st.ar = ''; st.loc = ''; st.sdTab = ''; st.q = ent.t || '';
-      const sq = document.getElementById('sq'); if (sq) sq.value = st.q;
-      if (typeof renderModuleTabs === 'function') renderModuleTabs();
-      if (typeof renderSidebar === 'function') renderSidebar();
-      if (typeof renderResults === 'function') renderResults();
-      return;
-    }
-    // 点学段/一级分类:按该层级筛选
-    if (d.depth >= 1 && d.depth <= 2) {
-      const mod = d.depth === 1 ? d.data.name : d.parent.data.name;
-      graphActive = false;
-      document.getElementById('graphContainer').style.display = 'none';
-      document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
-      document.getElementById('rs').style.display = '';
-      st.m = mod === '其他' ? '' : mod; st.c1 = d.depth === 2 ? d.data.name : '';
-      st.c2 = ''; st.tp = 'all'; st.ar = ''; st.loc = ''; st.sdTab = ''; st.q = '';
-      const sq = document.getElementById('sq'); if (sq) sq.value = '';
-      if (typeof renderModuleTabs === 'function') renderModuleTabs();
-      if (typeof renderSidebar === 'function') renderSidebar();
-      if (typeof renderResults === 'function') renderResults();
-      return;
-    }
+  gNodes.on('click', (e, d) => {
+    if (!d.entry) return;   // 中心/模块节点不跳转
+    e.stopPropagation();
+    graphActive = false;
+    document.getElementById('graphContainer').style.display = 'none';
+    document.querySelector('[onclick*="toggleGraph"]').textContent = '📊 图谱';
+    document.getElementById('rs').style.display = '';
+    const ent = d.entry;
+    st.m = ent.m || ''; st.c1 = ent.c1 || ''; st.c2 = ent.c2 || '';
+    st.tp = 'all'; st.ar = ''; st.loc = ''; st.sdTab = ''; st.q = ent.t || '';
+    const sq = document.getElementById('sq'); if (sq) sq.value = st.q;
+    if (typeof renderModuleTabs === 'function') renderModuleTabs();
+    if (typeof renderSidebar === 'function') renderSidebar();
+    if (typeof renderResults === 'function') renderResults();
   });
 
-  svg.call(zoom.transform, d3.zoomIdentity);
+  // 自动适配:把整张网络缩放到画布内
+  (function fitView() {
+    const pad = 70;
+    const xs = nodes.map(d => d.x).filter(v => isFinite(v));
+    const ys = nodes.map(d => d.y).filter(v => isFinite(v));
+    if (!xs.length) return;
+    const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+    const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    const bw = Math.max(60, maxX - minX), bh = Math.max(60, maxY - minY);
+    const scale = Math.max(0.35, Math.min(1.6, Math.min((W - pad * 2) / bw, (H - pad * 2) / bh)));
+    const tx = (W - scale * (minX + maxX)) / 2;
+    const ty = (H - scale * (minY + maxY)) / 2;
+    svg.call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+  })();
   graphBuilt = true;
 }
 
