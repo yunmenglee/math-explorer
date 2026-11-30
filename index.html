@@ -371,11 +371,21 @@ renderChapterList = function(query) {
   const chList = document.getElementById('tbvChapterList');
   if (!currentTB) { chList.innerHTML = ''; return; }
   const q = (query||'').toLowerCase();
+  const _kpName = function(k){ return (typeof k === 'string' ? k : (k && k.name)) || ''; };
+  const _secMatch = function(s){
+    if (!q) return true;
+    if ((s.name||'').toLowerCase().includes(q)) return true;
+    return (s.kps||[]).some(function(k){ return _kpName(k).toLowerCase().includes(q); });
+  };
   const maxSects = Math.max(...currentTB.chapters.map(c=>c.sections.length),1);
   let h = `<div style="padding:0 0 8px"><input id="tbvSearch" placeholder="🔍 搜索章节..." oninput="clearTimeout(window._tbs);window._tbs=setTimeout(()=>renderChapterList(this.value),200)" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text);outline:none;box-sizing:border-box"></div>`;
+  let shownCh = 0;
   for (let i=0; i<currentTB.chapters.length; i++) {
     const ch = currentTB.chapters[i];
-    if (q && !ch.name.toLowerCase().includes(q) && !ch.sections.some(s=>s.name.toLowerCase().includes(q))) continue;
+    const chMatch = !q || ch.name.toLowerCase().includes(q) || ch.sections.some(_secMatch);
+    if (!chMatch) continue;
+    shownCh++;
+    const hitCnt = q ? ch.sections.filter(_secMatch).length : 0;
     const active = currentChapter&&currentChapter.num===ch.num?'on':'';
     const pct = ch.sections.length/maxSects;
     const barCol = pct>0.7?'#ef4444':pct>0.4?'#f97316':'#22c55e';
@@ -385,11 +395,11 @@ renderChapterList = function(query) {
       <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:6px">
         <div style="width:50px;height:5px;background:var(--border);border-radius:3px;overflow:hidden">
           <div style="width:${pct*100}%;height:100%;background:${barCol};border-radius:3px"></div></div>
-        <span class="tbv-ch-cnt">${ch.sections.length}节</span>
+        <span class="tbv-ch-cnt">${ch.sections.length}节${q ? ' · 命中'+hitCnt : ''}</span>
       </div>
     </div>`;
   }
-  if (q&&!h) h+='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">未找到匹配章节</div>';
+  if (q && shownCh === 0) h+='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">未找到匹配章节/小节/知识点<br><span style="font-size:11px">可以清空搜索框查看全部章节</span></div>';
   chList.innerHTML = h;
 };
 // Knowledge entries under sections
@@ -484,6 +494,7 @@ function goBackToTextbook() {
 // ===== TEXTBOOK VIEW =====
 let currentTB = null;
 let currentChapter = null;
+let tbvSearchQ = '';
 let tbvStage = (function(){ try { return localStorage.getItem('tbvStage') === '初中' ? '初中' : '小学'; } catch(e) { return '小学'; } })();
 function enterTextbook() {
   if (!requireAuth()) return;
@@ -491,7 +502,9 @@ function enterTextbook() {
   document.getElementById('qs').style.display = 'none';
   document.getElementById('br').classList.remove('sh');
   document.getElementById('tbv').style.display = 'block';
-  document.getElementById('sq').placeholder = '搜索知识点（会离开教材页）';
+  document.getElementById('sq').placeholder = '搜索当前教材的章节/小节';
+  tbvSearchQ = '';
+  document.getElementById('sq').value = '';
   currentTB = null;
   currentChapter = null;
   comparePrimary = null;
@@ -505,6 +518,8 @@ function enterTextbook() {
 
 function goHomeFromTB() {
   document.getElementById('sq').placeholder = '搜索知识点...';
+  document.getElementById('sq').value = '';
+  tbvSearchQ = '';
   currentTB = null;
   currentChapter = null;
   comparePrimary = null;
@@ -1809,13 +1824,23 @@ function setupSearch() {
       st.q = this.value.trim(); st.loc=''; st.sdTab='';
       const hmVisible = document.getElementById('hm').style.display !== 'none';
       const tbvVisible = document.getElementById('tbv').style.display === 'block';
-      if (st.q && (hmVisible || tbvVisible || graphActive)) {
-        // 从首页/教材页/图谱页进入搜索结果
-        if (tbvVisible) {
-          document.getElementById('tbv').style.display = 'none';
-          currentTB = null; currentChapter = null;
-          document.getElementById('sq').placeholder = '搜索知识点...';
+      // 教材页内:只过滤当前教材的章节列表,不跳转
+      if (tbvVisible) {
+        tbvSearchQ = this.value.trim();
+        renderChapterList(tbvSearchQ);
+        if (tbvSearchQ) {
+          // 自动选中第一个命中的章
+          const tbl = currentTB;
+          if (tbl) {
+            const idx = tbl.chapters.findIndex(ch =>
+              ch.name.toLowerCase().includes(tbvSearchQ.toLowerCase()) ||
+              (ch.sections || []).some(s => (s.name || '').toLowerCase().includes(tbvSearchQ.toLowerCase())));
+            if (idx >= 0) selectChapter(idx);
+          }
         }
+        return;
+      }
+      if (st.q && (hmVisible || graphActive)) {
         if (graphActive) {
           graphActive = false;
           document.getElementById('graphContainer').style.display = 'none';
