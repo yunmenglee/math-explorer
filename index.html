@@ -1119,7 +1119,8 @@ function renderLocTree(items) {
     const bi = bk.info;
     locLabels[bi.bookKey] = bi.pub + ' ' + bi.grade;
     const bOpen = (locOpenAll === null) ? _locOpen(bi.bookKey, true) : locOpenAll;
-    h += `<div class="si ${st.loc===bi.bookKey?'on':''}" onclick="setLoc('${escQ(bi.bookKey)}')"><span class="loc-arrow" onclick="toggleLocOpen('${escQ(bi.bookKey)}', event)">${bOpen?'▾':'▸'}</span><span class="nm">${esc(bi.pub)} ${esc(bi.grade)}</span><span class="cn">${bk.cnt}</span></div>`;
+    const bcol = (typeof pubColors!=='undefined' && pubColors[bi.pub]) || '#6366f1';
+    h += `<div class="loc-book ${st.loc===bi.bookKey?'on':''}" style="border-left-color:${bcol}" onclick="setLoc('${escQ(bi.bookKey)}')"><span class="loc-arrow" onclick="toggleLocOpen('${escQ(bi.bookKey)}', event)">${bOpen?'▾':'▸'}</span><span class="nm">${esc(bi.pub)} ${esc(bi.grade)}</span><span class="cn">${bk.cnt}</span></div>`;
     if (!bOpen) continue;
     const chs = Object.keys(bk.chs).map(function(k){ return bk.chs[k]; }).sort(function(a,b){ return a.info.chNum - b.info.chNum; });
     for (const ck of chs.slice(0, CAP_C)) {
@@ -1127,13 +1128,13 @@ function renderLocTree(items) {
       locLabels[ci.chKey] = ci.pub + ' ' + ci.grade + ' · 第' + ci.chNum + '章 ' + ci.chName;
       const autoOpen = !!(st.loc && st.loc.indexOf(ci.chKey) === 0);
       const cOpen = (locOpenAll === null) ? _locOpen(ci.chKey, autoOpen ? true : false) : locOpenAll;
-      h += `<div class="si lv2 ${st.loc===ci.chKey?'on':''}" onclick="setLoc('${escQ(ci.chKey)}')"><span class="loc-arrow" onclick="toggleLocOpen('${escQ(ci.chKey)}', event)">${cOpen?'▾':'▸'}</span><span class="nm">第${ci.chNum}章 ${esc(ci.chName)}</span><span class="cn">${ck.cnt}</span></div>`;
+      h += `<div class="loc-ch ${st.loc===ci.chKey?'on':''}" onclick="setLoc('${escQ(ci.chKey)}')"><span class="loc-arrow" onclick="toggleLocOpen('${escQ(ci.chKey)}', event)">${cOpen?'▾':'▸'}</span><span class="chnum">第${ci.chNum}章</span><span class="nm">${esc(ci.chName)}</span><span class="cn">${ck.cnt}</span></div>`;
       if (!cOpen) continue;
       const secs = Object.keys(ck.secs).map(function(k){ return ck.secs[k]; }).sort(_secCmp);
       for (const sk of secs.slice(0, CAP_S)) {
         const si = sk.info;
         locLabels[si.secKey] = si.pub + ' ' + si.grade + ' · 第' + si.chNum + '章 ' + si.chName + ' · ' + si.secNum + ' ' + si.secName;
-        h += `<div class="si lv3 ${st.loc===si.secKey?'on':''}" onclick="setLoc('${escQ(si.secKey)}')"><span class="nm">${esc(si.secNum)} ${esc(si.secName)}</span><span class="cn">${sk.cnt}</span></div>`;
+        h += `<div class="loc-sec ${st.loc===si.secKey?'on':''}" onclick="setLoc('${escQ(si.secKey)}')"><span class="secnum">${esc(si.secNum)}</span><span class="nm">${esc(si.secName)}</span><span class="cn">${sk.cnt}</span></div>`;
       }
       if (secs.length > CAP_S) h += `<div class="loc-more">+${secs.length - CAP_S} 个小节</div>`;
     }
