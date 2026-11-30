@@ -491,6 +491,7 @@ function enterTextbook() {
   document.getElementById('qs').style.display = 'none';
   document.getElementById('br').classList.remove('sh');
   document.getElementById('tbv').style.display = 'block';
+  document.getElementById('sq').placeholder = '搜索知识点（会离开教材页）';
   currentTB = null;
   currentChapter = null;
   comparePrimary = null;
@@ -503,6 +504,7 @@ function enterTextbook() {
 }
 
 function goHomeFromTB() {
+  document.getElementById('sq').placeholder = '搜索知识点...';
   currentTB = null;
   currentChapter = null;
   comparePrimary = null;
@@ -1805,7 +1807,21 @@ function setupSearch() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       st.q = this.value.trim(); st.loc=''; st.sdTab='';
-      if (st.q && document.getElementById('hm').style.display !== 'none') {
+      const hmVisible = document.getElementById('hm').style.display !== 'none';
+      const tbvVisible = document.getElementById('tbv').style.display === 'block';
+      if (st.q && (hmVisible || tbvVisible || graphActive)) {
+        // 从首页/教材页/图谱页进入搜索结果
+        if (tbvVisible) {
+          document.getElementById('tbv').style.display = 'none';
+          currentTB = null; currentChapter = null;
+          document.getElementById('sq').placeholder = '搜索知识点...';
+        }
+        if (graphActive) {
+          graphActive = false;
+          document.getElementById('graphContainer').style.display = 'none';
+          const rsEl = document.getElementById('rs'); if (rsEl) rsEl.style.display = '';
+          const gbtn = document.querySelector('[onclick*="toggleGraph"]'); if (gbtn) gbtn.textContent = '📊 图谱';
+        }
         document.getElementById('hm').style.display = 'none';
         document.getElementById('qs').style.display = 'none';
         document.getElementById('br').classList.add('sh');
