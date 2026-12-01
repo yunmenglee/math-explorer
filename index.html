@@ -997,6 +997,8 @@ function switchModule(m) {
   if (m==='全部') { goHome(); return; }
   st.m = {'小学':'小学','初中':'初中','中考':'中考数学'}[m];
   st.c1=''; st.c2=''; st.ar=''; st.loc=''; st.sdTab='';
+  st.q=''; st.tp='all';                      // 切学段时清空搜索词与题型筛选
+  var sqEl = document.getElementById('sq'); if (sqEl) sqEl.value='';
   document.getElementById('extraPanels').innerHTML = '';
   renderModuleTabs();
   renderSidebar();
