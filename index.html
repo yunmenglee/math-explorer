@@ -173,12 +173,12 @@ let preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 async function loadData() {
   try {
     const [entries, summary, cats, regions, quotes, metadata, textbooks] = await Promise.all([
-      fetch('data/entries.json').then(r=>r.json()),
-      fetch('data/summary.json').then(r=>r.json()),
-      fetch('data/categories.json').then(r=>r.json()),
-      fetch('data/regions.json').then(r=>r.json()),
-      fetch('data/quotes.json').then(r=>r.json()),
-      fetch('data/meta.json').then(r=>r.json()),
+      fetch('data/entries.json',{cache:'no-cache'}).then(r=>r.json()),
+      fetch('data/summary.json',{cache:'no-cache'}).then(r=>r.json()),
+      fetch('data/categories.json',{cache:'no-cache'}).then(r=>r.json()),
+      fetch('data/regions.json',{cache:'no-cache'}).then(r=>r.json()),
+      fetch('data/quotes.json',{cache:'no-cache'}).then(r=>r.json()),
+      fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json()),
       fetch('data/textbooks.json?cb='+Date.now()).then(r=>r.json()),
     ]);
     D = entries;
