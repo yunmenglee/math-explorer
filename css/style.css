@@ -87,8 +87,32 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .header .dec span:nth-child(5){left:78%;width:25px;height:25px;animation-delay:3s;animation-duration:24s}
 .header .dec span:nth-child(6){left:92%;width:20px;height:20px;animation-delay:7s;animation-duration:19s}
 .hc{position:relative;z-index:1;max-width:900px;margin:0 auto}
-.hc h1{font-size:44px;font-weight:900;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#f7971e 0%,#ffd200 25%,#ff6b6b 50%,#a855f7 75%,#6366f1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 4px 16px rgba(168,85,247,0.25))}
-.hc .subtitle{font-size:18px;margin:10px 0 28px;letter-spacing:6px;font-weight:700;background:linear-gradient(135deg,#ff9a9e 0%,#fad0c4 30%,#a18cd1 70%,#fbc2eb 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hc h1{font-size:48px;font-weight:900;letter-spacing:8px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:18px;white-space:nowrap;color:#fff;filter:none;background:none;-webkit-text-fill-color:currentColor}
+.hc h1 .ic{width:74px;height:74px;flex:0 0 auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+.hc h1 .ic svg{width:100%;height:100%;display:block}
+.hc h1 .w{position:relative;display:inline-block;padding:0 4px}
+.hc h1 .w::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:1;color:#3a2b8c;
+  text-shadow:
+    1.5px 3px 0 #5b49b8, 3.0px 6px 0 #51409f, 4.5px 9px 0 #48378c,
+    6.0px 12px 0 #3f2f79, 7.5px 15px 0 #362766, 9.0px 18px 0 #2d2053,
+    9.0px 28px 26px rgba(0,0,0,.55)}
+.hc h1 .w>i{position:relative;z-index:2;font-style:normal;
+  background:linear-gradient(180deg,#ffffff 4%,#eaf3ff 30%,#bcd4ff 60%,#7fa6f5 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hc h1 .w::after{content:attr(data-t);position:absolute;left:0;top:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 30%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hc .subtitle{font-size:17px;margin:14px 0 28px;letter-spacing:8px;font-weight:700;color:#b7c9ff;
+  text-shadow:0 2px 12px rgba(99,102,241,.5);background:none;-webkit-text-fill-color:currentColor}
+@media(max-width:760px){
+  .hc h1{font-size:26px;letter-spacing:4px;gap:10px}
+  .hc h1 .ic{width:42px;height:42px}
+  .hc h1 .w::before{text-shadow:
+    1px 2px 0 #5b49b8, 2px 4px 0 #4c3ba2, 3px 6px 0 #3f2f79,
+    4px 8px 0 #33255f, 5px 10px 0 #2a1e4e, 5px 16px 18px rgba(0,0,0,.5)}
+  .hc .subtitle{font-size:12px;letter-spacing:4px;margin:10px 0 20px}
+}
+
 
 /* ===== SEARCH BAR ===== */
 .sb{position:relative;max-width:560px;margin:0 auto}
