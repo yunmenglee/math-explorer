@@ -33,6 +33,9 @@
   --toolbar-bg: #fff;
   --toolbar-border: #e2e8f0;
   --chart-bg: #fff;
+  /* 流体高亮 */
+  --fx-rgb: 99,102,241;
+  --fx-L1: 93%; --fx-L2: 96%; --fx-s: 74%; --fx-dl: 0.5%; --fx-ds: -4%;
 }
 
 [data-theme="dark"] {
@@ -61,6 +64,9 @@
   --toolbar-bg: #1e2433;
   --toolbar-border: #2d3748;
   --chart-bg: #1e2433;
+  /* 流体高亮 */
+  --fx-rgb: 129,140,248;
+  --fx-L1: 20%; --fx-L2: 25%; --fx-s: 46%; --fx-dl: 2%; --fx-ds: -6%;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -461,3 +467,27 @@ mark{background:var(--mark-bg);padding:1px 4px;border-radius:4px;font-weight:500
 .fav-tag{padding:4px 12px;border-radius:8px;font-size:12px;background:var(--accent-bg);color:var(--accent);cursor:pointer;border:1px solid transparent;transition:all .2s}
 .fav-tag:hover{background:var(--accent);color:#fff}
 .fav-empty{font-size:13px;color:var(--text-muted);padding:8px 0}
+
+
+/* ===== 流体高亮：整卡变色 + 流动描边 ===== */
+.ey,.cd,.bh,.mtb,.cp,.action-btn{position:relative;overflow:hidden}
+@property --fxang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.fx-hot.fx-hot{
+  background-image:linear-gradient(var(--fx-ang,120deg),
+    hsl(var(--fx-h,235) calc(var(--fx-s) + var(--fx-ds)) calc(var(--fx-L1) + var(--fx-dl))),
+    hsl(calc(var(--fx-h,235) + 10) calc(var(--fx-s) + var(--fx-ds)) calc(var(--fx-L2) + var(--fx-dl))));
+}
+.fx-hot::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:9;
+  background:conic-gradient(from var(--fxang),
+     transparent 0 30%, rgba(var(--fx-rgb),1) 56%, rgba(168,85,247,1) 70%, rgba(56,189,248,.95) 80%, transparent 92%);
+  filter:drop-shadow(0 0 6px rgba(var(--fx-rgb),.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:fxspin 1.9s linear infinite;
+}
+@keyframes fxspin{to{--fxang:360deg}}
+@media (prefers-reduced-motion:reduce){
+  .fx-hot.fx-hot{background-image:none}
+  .fx-hot::after{display:none;animation:none}
+}
