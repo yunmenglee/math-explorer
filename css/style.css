@@ -504,11 +504,11 @@ mark{background:var(--mark-bg);padding:1px 4px;border-radius:4px;font-weight:500
 .fx-hot::after{
   content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:9;
   background:conic-gradient(from var(--fxang),
-     transparent 0 30%, rgba(var(--fx-rgb),1) 56%, rgba(168,85,247,1) 70%, rgba(56,189,248,.95) 80%, transparent 92%);
-  filter:drop-shadow(0 0 6px rgba(var(--fx-rgb),.5));
+     transparent 0 34%, rgba(var(--fx-rgb),1) 56%, rgba(168,85,247,1) 68%, rgba(56,189,248,.95) 78%, transparent 90%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
-  animation:fxspin 1.9s linear infinite;
+  animation:fxspin 1.1s linear infinite;
+  will-change:transform;
 }
 @keyframes fxspin{to{--fxang:360deg}}
 @media (prefers-reduced-motion:reduce){

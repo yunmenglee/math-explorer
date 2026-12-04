@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>数学探索中心 · 知识宝典 (v24.6.4)</title>
-<link rel="stylesheet" href="css/style.css?t=9">
+<link rel="stylesheet" href="css/style.css?t=10">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#302b63">
 <meta name="description" content="小学数学、初中数学、中考数学知识点全收录 - 2835条知识">
@@ -1947,25 +1947,37 @@ loadData();
 (function(){
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var SEL='.ey,.cd,.bh,.mtb,.cp,.action-btn';
-  var hot=null;
-  function paint(el,x,y){
-    var r=el.getBoundingClientRect();
-    if(!r.width||!r.height) return;
-    var t=Math.min(Math.max((x-r.left)/r.width,0),1);
-    var v=Math.min(Math.max((y-r.top)/r.height,0),1);
-    el.style.setProperty('--fx-h',(205+t*60).toFixed(1));
-    el.style.setProperty('--fx-ang',(88+v*84).toFixed(1)+'deg');
+  var hot=null, rect=null;
+
+  function clamp(n,a,b){ return n<a?a:(n>b?b:n); }
+  function paint(x,y){
+    if(!hot||!rect||!rect.width||!rect.height) return;
+    var t=clamp((x-rect.left)/rect.width,0,1);
+    var v=clamp((y-rect.top)/rect.height,0,1);
+    hot.style.setProperty('--fx-h',(205+t*80).toFixed(1));
+    hot.style.setProperty('--fx-ang',(84+v*96).toFixed(1)+'deg');
   }
-  function clear(){ if(hot){ hot.classList.remove('fx-hot'); hot=null; } }
-  document.addEventListener('pointermove',function(e){
+  function enter(el,x,y){
+    if(hot===el) return;
+    if(hot){ hot.classList.remove('fx-hot'); }
+    hot=el;
+    if(!hot){ rect=null; return; }
+    hot.classList.add('fx-hot');
+    rect=hot.getBoundingClientRect();   // 只在进入时量一次，移动过程中不再触发布局
+    paint(x,y);
+  }
+  function onMove(e){
     if(e.pointerType==='touch') return;
     var el=(e.target&&e.target.closest)?e.target.closest(SEL):null;
     if(el&&el.classList.contains('soon')) el=null;
-    if(el!==hot){ clear(); if(el){ hot=el; el.classList.add('fx-hot'); } }
-    if(hot) paint(hot,e.clientX,e.clientY);
-  },{passive:true});
-  document.addEventListener('pointerleave',clear);
-  window.addEventListener('scroll',clear,{passive:true});
+    if(el!==hot) enter(el,e.clientX,e.clientY);
+    else if(hot) paint(e.clientX,e.clientY);
+  }
+  // pointerrawupdate 比 pointermove 更早更密（Chrome），没有就退回 pointermove
+  document.addEventListener(('onpointerrawupdate' in window)?'pointerrawupdate':'pointermove', onMove, {passive:true});
+  document.addEventListener('pointerleave', function(){ enter(null); });
+  window.addEventListener('scroll', function(){ enter(null); }, {passive:true});
+  window.addEventListener('resize', function(){ if(hot) rect=hot.getBoundingClientRect(); });
 })();
 
 </script>
