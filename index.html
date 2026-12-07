@@ -1346,8 +1346,7 @@ function renderResults() {
     const tc = e.tp==='basic'?'t1':(e.tp==='extend'?'t2':'t3');
     const lastSubCat = e.c2 || e.c1;
     const desc = e.d ? highlight(esc(e.d), st.q) : '';
-    let extra = '';
-    if (e.x) extra = '<strong>备注：</strong>'+highlight(esc(e.x), st.q);
+    const extra = '';   // 备注(x)只在数据里保留，卡片上不显示
     let ah = '';
     if (e.areas && e.areas.length) {
       ah = '<div class="as">'+e.areas.map(a => {
@@ -1375,7 +1374,6 @@ function renderResults() {
       <h3>${highlight(esc(e.t), st.q)}</h3>
       ${desc ? '<div class="de">'+desc+'</div>' : ''}
       ${e.imt ? '<div class="im-box"><img class="im" src="data:image/png;base64,'+e.imt+'" data-b64="'+e.imt+'" onclick="showImg(this.dataset.b64)" title="点击查看大图"></div>' : (e.img ? e.img.split(',').map(f => '<div class="im-box"><img class="im" src="images/'+f.trim()+'" onclick="showImgFile(this.src)" title="点击查看大图"></div>').join('') : '')}
-      ${extra ? '<div class="ex">'+extra+'</div>' : ''}
       ${ah}
       ${(e.c1||e.c2) ? '<div class="entry-cat" style="margin-top:6px;font-size:11px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span>📂</span>'+(e.c1?'<span style="background:var(--tag-bg);padding:1px 6px;border-radius:4px">'+esc(e.c1)+'</span>':'')+(e.c1&&e.c2?'<span style="opacity:.5">›</span>':'')+(e.c2?'<span style="background:var(--tag-bg);padding:1px 6px;border-radius:4px">'+esc(e.c2)+'</span>':'')+'</div>' : ''}
       <div class="actions">${favBtn}${learnBtn}</div>
