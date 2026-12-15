@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行四边形外的一半模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平行四边形外的一半模型：|S<sub>△PAD</sub> - S<sub>△PBC</sub>| = ½ S<sub>□ABCD</sub>（或之和）</div>
+    <div class="hint">将红点 P 拖到平行四边形外部任意区域</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <line id="bandTop" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+      <line id="bandBot" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+      <polygon id="triPAD" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="1.5"/>
+      <polygon id="triPBC" fill="rgba(249,115,22,0.16)" stroke="#ea580c" stroke-width="1.5"/>
+      <polygon id="para" fill="rgba(99,102,241,0.06)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="lPA" stroke="#334155" stroke-width="1.6"/>
+      <line id="lPB" stroke="#334155" stroke-width="1.6"/>
+      <line id="lPC" stroke="#334155" stroke-width="1.6"/>
+      <line id="lPD" stroke="#334155" stroke-width="1.6"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">S<sub>△PAD</sub></div><div class="v" id="sPAD">0</div></div>
+    <div class="stat"><div class="k">S<sub>△PBC</sub></div><div class="v" id="sPBC">0</div></div>
+    <div class="stat ok"><div class="k" id="opLbl">|S<sub>△PAD</sub> - S<sub>△PBC</sub>|</div><div class="v" id="resVal">0</div></div>
+    <div class="stat ok"><div class="k">½ S<sub>□ABCD</sub></div><div class="v" id="halfVal">0</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setP(350, 48)">⬆ 拖到上方外部</button>
+    <button onclick="setP(565, 195)">➡ 拖到右侧同带外部</button>
+    <button onclick="setP(350, 48)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const A = {x:210,y:125}, B = {x:165,y:265}, C = {x:435,y:265}, D = {x:480,y:125};
+let P = {x:350, y:48}, dragP = false;
+
+function area(a,b,c){ return Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))/2; }
+function render(){
+  document.getElementById('para').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triPAD').setAttribute('points', `${P.x},${P.y} ${A.x},${A.y} ${D.x},${D.y}`);
+  document.getElementById('triPBC').setAttribute('points', `${P.x},${P.y} ${B.x},${B.y} ${C.x},${C.y}`);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('bandTop', {x:30,y:A.y}, {x:610,y:A.y});
+  setL('bandBot', {x:30,y:B.y}, {x:610,y:B.y});
+  setL('lPA',P,A); setL('lPB',P,B); setL('lPC',P,C); setL('lPD',P,D);
+
+  const sc = 1 / 1000;
+  const sPAD = area(P,A,D)*sc, sPBC = area(P,B,C)*sc;
+  const paraArea = (C.x - B.x) * (B.y - A.y) * sc;
+  const half = paraArea / 2;
+  const inBand = (P.y >= A.y && P.y <= B.y);
+  document.getElementById('sPAD').textContent = sPAD.toFixed(2);
+  document.getElementById('sPBC').textContent = sPBC.toFixed(2);
+  document.getElementById('opLbl').innerHTML = inBand ? 'S<sub>△PAD</sub> + S<sub>△PBC</sub>' : '|S<sub>△PAD</sub> - S<sub>△PBC</sub>|';
+  document.getElementById('resVal').textContent = (inBand ? (sPAD + sPBC) : Math.abs(sPAD - sPBC)).toFixed(2);
+  document.getElementById('halfVal').textContent = half.toFixed(2);
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:5.5,dx:-12,dy:-10,drag:false},
+    {k:'B',p:B,c:'#1e293b',r:5.5,dx:-12,dy:16,drag:false},
+    {k:'C',p:C,c:'#1e293b',r:5.5,dx:12,dy:16,drag:false},
+    {k:'D',p:D,c:'#1e293b',r:5.5,dx:12,dy:-10,drag:false},
+    {k:'P',p:P,c:'#ef4444',r:7.5,dx:12,dy:-10,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function setP(x,y){ P = {x,y}; render(); }
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && g.dataset.k === 'P'){ dragP = true; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragP) return;
+  const r = svg.getBoundingClientRect();
+  P = {
+    x: Math.max(30, Math.min(610, (e.clientX - r.left) * 640 / r.width)),
+    y: Math.max(25, Math.min(335, (e.clientY - r.top) * 360 / r.height))
+  };
+  render();
+});
+svg.addEventListener('pointerup', () => dragP = false);
+svg.addEventListener('pointercancel', () => dragP = false);
+render();
+</script>
+</body>
+</html>

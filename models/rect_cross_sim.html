@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>矩形/正方形十字模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:120px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">矩形/正方形十字模型：EF ⊥ GH ⇒ EF / GH = AD / AB</div>
+    <div class="hint">拖动点 E 或调节宽 AD，可开启平移辅助线看相似</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="rect" fill="rgba(99,102,241,0.03)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="tri1" fill="rgba(14,165,233,0.15)" stroke="none" style="display:none"/>
+      <polygon id="tri2" fill="rgba(249,115,22,0.15)" stroke="none" style="display:none"/>
+      <line id="aux1" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5,4" style="display:none"/>
+      <line id="aux2" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="5,4" style="display:none"/>
+      <line id="segEF" stroke="#0284c7" stroke-width="2.6"/>
+      <line id="segGH" stroke="#ea580c" stroke-width="2.6"/>
+      <path id="rtMark" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>矩形宽度 AD（高 AB = 6.00）：<strong id="wLbl">8.00</strong></span>
+    <input id="wSlider" type="range" min="150" max="340" value="280" oninput="setW(this.value)">
+    <span>倾斜角：<strong id="angLbl">25°</strong></span>
+    <input id="angSlider" type="range" min="10" max="42" value="25" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">EF 长度</div><div class="v" id="efVal">0</div></div>
+    <div class="stat"><div class="k">GH 长度</div><div class="v" id="ghVal">0</div></div>
+    <div class="stat ok"><div class="k">EF / GH</div><div class="v" id="r1">0</div></div>
+    <div class="stat ok"><div class="k">AD / AB</div><div class="v" id="r2">0</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAux" onclick="toggleAux()">📐 平移构造直角三角形</button>
+    <button onclick="setSquare()">⬜ 切换正方形 (EF = GH)</button>
+    <button onclick="resetState()">↺ 复位矩形</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const H = 210; // AB = 210px = 6.00 units (1 unit = 35px)
+let W = 280;   // AD = 280px = 8.00 units
+let angDeg = 25;
+let showAux = true, dragE = false;
+
+function rad(d){ return d * Math.PI / 180; }
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function intersect(p1,p2,p3,p4){
+  const a1=p2.y-p1.y, b1=p1.x-p2.x, c1=a1*p1.x+b1*p1.y;
+  const a2=p4.y-p3.y, b2=p3.x-p4.x, c2=a2*p3.x+b2*p3.y;
+  const d=a1*b2-a2*b1;
+  return {x:(b2*c1-b1*c2)/d, y:(a1*c2-a2*c1)/d};
+}
+
+function render(){
+  const ox = 320 - W/2, oy = 75;
+  const A = {x:ox, y:oy}, B = {x:ox, y:oy+H}, C = {x:ox+W, y:oy+H}, D = {x:ox+W, y:oy};
+  // EF goes from top AD (E) to bottom BC (F)
+  const dx = H * Math.tan(rad(angDeg));
+  const E = {x: A.x + W*0.35, y: A.y};
+  const F = {x: E.x + dx, y: B.y};
+  // GH perpendicular to EF, goes from left AB (G) to right CD (Hpt)
+  const dy = W * Math.tan(rad(angDeg));
+  const G = {x: A.x, y: A.y + H*0.62};
+  const Hpt = {x: D.x, y: G.y - dy};
+  const P = intersect(E, F, G, Hpt);
+
+  document.getElementById('rect').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('segEF', E, F);
+  setL('segGH', G, Hpt);
+
+  // Right angle mark at P
+  const u = {x:(F.x-E.x)/dist(E,F), y:(F.y-E.y)/dist(E,F)};
+  const v = {x:(Hpt.x-G.x)/dist(G,Hpt), y:(Hpt.y-G.y)/dist(G,Hpt)};
+  const s = 12;
+  document.getElementById('rtMark').setAttribute('d', `M ${P.x+s*u.x} ${P.y+s*u.y} L ${P.x+s*u.x+s*v.x} ${P.y+s*u.y+s*v.y} L ${P.x+s*v.x} ${P.y+s*v.y}`);
+
+  // Auxiliary translated right triangles:
+  // Translate EF to start at A -> E'=A, F'=(A.x + dx, B.y)
+  // Translate GH to start at A -> G'=A, H'=(D.x, A.y - dy) ... better: translate GH to start at B -> G'=B, H''=(C.x, B.y - dy)
+  const Fp = {x: A.x + dx, y: B.y};
+  const Hpp = {x: C.x, y: B.y - dy};
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${Fp.x},${Fp.y}`);
+  document.getElementById('tri2').setAttribute('points', `${B.x},${B.y} ${C.x},${C.y} ${Hpp.x},${Hpp.y}`);
+  setL('aux1', A, Fp);
+  setL('aux2', B, Hpp);
+  document.getElementById('tri1').style.display = showAux ? '' : 'none';
+  document.getElementById('tri2').style.display = showAux ? '' : 'none';
+  document.getElementById('aux1').style.display = showAux ? '' : 'none';
+  document.getElementById('aux2').style.display = showAux ? '' : 'none';
+  document.getElementById('btnAux').classList.toggle('on', showAux);
+
+  const ef = dist(E, F)/35, gh = dist(G, Hpt)/35;
+  const wUnit = W/35, hUnit = H/35;
+  document.getElementById('wLbl').textContent = wUnit.toFixed(2);
+  document.getElementById('angLbl').textContent = angDeg + '°';
+  document.getElementById('efVal').textContent = ef.toFixed(2);
+  document.getElementById('ghVal').textContent = gh.toFixed(2);
+  document.getElementById('r1').textContent = (ef/gh).toFixed(3);
+  document.getElementById('r2').textContent = (wUnit/hUnit).toFixed(3);
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:5,dx:-12,dy:-10,drag:false},
+    {k:'B',p:B,c:'#1e293b',r:5,dx:-12,dy:16,drag:false},
+    {k:'C',p:C,c:'#1e293b',r:5,dx:12,dy:16,drag:false},
+    {k:'D',p:D,c:'#1e293b',r:5,dx:12,dy:-10,drag:false},
+    {k:'E',p:E,c:'#0284c7',r:7,dx:0,dy:-14,drag:true},
+    {k:'F',p:F,c:'#0284c7',r:5.5,dx:0,dy:18,drag:false},
+    {k:'G',p:G,c:'#ea580c',r:5.5,dx:-14,dy:4,drag:false},
+    {k:'H',p:Hpt,c:'#ea580c',r:5.5,dx:14,dy:4,drag:false}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setW(v){ W = Number(v); render(); }
+function setAng(v){ angDeg = Number(v); render(); }
+function toggleAux(){ showAux = !showAux; render(); }
+function setSquare(){ W = H; document.getElementById('wSlider').value = H; render(); }
+function resetState(){
+  W = 280; angDeg = 25; showAux = true;
+  document.getElementById('wSlider').value = 280;
+  document.getElementById('angSlider').value = 25;
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && g.dataset.k === 'E'){ dragE = true; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragE) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const ox = 320 - W/2;
+  const maxDx = Math.max(25, ox + W - x);
+  angDeg = Math.round(Math.max(10, Math.min(42, Math.atan2(maxDx*0.5, H)*180/Math.PI)));
+  document.getElementById('angSlider').value = angDeg;
+  render();
+});
+svg.addEventListener('pointerup', () => dragE = false);
+svg.addEventListener('pointercancel', () => dragE = false);
+render();
+</script>
+</body>
+</html>

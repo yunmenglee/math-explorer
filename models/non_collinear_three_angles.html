@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>非一线三等角相似 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:120px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">非一线三等角相似：AB=AC，∠B = ∠C = ∠DAE ⇒ △ADE ∽ △BAE ∽ △CDA</div>
+    <div class="hint">拖动底边上的点 D（点 E 保持 ∠DAE = ∠B 自动联动）</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="triABC" fill="rgba(99,102,241,0.03)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="triADE" fill="rgba(16,185,129,0.18)" stroke="none"/>
+      <line id="segAD" stroke="#0284c7" stroke-width="2.2"/>
+      <line id="segAE" stroke="#ea580c" stroke-width="2.2"/>
+      <path id="arcB" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="1.5"/>
+      <path id="arcC" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="1.5"/>
+      <path id="arcA" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="1.5"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>底角 β = ∠B = ∠C = ∠DAE：<strong id="betaLbl">42°</strong></span>
+    <input id="betaSlider" type="range" min="32" max="55" value="42" oninput="setBeta(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">BD / AE</div><div class="v" id="r1">0</div></div>
+    <div class="stat"><div class="k">AD / BE（∽比例）</div><div class="v" id="r2">0</div></div>
+    <div class="stat ok"><div class="k">BA / CD（∽比例）</div><div class="v" id="r3">0</div></div>
+    <div class="stat ok"><div class="k">三组相似</div><div class="v">△ADE∽△BAE∽△CDA</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setBeta(42); tD=0.28; render();">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+let betaDeg = 42, tD = 0.28, dragD = false;
+
+function rad(d){ return d * Math.PI / 180; }
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function arcPath(center, a1, a2, r){
+  const p1 = {x: center.x + r*Math.cos(a1), y: center.y + r*Math.sin(a1)};
+  const p2 = {x: center.x + r*Math.cos(a2), y: center.y + r*Math.sin(a2)};
+  let diff = a2 - a1;
+  while(diff > Math.PI) diff -= 2*Math.PI;
+  while(diff < -Math.PI) diff += 2*Math.PI;
+  const sweep = diff >= 0 ? 1 : 0;
+  return `M ${center.x} ${center.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sweep} ${p2.x} ${p2.y} Z`;
+}
+
+function render(){
+  const halfW = 220;
+  const yBase = 295;
+  const B = {x: 320 - halfW, y: yBase};
+  const C = {x: 320 + halfW, y: yBase};
+  const A = {x: 320, y: yBase - halfW * Math.tan(rad(betaDeg))};
+
+  const D = {x: B.x + tD * (C.x - B.x), y: yBase};
+  const angAD = Math.atan2(D.y - A.y, D.x - A.x);
+  const angAE = angAD - rad(betaDeg);
+  // Intersect ray(A, angAE) with y = yBase
+  const dx = (yBase - A.y) / Math.tan(angAE);
+  const E = {x: Math.min(C.x - 18, A.x + dx), y: yBase};
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('triADE').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${E.x},${E.y}`);
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('segAD', A, D);
+  setL('segAE', A, E);
+
+  document.getElementById('arcB').setAttribute('d', arcPath(B, Math.atan2(A.y-B.y, A.x-B.x), 0, 24));
+  document.getElementById('arcC').setAttribute('d', arcPath(C, Math.PI, Math.atan2(A.y-C.y, A.x-C.x), 24));
+  document.getElementById('arcA').setAttribute('d', arcPath(A, angAE, angAD, 24));
+
+  const ba = dist(B, A), cd = dist(C, D), ad = dist(A, D), be = dist(B, E);
+  document.getElementById('r1').textContent = (dist(B,D)/dist(A,E)).toFixed(2);
+  document.getElementById('r2').textContent = (ad/be).toFixed(2);
+  document.getElementById('r3').textContent = (ba/cd).toFixed(2);
+  document.getElementById('betaLbl').textContent = betaDeg + '°';
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:6,dx:0,dy:-14,drag:false},
+    {k:'B',p:B,c:'#1e293b',r:5.5,dx:-14,dy:16,drag:false},
+    {k:'C',p:C,c:'#1e293b',r:5.5,dx:14,dy:16,drag:false},
+    {k:'D',p:D,c:'#ef4444',r:7.5,dx:0,dy:20,drag:true},
+    {k:'E',p:E,c:'#ea580c',r:6,dx:0,dy:20,drag:false}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setBeta(v){
+  betaDeg = Number(v);
+  document.getElementById('betaSlider').value = betaDeg;
+  render();
+}
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && g.dataset.k === 'D'){ dragD = true; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragD) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  tD = Math.max(0.08, Math.min(0.45, (x - 100) / 440));
+  render();
+});
+svg.addEventListener('pointerup', () => dragD = false);
+svg.addEventListener('pointercancel', () => dragD = false);
+render();
+</script>
+</body>
+</html>

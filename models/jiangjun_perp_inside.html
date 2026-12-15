@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>将军饮马+垂线段最短（角内定点）· 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">将军饮马 + 垂线段最短：作 P 关于 OB 的对称点 P' ⇒ (PM+MN)<sub>min</sub> = P'N*</div>
+    <div class="hint">拖动角内定点 P，或拖动边上动点 M、N</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <line id="rayOA" stroke="#334155" stroke-width="2.2"/>
+      <line id="rayOB" stroke="#334155" stroke-width="2.2"/>
+      <line id="symPPp" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <line id="optLine" stroke="#10b981" stroke-width="2" stroke-dasharray="6,4"/>
+      <line id="segPpM" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="4,3"/>
+      <line id="segPM" stroke="#ef4444" stroke-width="2.6"/>
+      <line id="segMN" stroke="#ea580c" stroke-width="2.6"/>
+      <path id="rtOpt" fill="none" stroke="#10b981" stroke-width="1.6"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">PM = P'M</div><div class="v" id="pmVal">0</div></div>
+    <div class="stat"><div class="k">MN 长度</div><div class="v" id="mnVal">0</div></div>
+    <div class="stat"><div class="k">当前 PM + MN</div><div class="v" id="sumVal">0</div></div>
+    <div class="stat ok"><div class="k">最小值（垂线段 P'N*）</div><div class="v" id="minVal">0</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapMin()">🎯 跳到共线垂线段最小值</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const O = {x: 110, y: 240};
+const angOA = -42 * Math.PI / 180;
+const angOB = 0;
+const rayLen = 450;
+const A = {x: O.x + rayLen*Math.cos(angOA), y: O.y + rayLen*Math.sin(angOA)};
+const B = {x: O.x + rayLen, y: O.y};
+
+let P = {x: 295, y: 185};
+let tM = 0.56, tN = 0.42;
+let dragKey = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function intersect(p1,p2,p3,p4){
+  const a1=p2.y-p1.y, b1=p1.x-p2.x, c1=a1*p1.x+b1*p1.y;
+  const a2=p4.y-p3.y, b2=p3.x-p4.x, c2=a2*p3.x+b2*p3.y;
+  const d=a1*b2-a2*b1;
+  return {x:(b2*c1-b1*c2)/d, y:(a1*c2-a2*c1)/d};
+}
+function projectOnOA(pt){
+  const u = {x: Math.cos(angOA), y: Math.sin(angOA)};
+  const d = (pt.x - O.x)*u.x + (pt.y - O.y)*u.y;
+  return {x: O.x + d*u.x, y: O.y + d*u.y, t: d/rayLen};
+}
+function clampP(pt){
+  const dx = Math.max(55, pt.x - O.x);
+  const minY = O.y + dx * Math.tan(angOA) + 20;
+  const maxY = O.y - 18;
+  return {x: Math.min(420, O.x + dx), y: Math.max(minY, Math.min(maxY, pt.y))};
+}
+
+function render(){
+  P = clampP(P);
+  const Pp = {x: P.x, y: 2*O.y - P.y}; // reflection across OB (y = O.y)
+  const M = {x: O.x + tM*rayLen, y: O.y};
+  const N = {x: O.x + tN*(A.x - O.x), y: O.y + tN*(A.y - O.y)};
+  const Nopt = projectOnOA(Pp);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('rayOA', O, A);
+  setL('rayOB', O, B);
+  setL('symPPp', P, Pp);
+  setL('optLine', Pp, Nopt);
+  setL('segPpM', Pp, M);
+  setL('segPM', P, M);
+  setL('segMN', M, N);
+
+  // Right angle mark at Nopt
+  const uOA = {x: Math.cos(angOA), y: Math.sin(angOA)};
+  const uPerp = {x: (Pp.x - Nopt.x)/dist(Pp, Nopt), y: (Pp.y - Nopt.y)/dist(Pp, Nopt)};
+  const s = 11;
+  document.getElementById('rtOpt').setAttribute('d', `M ${Nopt.x+s*uOA.x} ${Nopt.y+s*uOA.y} L ${Nopt.x+s*uOA.x+s*uPerp.x} ${Nopt.y+s*uOA.y+s*uPerp.y} L ${Nopt.x+s*uPerp.x} ${Nopt.y+s*uPerp.y}`);
+
+  const sc = 1 / 25;
+  const pm = dist(P,M)*sc, mn = dist(M,N)*sc, min = dist(Pp,Nopt)*sc;
+  const isMin = Math.abs(pm + mn - min) < 0.04;
+  document.getElementById('pmVal').textContent = pm.toFixed(2);
+  document.getElementById('mnVal').textContent = mn.toFixed(2);
+  document.getElementById('sumVal').textContent = (pm + mn).toFixed(2) + (isMin ? ' ✓' : '');
+  document.getElementById('minVal').textContent = min.toFixed(2);
+
+  const nodes = [
+    {k:'O',p:O,c:'#1e293b',r:5,dx:-14,dy:14,drag:false},
+    {k:'A',p:A,c:'#334155',r:4,dx:10,dy:-8,drag:false},
+    {k:'B',p:B,c:'#334155',r:4,dx:12,dy:4,drag:false},
+    {k:"P'",p:Pp,c:'#0ea5e9',r:6,dx:14,dy:14,drag:false},
+    {k:'M',p:M,c:'#ea580c',r:7,dx:0,dy:18,drag:true},
+    {k:'N',p:N,c:'#0284c7',r:7,dx:-12,dy:-10,drag:true},
+    {k:'P',p:P,c:'#ef4444',r:7.5,dx:14,dy:-8,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function snapMin(){
+  const Pp = {x: P.x, y: 2*O.y - P.y};
+  const Nopt = projectOnOA(Pp);
+  const Mopt = intersect(Pp, Nopt, O, B);
+  tN = Math.max(0.1, Math.min(0.92, Nopt.t));
+  tM = Math.max(0.1, Math.min(0.92, (Mopt.x - O.x)/rayLen));
+  render();
+}
+function resetState(){ P = {x:295,y:185}; tM = 0.56; tN = 0.42; render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['P','M','N'].includes(g.dataset.k)){ dragKey = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  if(dragKey === 'P') P = {x, y};
+  else if(dragKey === 'M') tM = Math.max(0.1, Math.min(0.92, (x - O.x)/rayLen));
+  else if(dragKey === 'N') tN = Math.max(0.1, Math.min(0.92, projectOnOA({x,y}).t));
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

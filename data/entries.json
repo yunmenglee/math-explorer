@@ -24549,7 +24549,8 @@
     "tp": "extend",
     "img": "image223_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/jiangjun_perp_inside.html"
   },
   {
     "m": "初中",
@@ -24944,7 +24945,8 @@
     "tp": "extend",
     "img": "image248_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallelogram_outside_half.html"
   },
   {
     "m": "初中",
@@ -25225,7 +25227,8 @@
     "tp": "extend",
     "img": "image265.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rhombus_jiangjun.html"
   },
   {
     "m": "初中",
@@ -25885,7 +25888,8 @@
     "tp": "extend",
     "img": "image310.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/non_collinear_three_angles.html"
   },
   {
     "m": "初中",
@@ -25983,7 +25987,8 @@
     "tp": "extend",
     "img": "image318.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rect_cross_sim.html"
   },
   {
     "m": "初中",
