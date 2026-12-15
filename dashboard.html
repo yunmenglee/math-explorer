@@ -6,40 +6,40 @@
 <title>数学探索中心 · 在线项目看板与工作台</title>
 <style>
   :root{
-    --outer-bg:#dfe4f7;
-    --shell-bg:rgba(255,255,255,0.76);
-    --panel-bg:rgba(255,255,255,0.68);
-    --card-bg:rgba(255,255,255,0.82);
-    --text:#1e1b4b;
-    --muted:#64748b;
-    --border:rgba(99,102,241,0.14);
-    --accent:#5b4ef0;
-    --accent2:#7c3aed;
-    --ok:#059669;--ok-bg:rgba(16,185,129,0.13);
+    --outer-bg:#d8dff2;
+    --shell-bg:rgba(255,255,255,0.48);
+    --panel-bg:rgba(255,255,255,0.34);
+    --card-bg:rgba(255,255,255,0.54);
+    --text:#1d1d1f;
+    --muted:#586070;
+    --border:rgba(255,255,255,0.58);
+    --accent:#5856d6;
+    --accent2:#007aff;
+    --ok:#0d9488;--ok-bg:rgba(20,184,166,0.14);
     --warn:#d97706;--warn-bg:rgba(245,158,11,0.14);
-    --err:#dc2626;--err-bg:rgba(239,68,68,0.13);
-    --info:#2563eb;--info-bg:rgba(59,130,246,0.13);
-    --shadow:0 20px 55px rgba(30,27,75,0.18);
+    --err:#e11d48;--err-bg:rgba(244,63,94,0.13);
+    --info:#0284c7;--info-bg:rgba(14,165,233,0.13);
+    --shadow:0 24px 60px rgba(31,38,85,0.14);
   }
   [data-theme="dark"]{
-    --outer-bg:#070b19;
-    --shell-bg:rgba(15,23,42,0.74);
-    --panel-bg:rgba(17,24,39,0.66);
-    --card-bg:rgba(30,41,59,0.72);
-    --text:#f1f5f9;
-    --muted:#94a3b8;
-    --border:rgba(148,163,184,0.16);
+    --outer-bg:#060916;
+    --shell-bg:rgba(18,24,44,0.50);
+    --panel-bg:rgba(22,29,52,0.42);
+    --card-bg:rgba(32,41,70,0.48);
+    --text:#f5f7fa;
+    --muted:#9aa5ba;
+    --border:rgba(255,255,255,0.13);
     --accent:#818cf8;
-    --accent2:#a78bfa;
+    --accent2:#60a5fa;
     --ok:#34d399;--ok-bg:rgba(16,185,129,0.16);
     --warn:#fbbf24;--warn-bg:rgba(245,158,11,0.16);
-    --err:#f87171;--err-bg:rgba(239,68,68,0.16);
-    --info:#60a5fa;--info-bg:rgba(59,130,246,0.16);
-    --shadow:0 24px 64px rgba(0,0,0,0.55);
+    --err:#fb7185;--err-bg:rgba(244,63,94,0.16);
+    --info:#38bdf8;--info-bg:rgba(56,189,248,0.16);
+    --shadow:0 24px 64px rgba(0,0,0,0.52);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--outer-bg);
     color:var(--text);
     min-height:100vh;
@@ -47,35 +47,71 @@
     position:relative;
     overflow-x:hidden;
   }
-  /* Translucent Tech Backdrop */
-  .tech-bg{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:url('images/dashboard_bg.jpg') center/cover no-repeat;
-    opacity:0.42;
-    filter:saturate(1.15);
+  /* Dynamic Cosmic Nebula Backdrop */
+  @keyframes nebulaDrift{
+    0%{transform:scale(1.04) translate3d(0,0,0) rotate(0deg);}
+    50%{transform:scale(1.11) translate3d(-1.8%,1.4%,0) rotate(0.8deg);}
+    100%{transform:scale(1.06) translate3d(1.5%,-1.2%,0) rotate(-0.6deg);}
   }
-  [data-theme="dark"] .tech-bg{opacity:0.55;}
+  @keyframes liquidFlow{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+  .tech-bg{
+    position:fixed;inset:-4%;z-index:0;pointer-events:none;
+    background:url('images/dashboard_nebula.jpg') center/cover no-repeat;
+    opacity:0.62;
+    filter:saturate(1.12) brightness(1.08);
+    animation:nebulaDrift 42s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  [data-theme="dark"] .tech-bg{opacity:0.78;filter:saturate(1.18) brightness(0.92);}
+  #nebulaCanvas{
+    position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+  }
   .tech-overlay{
     position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:radial-gradient(circle at 18% 20%, rgba(129,140,248,0.22), transparent 50%),
-               radial-gradient(circle at 82% 80%, rgba(56,189,248,0.18), transparent 50%);
+    background:linear-gradient(125deg,
+      rgba(224,231,255,0.34) 0%,
+      rgba(243,232,255,0.22) 35%,
+      rgba(219,234,254,0.30) 70%,
+      rgba(224,242,254,0.34) 100%);
+    background-size:240% 240%;
+    animation:liquidFlow 24s ease infinite;
+  }
+  [data-theme="dark"] .tech-overlay{
+    background:linear-gradient(125deg,
+      rgba(15,23,42,0.45) 0%,
+      rgba(49,46,129,0.22) 50%,
+      rgba(15,23,42,0.45) 100%);
+    background-size:240% 240%;
   }
 
-  /* Main Glass Shell */
+  /* Apple-style Translucent Flowing Glass Shell */
   .shell{
     position:relative;z-index:1;
     max-width:1360px;margin:0 auto;
     min-height:calc(100vh - 40px);
     display:grid;
-    grid-template-columns:224px 1fr 310px;
-    border-radius:26px;
-    background:var(--shell-bg);
-    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-    border:1px solid rgba(255,255,255,0.45);
-    box-shadow:var(--shadow);
+    grid-template-columns:224px 1fr 316px;
+    border-radius:28px;
+    background:linear-gradient(135deg, var(--shell-bg), rgba(255,255,255,0.36));
+    background-size:200% 200%;
+    animation:liquidFlow 28s ease infinite;
+    backdrop-filter:blur(32px) saturate(185%);-webkit-backdrop-filter:blur(32px) saturate(185%);
+    border:1px solid rgba(255,255,255,0.62);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,0.65);
     overflow:hidden;
   }
-  [data-theme="dark"] .shell{border-color:rgba(148,163,184,0.18);}
+  [data-theme="dark"] .shell{
+    background:linear-gradient(135deg, var(--shell-bg), rgba(30,41,59,0.38));
+    border-color:rgba(255,255,255,0.14);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  @media(prefers-reduced-motion:reduce){
+    .tech-bg,.tech-overlay,.shell{animation:none!important;}
+  }
 
   @media(max-width:1120px){
     .shell{grid-template-columns:200px 1fr;}
@@ -89,12 +125,20 @@
     .nav-bottom{display:none!important}
   }
 
-  /* Left Sidebar */
+  /* Left Sidebar (Apple Translucent Frosted Mist) */
   .sidebar{
-    background:linear-gradient(180deg, rgba(75,67,198,0.95) 0%, rgba(52,44,154,0.96) 100%);
+    background:linear-gradient(165deg, rgba(114,124,245,0.58) 0%, rgba(154,142,248,0.48) 52%, rgba(118,178,248,0.52) 100%);
+    background-size:180% 180%;
+    animation:liquidFlow 22s ease infinite;
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-right:1px solid rgba(255,255,255,0.32);
     color:#fff;
     padding:24px 16px;
     display:flex;flex-direction:column;justify-content:space-between;
+  }
+  [data-theme="dark"] .sidebar{
+    background:linear-gradient(165deg, rgba(67,56,202,0.44) 0%, rgba(91,33,182,0.36) 55%, rgba(30,64,175,0.42) 100%);
+    border-right:1px solid rgba(255,255,255,0.12);
   }
   .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
   .brand-ico{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
@@ -154,14 +198,16 @@
     display:flex;align-items:center;gap:14px;
     padding:14px 16px;border-radius:18px;
     border:1px solid var(--border);
-    transition:transform .15s, box-shadow .15s;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 4px 16px rgba(31,38,85,0.05), inset 0 1px 0 rgba(255,255,255,0.55);
+    transition:transform .18s, box-shadow .18s;
     position:relative;overflow:hidden;
   }
-  .mcard:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,70,229,0.12)}
-  .mcard.tone-0{background:linear-gradient(135deg, rgba(238,242,255,0.9), rgba(224,231,255,0.75))}
-  .mcard.tone-1{background:linear-gradient(135deg, rgba(245,243,255,0.9), rgba(250,232,255,0.75))}
-  .mcard.tone-2{background:linear-gradient(135deg, rgba(255,247,237,0.9), rgba(254,243,199,0.75))}
-  .mcard.tone-3{background:linear-gradient(135deg, rgba(236,253,245,0.9), rgba(209,250,229,0.72))}
+  .mcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(88,86,214,0.12)}
+  .mcard.tone-0{background:linear-gradient(135deg, rgba(238,244,255,0.56), rgba(226,234,255,0.44))}
+  .mcard.tone-1{background:linear-gradient(135deg, rgba(246,242,255,0.56), rgba(250,234,255,0.44))}
+  .mcard.tone-2{background:linear-gradient(135deg, rgba(255,248,238,0.56), rgba(254,243,210,0.44))}
+  .mcard.tone-3{background:linear-gradient(135deg, rgba(236,253,246,0.56), rgba(214,250,234,0.44))}
   [data-theme="dark"] .mcard.tone-0{background:linear-gradient(135deg, rgba(49,46,129,0.45), rgba(30,41,59,0.72))}
   [data-theme="dark"] .mcard.tone-1{background:linear-gradient(135deg, rgba(88,28,135,0.38), rgba(30,41,59,0.72))}
   [data-theme="dark"] .mcard.tone-2{background:linear-gradient(135deg, rgba(120,53,15,0.38), rgba(30,41,59,0.72))}
@@ -214,7 +260,29 @@
   .weather-temp{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
   .weather-ico{font-size:32px}
   .weather-sub{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .weather-tip{
+    margin-top:10px;padding:8px 10px;border-radius:12px;
+    background:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.55);
+    font-size:11.5px;line-height:1.5;color:var(--text);
+  }
+  [data-theme="dark"] .weather-tip{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.1);}
   .city-sel{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:2px 6px;font-size:11.5px;outline:none}
+
+  /* Good-Mood Quotes Card */
+  .quote-btn{
+    border:1px solid var(--border);background:rgba(255,255,255,0.45);color:var(--text);
+    border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;
+    transition:all .15s;
+  }
+  .quote-btn:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.04)}
+  [data-theme="dark"] .quote-btn{background:rgba(255,255,255,0.08);}
+  .quote-box{
+    font-size:12.5px;line-height:1.65;font-weight:600;
+    transition:opacity .35s ease, transform .35s ease;
+    min-height:42px;
+  }
+  .quote-box.fading{opacity:0;transform:translateY(4px);}
+  .quote-meta{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center}
 
   /* Calendar */
   .cal-nav{display:flex;align-items:center;gap:6px}
@@ -257,6 +325,7 @@
 </head>
 <body>
 <div class="tech-bg"></div>
+<canvas id="nebulaCanvas"></canvas>
 <div class="tech-overlay"></div>
 
 <div class="shell">
@@ -429,6 +498,17 @@
         <div class="weather-ico" id="wIco">⛅</div>
       </div>
       <div class="weather-sub" id="wSub"></div>
+      <div class="weather-tip" id="wTip">正在生成穿衣与出行建议...</div>
+    </div>
+
+    <!-- GOOD MOOD QUOTES -->
+    <div class="wcard">
+      <div class="wcard-hd">
+        <span>✨ 好心情语录</span>
+        <button class="quote-btn" onclick="nextMoodQuote(true)">🎲 换一句</button>
+      </div>
+      <div class="quote-box" id="moodQuote">星光不问赶路人，数学的每一步推导都在发光。</div>
+      <div class="quote-meta"><span id="moodAuthor">—— 今日小确幸</span><span id="moodTimerTag">不定时更新</span></div>
     </div>
 
     <!-- REAL-TIME CALENDAR -->
@@ -561,10 +641,12 @@ async function fetchWeather(){
     document.getElementById('wIco').textContent = ico;
     document.getElementById('wDesc').textContent = `${city} · ${desc}`;
     document.getElementById('wSub').innerHTML = `<span>💧 湿度 ${c.relative_humidity_2m}%</span><span>💨 风速 ${c.wind_speed_10m} km/h</span>`;
+    document.getElementById('wTip').textContent = buildWeatherTip(c.temperature_2m, c.weather_code, c.wind_speed_10m);
   }catch(_){
     document.getElementById('wTemp').textContent = '--°C';
     document.getElementById('wDesc').textContent = `${city} · 离线模式`;
     document.getElementById('wSub').textContent = '联网后自动刷新实时天气';
+    document.getElementById('wTip').textContent = '🧥 离线模式：出行前记得看一眼窗外天色，随身备一件薄外套更稳妥。';
   }
 }
 
@@ -817,7 +899,138 @@ function renderAll(){
   renderCalendar();
 }
 
+/* Clothing & Travel Advice */
+function buildWeatherTip(temp, code, wind){
+  let cloth = '';
+  if(temp <= 5) cloth = '🧥 穿衣：天气较冷，建议羽绒服/厚大衣叠穿保暖内搭';
+  else if(temp <= 13) cloth = '🧶 穿衣：早晚微寒，风衣、夹克或毛衣很合适';
+  else if(temp <= 20) cloth = '👕 穿衣：体感舒适，长袖卫衣或薄外套刚刚好';
+  else if(temp <= 26) cloth = '👚 穿衣：温暖宜人，轻薄透气的短袖或衬衫即可';
+  else cloth = '🩳 穿衣：气温偏高，建议清凉短袖并注意防晒补水';
+
+  let travel = '';
+  if((code >= 51 && code <= 67) || (code >= 80 && code <= 99)) travel = '☔ 出行：有降水，出门记得带伞，路面注意防滑';
+  else if(code >= 71 && code <= 77) travel = '❄️ 出行：有降雪，注意防寒保暖与路面结冰';
+  else if(code === 45 || code === 48) travel = '🌫️ 出行：能见度偏低，通勤放慢节奏注意安全';
+  else if(wind >= 22) travel = '💨 出行：风力较大，外出防风，骑行注意侧风';
+  else travel = '🚶 出行：天气平稳舒适，适合散步放风或户外通勤';
+  return `${cloth}；${travel}。`;
+}
+
+/* Good-Mood Quotes (Randomized Interval 18s-35s) */
+const MOOD_QUOTES = [
+  ['星光不问赶路人，你推过的每一条辅助线都会变成直觉。', '宇宙星云电台'],
+  ['把大问题拆成小步骤，就像把几何图形拆成全等三角形一样从容。', 'MathOps 小贴士'],
+  ['今天也请温柔对待自己，允许思考慢慢发酵。', '好心情补给站'],
+  ['宇宙这么大，但你此刻专注的一小步，就是最亮的那颗星。', '星尘备忘录'],
+  ['卡住的时候别急着否定自己，换个视角往往就豁然开朗了。', '解题心法'],
+  ['风会吹散疲惫，代码和灵感都会在休息之后重新上线。', '工作台微光'],
+  ['每一道弄懂的题，都是送给未来自己的小礼物。', '每日元气'],
+  ['不一定要跑得最快，保持自己的节奏就已经很棒啦。', '松弛感指南'],
+  ['抬头看看星空，再低头看看手边的事，一切都在稳步变好。', '夜航船'],
+  ['好心情和好思路一样，常常在喝一口水、伸个懒腰时悄悄出现。', '课间十分钟'],
+  ['世界是一本巨大的几何画册，愿你今天总能发现对称与美好。', '几何浪漫'],
+  ['哪怕今天只推进了一小格，也值得给自己鼓个掌！', '微光打卡']
+];
+let moodIdx = -1, moodTimer = null;
+function nextMoodQuote(manual){
+  const box = document.getElementById('moodQuote');
+  const auth = document.getElementById('moodAuthor');
+  if(!box || !auth) return;
+  let next = Math.floor(Math.random() * MOOD_QUOTES.length);
+  if(MOOD_QUOTES.length > 1 && next === moodIdx) next = (next + 1) % MOOD_QUOTES.length;
+  moodIdx = next;
+  box.classList.add('fading');
+  setTimeout(() => {
+    box.textContent = MOOD_QUOTES[moodIdx][0];
+    auth.textContent = '—— ' + MOOD_QUOTES[moodIdx][1];
+    box.classList.remove('fading');
+  }, manual ? 180 : 280);
+  scheduleMoodQuote();
+}
+function scheduleMoodQuote(){
+  if(moodTimer) clearTimeout(moodTimer);
+  const delay = 18000 + Math.floor(Math.random() * 17000);
+  moodTimer = setTimeout(() => nextMoodQuote(false), delay);
+}
+
+/* Dynamic Starfield & Stardust Canvas */
+function initNebulaCanvas(){
+  const canvas = document.getElementById('nebulaCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, stars = [], meteors = [];
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(130, Math.floor((w * h) / 11000));
+    stars = Array.from({length: count}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.6 + Math.random() * 1.7,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: -0.06 - Math.random() * 0.14,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.015 + Math.random() * 0.025,
+      hue: [220, 255, 200, 285][Math.floor(Math.random() * 4)]
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function spawnMeteor(){
+    if(meteors.length >= 2) return;
+    meteors.push({
+      x: Math.random() * w * 0.8 + w * 0.1,
+      y: Math.random() * h * 0.35,
+      vx: -4.5 - Math.random() * 3,
+      vy: 2.2 + Math.random() * 1.8,
+      len: 70 + Math.random() * 60,
+      life: 1
+    });
+  }
+
+  function frame(){
+    ctx.clearRect(0, 0, w, h);
+    for(const s of stars){
+      if(!reduced){
+        s.x += s.vx; s.y += s.vy; s.phase += s.speed;
+        if(s.y < -5) s.y = h + 5;
+        if(s.x < -5) s.x = w + 5;
+        if(s.x > w + 5) s.x = -5;
+      }
+      const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${s.hue}, 90%, 92%, ${alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+    if(!reduced && Math.random() < 0.004) spawnMeteor();
+    for(let i = meteors.length - 1; i >= 0; i--){
+      const m = meteors[i];
+      m.x += m.vx; m.y += m.vy; m.life -= 0.02;
+      if(m.life <= 0){ meteors.splice(i, 1); continue; }
+      const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 10, m.y - m.vy * 10);
+      grad.addColorStop(0, `rgba(255,255,255,${(m.life * 0.85).toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(165,180,252,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - m.vx * 10, m.y - m.vy * 10);
+      ctx.stroke();
+    }
+    if(!reduced) requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 initTheme();
+initNebulaCanvas();
+nextMoodQuote(false);
 const savedCity = localStorage.getItem(STORE_KEY + '_city');
 if(savedCity) document.getElementById('citySel').value = savedCity;
 fetchWeather();
