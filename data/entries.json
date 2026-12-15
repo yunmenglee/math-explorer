@@ -24250,7 +24250,8 @@
     "tp": "extend",
     "img": "image199.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/hand_in_hand.html"
   },
   {
     "m": "初中",
@@ -24278,7 +24279,8 @@
     "tp": "extend",
     "img": "image201.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/one_line_three_angles.html"
   },
   {
     "m": "初中",
@@ -24769,7 +24771,8 @@
     "tp": "extend",
     "img": "image239_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/half_angle.html"
   },
   {
     "m": "初中",
@@ -24923,7 +24926,8 @@
     "tp": "extend",
     "img": "image247_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallelogram_half.html"
   },
   {
     "m": "初中",
@@ -25637,7 +25641,8 @@
     "tp": "extend",
     "img": "image293.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/fixed_point_circle.html"
   },
   {
     "m": "初中",

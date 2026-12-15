@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行四边形内的一半模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平行四边形一半模型：S<sub>△PAB</sub> + S<sub>△PCD</sub> = S<sub>△PAD</sub> + S<sub>△PBC</sub> = ½ S<sub>□ABCD</sub></div>
+    <div class="hint">拖动内部动点 P 或顶点 D 改变形状</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="triPAB" fill="rgba(14,165,233,0.18)" stroke="none"/>
+      <polygon id="triPCD" fill="rgba(14,165,233,0.18)" stroke="none"/>
+      <polygon id="triPAD" fill="rgba(249,115,22,0.14)" stroke="none"/>
+      <polygon id="triPBC" fill="rgba(249,115,22,0.14)" stroke="none"/>
+      <polygon id="para" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="auxH" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" style="display:none"/>
+      <line id="auxV" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" style="display:none"/>
+      <line id="lPA" stroke="#334155" stroke-width="1.8"/>
+      <line id="lPB" stroke="#334155" stroke-width="1.8"/>
+      <line id="lPC" stroke="#334155" stroke-width="1.8"/>
+      <line id="lPD" stroke="#334155" stroke-width="1.8"/>
+      <text id="lblPAB" font-size="11" font-weight="700" fill="#0369a1" text-anchor="middle"></text>
+      <text id="lblPCD" font-size="11" font-weight="700" fill="#0369a1" text-anchor="middle"></text>
+      <text id="lblPAD" font-size="11" font-weight="700" fill="#c2410c" text-anchor="middle"></text>
+      <text id="lblPBC" font-size="11" font-weight="700" fill="#c2410c" text-anchor="middle"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">S<sub>△PAB</sub> + S<sub>△PCD</sub></div><div class="v" id="s1">0</div></div>
+    <div class="stat"><div class="k">S<sub>△PAD</sub> + S<sub>△PBC</sub></div><div class="v" id="s2">0</div></div>
+    <div class="stat ok"><div class="k">½ S<sub>□ABCD</sub></div><div class="v" id="sHalf">0</div></div>
+    <div class="stat ok"><div class="k">总面积 S<sub>□ABCD</sub></div><div class="v" id="sTot">0</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAux" onclick="toggleAux()">📐 显示过 P 的平行辅助线</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动移动 P</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const init = {
+  A:{x:160,y:75}, B:{x:95,y:285}, C:{x:475,y:285}, D:{x:540,y:75}, P:{x:285,y:170}
+};
+let S = JSON.parse(JSON.stringify(init));
+let dragKey = null, showAux = false, animId = null, t = 0;
+
+function area(a,b,c){ return Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))/2; }
+function clampInPara(p, A, B, C, D){
+  // Express p - B = u*(C - B) + v*(A - B)
+  const vx = C.x - B.x, vy = C.y - B.y;
+  const wx = A.x - B.x, wy = A.y - B.y;
+  const det = vx*wy - vy*wx;
+  if(Math.abs(det) < 1e-3) return p;
+  let u = ((p.x-B.x)*wy - (p.y-B.y)*wx) / det;
+  let v = (vx*(p.y-B.y) - vy*(p.x-B.x)) / det;
+  u = Math.max(0.06, Math.min(0.94, u));
+  v = Math.max(0.06, Math.min(0.94, v));
+  return {x: B.x + u*vx + v*wx, y: B.y + u*vy + v*wy};
+}
+function render(){
+  const {A,B,C,D} = S;
+  const P = S.P = clampInPara(S.P, A, B, C, D);
+  document.getElementById('para').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triPAB').setAttribute('points', `${P.x},${P.y} ${A.x},${A.y} ${B.x},${B.y}`);
+  document.getElementById('triPCD').setAttribute('points', `${P.x},${P.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triPAD').setAttribute('points', `${P.x},${P.y} ${A.x},${A.y} ${D.x},${D.y}`);
+  document.getElementById('triPBC').setAttribute('points', `${P.x},${P.y} ${B.x},${B.y} ${C.x},${C.y}`);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('lPA',P,A); setL('lPB',P,B); setL('lPC',P,C); setL('lPD',P,D);
+
+  // Auxiliary lines through P parallel to sides
+  const vx = C.x - B.x, vy = C.y - B.y;
+  const wx = A.x - B.x, wy = A.y - B.y;
+  const det = vx*wy - vy*wx;
+  const u = ((P.x-B.x)*wy - (P.y-B.y)*wx) / det;
+  const v = (vx*(P.y-B.y) - vy*(P.x-B.x)) / det;
+  const h1 = {x: B.x + v*wx, y: B.y + v*wy};
+  const h2 = {x: C.x + v*wx, y: C.y + v*wy};
+  const v1 = {x: B.x + u*vx, y: B.y + u*vy};
+  const v2 = {x: A.x + u*vx, y: A.y + u*vy};
+  setL('auxH', h1, h2);
+  setL('auxV', v1, v2);
+  document.getElementById('auxH').style.display = showAux ? '' : 'none';
+  document.getElementById('auxV').style.display = showAux ? '' : 'none';
+
+  const scale = 1 / 1000;
+  const sPAB = area(P,A,B)*scale, sPCD = area(P,C,D)*scale;
+  const sPAD = area(P,A,D)*scale, sPBC = area(P,B,C)*scale;
+  const tot = sPAB + sPCD + sPAD + sPBC;
+
+  const setTxt = (id,a,b,c,val) => {
+    const el = document.getElementById(id);
+    el.setAttribute('x', (a.x+b.x+c.x)/3);
+    el.setAttribute('y', (a.y+b.y+c.y)/3 + 4);
+    el.textContent = val.toFixed(1);
+  };
+  setTxt('lblPAB',P,A,B,sPAB);
+  setTxt('lblPCD',P,C,D,sPCD);
+  setTxt('lblPAD',P,A,D,sPAD);
+  setTxt('lblPBC',P,B,C,sPBC);
+
+  document.getElementById('s1').textContent = (sPAB + sPCD).toFixed(2);
+  document.getElementById('s2').textContent = (sPAD + sPBC).toFixed(2);
+  document.getElementById('sHalf').textContent = (tot/2).toFixed(2);
+  document.getElementById('sTot').textContent = tot.toFixed(2);
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:5.5,dx:-12,dy:-10,drag:false},
+    {k:'B',p:B,c:'#1e293b',r:5.5,dx:-12,dy:16,drag:false},
+    {k:'C',p:C,c:'#1e293b',r:5.5,dx:12,dy:16,drag:false},
+    {k:'D',p:D,c:'#0f172a',r:6.5,dx:12,dy:-10,drag:true},
+    {k:'P',p:P,c:'#ef4444',r:7.5,dx:0,dy:-14,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleAux(){
+  showAux = !showAux;
+  document.getElementById('btnAux').classList.toggle('on', showAux);
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 自动移动 P';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent='⏸ 暂停移动';
+  const step = () => {
+    t += 0.03;
+    const u = 0.5 + 0.34*Math.sin(t);
+    const v = 0.5 + 0.34*Math.cos(t*1.3);
+    const vx = S.C.x - S.B.x, vy = S.C.y - S.B.y;
+    const wx = S.A.x - S.B.x, wy = S.A.y - S.B.y;
+    S.P = {x: S.B.x + u*vx + v*wx, y: S.B.y + u*vy + v*wy};
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  S = JSON.parse(JSON.stringify(init));
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['P','D'].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    if(animId && dragKey === 'P') toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = Math.max(40, Math.min(600, (e.clientX - r.left) * 640 / r.width));
+  const y = Math.max(40, Math.min(320, (e.clientY - r.top) * 360 / r.height));
+  if(dragKey === 'P'){
+    S.P = {x, y};
+  } else if(dragKey === 'D'){
+    const nx = Math.max(360, Math.min(590, x));
+    const ny = Math.max(45, Math.min(180, y));
+    const dx = nx - S.D.x, dy = ny - S.D.y;
+    S.D = {x: nx, y: ny};
+    S.A = {x: S.A.x + dx*0.3, y: ny};
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>手拉手模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">手拉手模型：△ABD ≅ △ACE（旋转全等）</div>
+    <div class="hint">拖动旋转滑块或直接拖动点 D 绕 A 旋转</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="triABD" fill="rgba(14,165,233,0.14)" stroke="none"/>
+      <polygon id="triACE" fill="rgba(249,115,22,0.14)" stroke="none"/>
+      <polygon id="triABC" fill="rgba(99,102,241,0.06)" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+      <polygon id="triADE" fill="rgba(16,185,129,0.07)" stroke="#059669" stroke-width="2" stroke-linejoin="round"/>
+      <line id="segBD" stroke="#0284c7" stroke-width="2.4"/>
+      <line id="segCE" stroke="#ea580c" stroke-width="2.4"/>
+      <line id="extBD" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.5"/>
+      <line id="extCE" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.5"/>
+      <path id="angArc" fill="rgba(168,85,247,0.18)" stroke="#9333ea" stroke-width="1.6"/>
+      <text id="angTxt" font-size="12" font-weight="700" fill="#7e22ce"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转角 θ：<strong id="thetaLbl">35°</strong></span>
+    <input id="thetaSlider" type="range" min="-80" max="110" value="35" oninput="setTheta(this.value)">
+    <span>小三角形边长：<strong id="lenLbl">105</strong></span>
+    <input id="lenSlider" type="range" min="65" max="145" value="105" oninput="setLen(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">BD 长度</div><div class="v" id="bdLen">0</div></div>
+    <div class="stat"><div class="k">CE 长度</div><div class="v" id="ceLen">0</div></div>
+    <div class="stat ok"><div class="k">BD 与 CE 夹角</div><div class="v" id="angVal">60°</div></div>
+    <div class="stat ok"><div class="k">结论</div><div class="v" id="resVal">△ABD ≅ △ACE</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnEq" class="on" onclick="setMode(60)">△ 等边三角形 (60°)</button>
+    <button id="btnRt" onclick="setMode(90)">⊿ 等腰直角 (90°)</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动旋转</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+let alphaDeg = 60, thetaDeg = 35, smallLen = 105;
+const bigLen = 165;
+const A = {x: 270, y: 120};
+let draggingD = false, animId = null;
+
+function rad(d){ return d * Math.PI / 180; }
+function deg(r){ return r * 180 / Math.PI; }
+function ptFrom(o, len, angleDeg){
+  return {x: o.x + len * Math.cos(rad(angleDeg)), y: o.y + len * Math.sin(rad(angleDeg))};
+}
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function intersect(p1,p2,p3,p4){
+  const a1=p2.y-p1.y, b1=p1.x-p2.x, c1=a1*p1.x+b1*p1.y;
+  const a2=p4.y-p3.y, b2=p3.x-p4.x, c2=a2*p3.x+b2*p3.y;
+  const d=a1*b2-a2*b1;
+  if(Math.abs(d)<1e-6) return null;
+  return {x:(b2*c1-b1*c2)/d, y:(a1*c2-a2*c1)/d};
+}
+
+function render(){
+  const baseB = 110;
+  const B = ptFrom(A, bigLen, baseB);
+  const C = ptFrom(A, bigLen, baseB - alphaDeg);
+  const D = ptFrom(A, smallLen, baseB + thetaDeg);
+  const E = ptFrom(A, smallLen, baseB + thetaDeg - alphaDeg);
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('triADE').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${E.x},${E.y}`);
+  document.getElementById('triABD').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}`);
+  document.getElementById('triACE').setAttribute('points', `${A.x},${A.y} ${C.x},${C.y} ${E.x},${E.y}`);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('segBD', B, D);
+  setL('segCE', C, E);
+
+  const P = intersect(B, D, C, E);
+  if(P && dist(P, A) < 500){
+    setL('extBD', D, P);
+    setL('extCE', E, P);
+    const v1 = {x: B.x-D.x, y: B.y-D.y}, v2 = {x: C.x-E.x, y: C.y-E.y};
+    const a1 = Math.atan2(v1.y, v1.x), a2 = Math.atan2(v2.y, v2.x);
+    const r = 20;
+    const p1 = {x: P.x + r*Math.cos(a1), y: P.y + r*Math.sin(a1)};
+    const p2 = {x: P.x + r*Math.cos(a2), y: P.y + r*Math.sin(a2)};
+    let diff = a2 - a1;
+    while(diff > Math.PI) diff -= 2*Math.PI;
+    while(diff < -Math.PI) diff += 2*Math.PI;
+    const sweep = diff >= 0 ? 1 : 0;
+    document.getElementById('angArc').setAttribute('d', `M ${P.x} ${P.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sweep} ${p2.x} ${p2.y} Z`);
+    document.getElementById('angArc').style.display = '';
+    const mid = a1 + diff/2;
+    const txt = document.getElementById('angTxt');
+    txt.setAttribute('x', P.x + 30*Math.cos(mid));
+    txt.setAttribute('y', P.y + 30*Math.sin(mid) + 4);
+    txt.textContent = alphaDeg + '°';
+    txt.style.display = '';
+  } else {
+    document.getElementById('angArc').style.display = 'none';
+    document.getElementById('angTxt').style.display = 'none';
+    setL('extBD', D, D); setL('extCE', E, E);
+  }
+
+  document.getElementById('bdLen').textContent = dist(B, D).toFixed(1);
+  document.getElementById('ceLen').textContent = dist(C, E).toFixed(1);
+  document.getElementById('angVal').textContent = alphaDeg + '°';
+  document.getElementById('thetaLbl').textContent = Math.round(thetaDeg) + '°';
+  document.getElementById('lenLbl').textContent = Math.round(smallLen);
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:6,dx:0,dy:-14,drag:false},
+    {k:'B',p:B,c:'#334155',r:5.5,dx:-14,dy:16,drag:false},
+    {k:'C',p:C,c:'#334155',r:5.5,dx:14,dy:14,drag:false},
+    {k:'D',p:D,c:'#ef4444',r:7.5,dx:-12,dy:18,drag:true},
+    {k:'E',p:E,c:'#059669',r:6,dx:14,dy:-8,drag:false}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setTheta(v){ thetaDeg = Number(v); render(); }
+function setLen(v){ smallLen = Number(v); render(); }
+function setMode(a){
+  alphaDeg = a;
+  document.getElementById('btnEq').classList.toggle('on', a===60);
+  document.getElementById('btnRt').classList.toggle('on', a===90);
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 自动旋转';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent='⏸ 暂停旋转';
+  let dir = 1;
+  const step = () => {
+    thetaDeg += dir * 0.65;
+    if(thetaDeg > 110) dir = -1;
+    if(thetaDeg < -80) dir = 1;
+    document.getElementById('thetaSlider').value = Math.round(thetaDeg);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  alphaDeg = 60; thetaDeg = 35; smallLen = 105;
+  document.getElementById('thetaSlider').value = 35;
+  document.getElementById('lenSlider').value = 105;
+  setMode(60);
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && g.dataset.k === 'D'){
+    draggingD = true;
+    if(animId) toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!draggingD) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  let ang = deg(Math.atan2(y - A.y, x - A.x)) - 110;
+  while(ang > 180) ang -= 360;
+  while(ang < -180) ang += 360;
+  thetaDeg = Math.max(-80, Math.min(110, ang));
+  document.getElementById('thetaSlider').value = Math.round(thetaDeg);
+  render();
+});
+svg.addEventListener('pointerup', () => draggingD = false);
+svg.addEventListener('pointercancel', () => draggingD = false);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>定点定长求最值（隐圆模型）· 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">定点定长（隐圆）模型：AB' = AB 恒定 ⇒ B' 在圆上，B'C<sub>min</sub> = AC - AB</div>
+    <div class="hint">拖动折叠点 E 或动点 B'，观察 A、B'、C 共线取最小值</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <circle id="hiddenCircle" fill="rgba(14,165,233,0.06)" stroke="#0ea5e9" stroke-width="1.6" stroke-dasharray="6,4"/>
+      <polygon id="rect" fill="rgba(99,102,241,0.03)" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+      <polygon id="foldTri" fill="rgba(249,115,22,0.16)" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+      <line id="diagAC" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line id="segABp" stroke="#0284c7" stroke-width="2.2"/>
+      <line id="segBpC" stroke="#ef4444" stroke-width="2.6"/>
+      <line id="segAE" stroke="#4f46e5" stroke-width="2.2"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>折叠角 ∠BAE：<strong id="angLbl">28°</strong></span>
+    <input id="angSlider" type="range" min="4" max="52" step="0.5" value="28" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">定长 AB' = AB</div><div class="v" id="rVal">6.00</div></div>
+    <div class="stat"><div class="k">对角线 AC</div><div class="v" id="acVal">10.00</div></div>
+    <div class="stat ok"><div class="k">当前 B'C</div><div class="v" id="bpcVal">0.00</div></div>
+    <div class="stat ok"><div class="k">理论最小值 AC - AB</div><div class="v" id="minVal">4.00</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapMin()">🎯 跳到共线最小值</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动折叠演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+// Rectangle: A top-left, B bottom-left, C bottom-right, D top-right
+// Make AB = 150 (6.00), BC = 200 (8.00) -> AC = 250 (10.00), min = 4.00!
+const A = {x: 190, y: 75};
+const W = 240, H = 180; // 4:3 -> 8:6 -> diag=10! Scale: 1 unit = 30px
+const B = {x: A.x, y: A.y + H};
+const C = {x: A.x + W, y: A.y + H};
+const D = {x: A.x + W, y: A.y};
+let foldAng = 28; // angle BAE in degrees
+let dragKey = null, animId = null;
+
+function rad(d){ return d * Math.PI / 180; }
+function deg(r){ return r * 180 / Math.PI; }
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+
+function render(){
+  // E on BC: BE = H * tan(foldAng)
+  const E = {x: B.x + H * Math.tan(rad(foldAng)), y: B.y};
+  // B' is reflection of B across AE: angle from downward vertical is 2 * foldAng
+  const theta = rad(2 * foldAng);
+  const Bp = {x: A.x + H * Math.sin(theta), y: A.y + H * Math.cos(theta)};
+
+  const hc = document.getElementById('hiddenCircle');
+  hc.setAttribute('cx', A.x); hc.setAttribute('cy', A.y); hc.setAttribute('r', H);
+
+  document.getElementById('rect').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('foldTri').setAttribute('points', `${A.x},${A.y} ${E.x},${E.y} ${Bp.x},${Bp.y}`);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('diagAC', A, C);
+  setL('segABp', A, Bp);
+  setL('segBpC', Bp, C);
+  setL('segAE', A, E);
+
+  const bpc = dist(Bp, C) / 30;
+  const isMin = Math.abs(bpc - 4.0) < 0.06;
+  document.getElementById('segBpC').setAttribute('stroke', isMin ? '#10b981' : '#ef4444');
+  document.getElementById('bpcVal').textContent = bpc.toFixed(2) + (isMin ? ' ✓' : '');
+  document.getElementById('angLbl').textContent = foldAng.toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:6,dx:-12,dy:-10,drag:false},
+    {k:'B',p:B,c:'#334155',r:5,dx:-14,dy:16,drag:false},
+    {k:'C',p:C,c:'#334155',r:5.5,dx:14,dy:16,drag:false},
+    {k:'D',p:D,c:'#334155',r:5,dx:14,dy:-10,drag:false},
+    {k:'E',p:E,c:'#4f46e5',r:7,dx:0,dy:20,drag:true},
+    {k:"B'",p:Bp,c:isMin?'#059669':'#ef4444',r:7.5,dx:14,dy:-10,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setAng(v){ foldAng = Number(v); render(); }
+function snapMin(){
+  if(animId) toggleAnim();
+  // A, B', C collinear -> 2 * foldAng = atan(W/H) = atan(4/3) = 53.13 deg -> foldAng = 26.565 deg
+  foldAng = deg(Math.atan2(W, H)) / 2;
+  document.getElementById('angSlider').value = foldAng;
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 自动折叠演示';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent='⏸ 暂停演示';
+  let dir = 1;
+  const step = () => {
+    foldAng += dir * 0.35;
+    if(foldAng >= 50) dir = -1;
+    if(foldAng <= 5) dir = 1;
+    document.getElementById('angSlider').value = foldAng;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  foldAng = 28;
+  document.getElementById('angSlider').value = 28;
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['E',"B'"].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    if(animId) toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  if(dragKey === 'E'){
+    const dx = Math.max(10, Math.min(W, x - B.x));
+    foldAng = Math.max(4, Math.min(52, deg(Math.atan2(dx, H))));
+  } else {
+    const ang = deg(Math.atan2(x - A.x, y - A.y));
+    foldAng = Math.max(4, Math.min(52, ang / 2));
+  }
+  document.getElementById('angSlider').value = foldAng;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>
