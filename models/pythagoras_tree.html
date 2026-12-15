@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>勾股树 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:120px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">勾股树：最外层所有正方形面积和 ≡ 底层起始正方形面积</div>
+    <div class="hint">调节生长层数与直角三角形锐角 θ</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <g id="tree"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>生长层数：<strong id="depLbl">5</strong> 层</span>
+    <input id="depSlider" type="range" min="1" max="6" value="5" oninput="setDepth(this.value)">
+    <span>锐角 θ：<strong id="angLbl">38°</strong></span>
+    <input id="angSlider" type="range" min="20" max="70" value="38" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">最外层正方形个数</div><div class="v" id="leafCnt">32</div></div>
+    <div class="stat"><div class="k">底层正方形面积</div><div class="v" id="baseArea">100.0</div></div>
+    <div class="stat ok"><div class="k">最外层面积总和</div><div class="v" id="leafArea">100.0</div></div>
+    <div class="stat ok"><div class="k">结论</div><div class="v">面积守恒！</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 摇摆动画</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const treeG = document.getElementById('tree');
+let maxDepth = 5, thetaDeg = 38, animId = null, t = 0;
+
+const PALETTE = [
+  '#4f46e5', '#0284c7', '#0d9488', '#059669', '#16a34a', '#65a30d', '#ea580c'
+];
+
+function render(){
+  const th = thetaDeg * Math.PI / 180;
+  const s0 = 76;
+  const x0 = 282, y0 = 342;
+  // Base square bottom-left (x0, y0) -> bottom-right (x0+s0, y0)
+  // Top edge goes from p1=(x0, y0-s0) to p2=(x0+s0, y0-s0)
+  let shapes = [];
+  let leafSum = 0, leafNum = 0;
+
+  function drawNode(p1, p2, depth){
+    // p1 -> p2 is bottom edge of this square; vector u = p2 - p1
+    const ux = p2.x - p1.x, uy = p2.y - p1.y;
+    const len = Math.hypot(ux, uy);
+    // Outward normal (upwards): (uy, -ux)
+    const nx = uy, ny = -ux;
+    const p3 = {x: p2.x + nx, y: p2.y + ny};
+    const p4 = {x: p1.x + nx, y: p1.y + ny};
+
+    const isLeaf = depth === maxDepth;
+    const col = isLeaf ? '#10b981' : PALETTE[depth % PALETTE.length];
+    const fillOp = isLeaf ? 0.35 : (0.14 + depth*0.02);
+    shapes.push(`<polygon points="${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)} ${p4.x.toFixed(1)},${p4.y.toFixed(1)}" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-width="${Math.max(0.8, 2 - depth*0.2)}"/>`);
+
+    if(isLeaf){
+      leafSum += len * len;
+      leafNum++;
+      return;
+    }
+
+    // Build right triangle on top edge p4 -> p3 with angle theta at p4
+    // Right angle vertex C: p4 + len*cos(th)*(unit(p4->p3) rotated by -th)
+    const c = Math.cos(th), s = Math.sin(th);
+    const dx = p3.x - p4.x, dy = p3.y - p4.y;
+    // Rotate (dx, dy) CCW (screen y-down: negative angle) by th and scale by cos(th)
+    const C = {
+      x: p4.x + c * (dx * c + dy * s),
+      y: p4.y + c * (-dx * s + dy * c)
+    };
+    shapes.push(`<polygon points="${p4.x.toFixed(1)},${p4.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)}" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-width="1"/>`);
+
+    drawNode(p4, C, depth + 1);
+    drawNode(C, p3, depth + 1);
+  }
+
+  drawNode({x: x0, y: y0}, {x: x0 + s0, y: y0}, 0);
+  treeG.innerHTML = shapes.join('');
+
+  const scale = 100 / (s0 * s0);
+  document.getElementById('depLbl').textContent = maxDepth;
+  document.getElementById('angLbl').textContent = Math.round(thetaDeg) + '°';
+  document.getElementById('leafCnt').textContent = leafNum;
+  document.getElementById('baseArea').textContent = '100.0';
+  document.getElementById('leafArea').textContent = (leafSum * scale).toFixed(1);
+}
+
+function setDepth(v){ maxDepth = Number(v); render(); }
+function setAng(v){ thetaDeg = Number(v); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 摇摆动画';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent='⏸ 暂停摇摆';
+  const step = () => {
+    t += 0.035;
+    thetaDeg = 45 + 22 * Math.sin(t);
+    document.getElementById('angSlider').value = Math.round(thetaDeg);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  maxDepth = 5; thetaDeg = 38;
+  document.getElementById('depSlider').value = 5;
+  document.getElementById('angSlider').value = 38;
+  render();
+}
+render();
+</script>
+</body>
+</html>

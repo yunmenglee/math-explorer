@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>两线一点线段和最短（一定两动）· 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">一定两动求周长最小：作对称点 P'、P'' ⇒ (PA+AB+BP)<sub>min</sub> = P'P''</div>
+    <div class="hint">拖动角内定点 P 或两边上动点 A、B</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <line id="rayOM" stroke="#334155" stroke-width="2.2"/>
+      <line id="rayON" stroke="#334155" stroke-width="2.2"/>
+      <line id="sym1" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <line id="sym2" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <line id="segP1P2" stroke="#10b981" stroke-width="2" stroke-dasharray="6,4"/>
+      <line id="segP1A" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="4,3"/>
+      <line id="segP2B" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+      <polygon id="triPAB" fill="rgba(99,102,241,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">PA + AB + BP</div><div class="v" id="curSum">0.00</div></div>
+    <div class="stat ok"><div class="k">最小周长 P'P''</div><div class="v" id="minSum">0.00</div></div>
+    <div class="stat"><div class="k">对称展开路径</div><div class="v" id="unfoldSum">P'A+AB+BP''</div></div>
+    <div class="stat ok"><div class="k">状态</div><div class="v" id="stateTxt">可拖动调整</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapMin()">🎯 跳到共线最小周长</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const O = {x: 110, y: 295};
+const angOM = -48 * Math.PI / 180; // upper ray
+const angON = 0;                   // horizontal lower ray
+const rayLen = 460;
+const M = {x: O.x + rayLen*Math.cos(angOM), y: O.y + rayLen*Math.sin(angOM)};
+const N = {x: O.x + rayLen*Math.cos(angON), y: O.y + rayLen*Math.sin(angON)};
+
+let tA = 0.42, tB = 0.56;
+let P = {x: 290, y: 225};
+let dragKey = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function reflect(p, p1, p2){
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const a = (dx*dx - dy*dy)/(dx*dx + dy*dy);
+  const b = 2*dx*dy/(dx*dx + dy*dy);
+  return {
+    x: a*(p.x - p1.x) + b*(p.y - p1.y) + p1.x,
+    y: b*(p.x - p1.x) - a*(p.y - p1.y) + p1.y
+  };
+}
+function intersect(p1,p2,p3,p4){
+  const a1=p2.y-p1.y, b1=p1.x-p2.x, c1=a1*p1.x+b1*p1.y;
+  const a2=p4.y-p3.y, b2=p3.x-p4.x, c2=a2*p3.x+b2*p3.y;
+  const d=a1*b2-a2*b1;
+  return {x:(b2*c1-b1*c2)/d, y:(a1*c2-a2*c1)/d};
+}
+function clampP(pt){
+  const dx = Math.max(40, pt.x - O.x);
+  const minY = O.y + dx * Math.tan(angOM) + 22;
+  const maxY = O.y - 20;
+  return {
+    x: Math.min(440, O.x + dx),
+    y: Math.max(minY, Math.min(maxY, pt.y))
+  };
+}
+
+function render(){
+  P = clampP(P);
+  const A = {x: O.x + tA*(M.x - O.x), y: O.y + tA*(M.y - O.y)};
+  const B = {x: O.x + tB*(N.x - O.x), y: O.y + tB*(N.y - O.y)};
+  const P1 = reflect(P, O, M);
+  const P2 = reflect(P, O, N);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('rayOM', O, M);
+  setL('rayON', O, N);
+  setL('sym1', P, P1);
+  setL('sym2', P, P2);
+  setL('segP1P2', P1, P2);
+  setL('segP1A', P1, A);
+  setL('segP2B', P2, B);
+
+  document.getElementById('triPAB').setAttribute('points', `${P.x},${P.y} ${A.x},${A.y} ${B.x},${B.y}`);
+
+  const sc = 1 / 25;
+  const cur = (dist(P,A) + dist(A,B) + dist(B,P)) * sc;
+  const min = dist(P1, P2) * sc;
+  const isMin = Math.abs(cur - min) < 0.05;
+  document.getElementById('curSum').textContent = cur.toFixed(2);
+  document.getElementById('minSum').textContent = min.toFixed(2);
+  document.getElementById('stateTxt').textContent = isMin ? '✓ 共线取最小值' : '折线 > 直线';
+  document.getElementById('triPAB').setAttribute('stroke', isMin ? '#059669' : '#4f46e5');
+
+  const nodes = [
+    {k:'O',p:O,c:'#1e293b',r:5,dx:-14,dy:14,drag:false},
+    {k:'M',p:M,c:'#334155',r:4,dx:10,dy:-8,drag:false},
+    {k:'N',p:N,c:'#334155',r:4,dx:12,dy:4,drag:false},
+    {k:"P'",p:P1,c:'#0ea5e9',r:5.5,dx:-12,dy:-12,drag:false},
+    {k:"P''",p:P2,c:'#f59e0b',r:5.5,dx:14,dy:14,drag:false},
+    {k:'A',p:A,c:'#0284c7',r:7,dx:-14,dy:-10,drag:true},
+    {k:'B',p:B,c:'#ea580c',r:7,dx:0,dy:18,drag:true},
+    {k:'P',p:P,c:'#ef4444',r:7.5,dx:14,dy:-8,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function snapMin(){
+  const P1 = reflect(P, O, M);
+  const P2 = reflect(P, O, N);
+  const Aopt = intersect(P1, P2, O, M);
+  const Bopt = intersect(P1, P2, O, N);
+  tA = Math.max(0.1, Math.min(0.92, dist(O, Aopt) / rayLen));
+  tB = Math.max(0.1, Math.min(0.92, dist(O, Bopt) / rayLen));
+  render();
+}
+function resetState(){
+  tA = 0.42; tB = 0.56; P = {x: 290, y: 225};
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','P'].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  if(dragKey === 'P'){
+    P = {x, y};
+  } else if(dragKey === 'A'){
+    const proj = ((x-O.x)*(M.x-O.x) + (y-O.y)*(M.y-O.y)) / (rayLen*rayLen);
+    tA = Math.max(0.1, Math.min(0.92, proj));
+  } else if(dragKey === 'B'){
+    tB = Math.max(0.1, Math.min(0.92, (x - O.x) / rayLen));
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

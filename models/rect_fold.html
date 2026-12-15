@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>矩形折叠求线段模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:110px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .eq-row{margin-top:8px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 12px;font-size:12px;color:#3730a3;text-align:center;font-weight:600}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">矩形折叠模型：沿 EF 折叠使 C 与 A 重合 ⇒ 设未知数 + 勾股求解</div>
+    <div class="hint">调节矩形宽高 AB、BC 或拖动折叠动画进度</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="rectOrig" fill="rgba(99,102,241,0.03)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <polygon id="triABE" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="polyKeep" fill="rgba(99,102,241,0.06)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+      <polygon id="polyFold" fill="rgba(249,115,22,0.18)" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="segEF" stroke="#4f46e5" stroke-width="2.5"/>
+      <line id="segAE" stroke="#0284c7" stroke-width="2.4"/>
+      <line id="segAC" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>折叠进度：<strong id="foldLbl">100%</strong></span>
+    <input id="foldSlider" type="range" min="0" max="100" value="100" oninput="setFold(this.value)">
+    <span>AB：<strong id="abLbl">6</strong></span>
+    <input id="abSlider" type="range" min="4" max="8" step="0.5" value="6" oninput="setAB(this.value)">
+    <span>BC：<strong id="bcLbl">8</strong></span>
+    <input id="bcSlider" type="range" min="7" max="12" step="0.5" value="8" oninput="setBC(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">设 BE = x</div><div class="v" id="beVal">1.75</div></div>
+    <div class="stat"><div class="k">AE = EC = BC - x</div><div class="v" id="aeVal">6.25</div></div>
+    <div class="stat ok"><div class="k">折痕 EF</div><div class="v" id="efVal">7.50</div></div>
+    <div class="stat ok"><div class="k">S<sub>△AEC</sub></div><div class="v" id="areaVal">18.75</div></div>
+  </div>
+  <div class="eq-row" id="eqBox">Rt△ABE 中勾股方程：x² + 6² = (8 - x)² ⇒ x = 1.75，AE = EC = 6.25</div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 演示折叠重合过程</button>
+    <button onclick="resetState()">↺ 复位 (6-8-10)</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+let ab = 6, bc = 8, foldPct = 100, animId = null;
+
+function reflect(p, p1, p2){
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const a = (dx*dx - dy*dy)/(dx*dx + dy*dy);
+  const b = 2*dx*dy/(dx*dx + dy*dy);
+  return {
+    x: a*(p.x - p1.x) + b*(p.y - p1.y) + p1.x,
+    y: b*(p.x - p1.x) - a*(p.y - p1.y) + p1.y
+  };
+}
+
+function render(){
+  const sc = 26;
+  const W = bc * sc, H = ab * sc;
+  const ox = 320 - W/2, oy = 185 - H/2;
+  const A = {x:ox, y:oy}, B = {x:ox, y:oy+H}, C = {x:ox+W, y:oy+H}, D = {x:ox+W, y:oy};
+
+  // Fold line is perpendicular bisector of AC:
+  // BE = x = (bc^2 - ab^2)/(2*bc), DF = x
+  const xVal = (bc*bc - ab*ab) / (2*bc);
+  const aeVal = bc - xVal;
+  const E = {x: B.x + xVal*sc, y: B.y};
+  const F = {x: D.x - xVal*sc, y: D.y};
+  const C_ref = reflect(C, E, F); // equals A
+  const D_ref = reflect(D, E, F);
+
+  // Interpolate folded polygon using foldPct (cos-like smooth visual fold)
+  const t = foldPct / 100;
+  const lerp = (p, q) => ({x: p.x + (q.x - p.x)*t, y: p.y + (q.y - p.y)*t});
+  const C_cur = lerp(C, C_ref);
+  const D_cur = lerp(D, D_ref);
+
+  document.getElementById('rectOrig').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('polyKeep').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${E.x},${E.y} ${F.x},${F.y}`);
+  document.getElementById('triABE').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${E.x},${E.y}`);
+  document.getElementById('polyFold').setAttribute('points', `${E.x},${E.y} ${C_cur.x},${C_cur.y} ${D_cur.x},${D_cur.y} ${F.x},${F.y}`);
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('segEF', E, F);
+  setL('segAE', A, E);
+  setL('segAC', A, C);
+
+  const efLen = Math.hypot(E.x - F.x, E.y - F.y) / sc;
+  document.getElementById('foldLbl').textContent = Math.round(foldPct) + '%';
+  document.getElementById('abLbl').textContent = ab;
+  document.getElementById('bcLbl').textContent = bc;
+  document.getElementById('beVal').textContent = xVal.toFixed(2);
+  document.getElementById('aeVal').textContent = aeVal.toFixed(2);
+  document.getElementById('efVal').textContent = efLen.toFixed(2);
+  document.getElementById('areaVal').textContent = (0.5 * aeVal * ab).toFixed(2);
+  document.getElementById('eqBox').textContent =
+    `Rt△ABE 中勾股方程：x² + ${ab}² = (${bc} - x)²  ⇒  x = ${xVal.toFixed(2)}，AE = EC = ${aeVal.toFixed(2)}`;
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:5.5,dx:-14,dy:-10},
+    {k:'B',p:B,c:'#1e293b',r:5.5,dx:-14,dy:16},
+    {k:'C',p:C,c:'#94a3b8',r:4.5,dx:14,dy:16},
+    {k:'D',p:D,c:'#94a3b8',r:4.5,dx:14,dy:-10},
+    {k:'E',p:E,c:'#4f46e5',r:6,dx:0,dy:18},
+    {k:'F',p:F,c:'#4f46e5',r:6,dx:0,dy:-12},
+    {k:"D'",p:D_cur,c:'#ea580c',r:5.5,dx:-14,dy:-10}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g>
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setFold(v){ foldPct = Number(v); render(); }
+function setAB(v){
+  ab = Number(v);
+  if(bc <= ab + 0.5){ bc = ab + 1; document.getElementById('bcSlider').value = bc; }
+  render();
+}
+function setBC(v){
+  bc = Number(v);
+  if(bc <= ab + 0.5){ ab = Math.max(4, bc - 1); document.getElementById('abSlider').value = ab; }
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 演示折叠重合过程';
+    return;
+  }
+  foldPct = 0;
+  btn.classList.add('on'); btn.textContent='⏸ 暂停演示';
+  const step = () => {
+    foldPct += 1.5;
+    if(foldPct >= 100){
+      foldPct = 100;
+      document.getElementById('foldSlider').value = 100;
+      render();
+      cancelAnimationFrame(animId); animId=null;
+      btn.classList.remove('on'); btn.textContent='▶ 演示折叠重合过程';
+      return;
+    }
+    document.getElementById('foldSlider').value = Math.round(foldPct);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  ab = 6; bc = 8; foldPct = 100;
+  document.getElementById('abSlider').value = 6;
+  document.getElementById('bcSlider').value = 8;
+  document.getElementById('foldSlider').value = 100;
+  render();
+}
+render();
+</script>
+</body>
+</html>

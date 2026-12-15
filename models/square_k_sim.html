@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>正方形中的三垂直相似 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形 K 型三垂直相似：∠AEF = 90° ⇒ △ABE ∽ △ECF</div>
+    <div class="hint">拖动边 BC 上的点 E，观察 CF 长度变化与相似比</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="sq" fill="rgba(99,102,241,0.03)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="tri1" fill="rgba(14,165,233,0.18)" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="tri2" fill="rgba(249,115,22,0.18)" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="segAF" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <path id="rtB" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+      <path id="rtC" fill="none" stroke="#ea580c" stroke-width="1.6"/>
+      <path id="rtE" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>BE 占比（正方形边长 = 10）：<strong id="beLbl">4.00</strong></span>
+    <input id="beSlider" type="range" min="10" max="90" value="40" oninput="setT(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">BE : EC</div><div class="v" id="r1">4.00 : 6.00</div></div>
+    <div class="stat"><div class="k">CF 长度</div><div class="v" id="cfVal">2.40</div></div>
+    <div class="stat ok"><div class="k">相似比 AB / EC</div><div class="v" id="k1">1.67</div></div>
+    <div class="stat ok"><div class="k">相似比 BE / CF</div><div class="v" id="k2">1.67</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setT(50)">🎯 E 在中点 (CF 最大)</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动滑动 E</button>
+    <button onclick="setT(40)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const L = 240; // Square side = 240px = 10 units
+const A = {x: 200, y: 60};
+const B = {x: 200, y: 60 + L};
+const C = {x: 200 + L, y: 60 + L};
+const D = {x: 200 + L, y: 60};
+let tPct = 40, dragE = false, animId = null;
+
+function render(){
+  const t = tPct / 100; // BE / BC
+  const be = 10 * t, ec = 10 * (1 - t);
+  const cf = (be * ec) / 10; // AB/EC = BE/CF -> CF = BE*EC/10
+  const E = {x: B.x + L * t, y: B.y};
+  const F = {x: C.x, y: C.y - (cf / 10) * L};
+
+  document.getElementById('sq').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${E.x},${E.y}`);
+  document.getElementById('tri2').setAttribute('points', `${E.x},${E.y} ${C.x},${C.y} ${F.x},${F.y}`);
+  const af = document.getElementById('segAF');
+  af.setAttribute('x1', A.x); af.setAttribute('y1', A.y);
+  af.setAttribute('x2', F.x); af.setAttribute('y2', F.y);
+
+  // Right angle marks at B, C, E
+  document.getElementById('rtB').setAttribute('d', `M ${B.x} ${B.y-12} L ${B.x+12} ${B.y-12} L ${B.x+12} ${B.y}`);
+  document.getElementById('rtC').setAttribute('d', `M ${C.x-12} ${C.y} L ${C.x-12} ${C.y-12} L ${C.x} ${C.y-12}`);
+  // E right angle between EA and EF
+  const lenEA = Math.hypot(A.x - E.x, A.y - E.y);
+  const u = {x: (A.x - E.x)/lenEA, y: (A.y - E.y)/lenEA};
+  const v = {x: -u.y, y: u.x}; // rotated 90 deg toward F
+  const s = 12;
+  document.getElementById('rtE').setAttribute('d', `M ${E.x+s*u.x} ${E.y+s*u.y} L ${E.x+s*u.x+s*v.x} ${E.y+s*u.y+s*v.y} L ${E.x+s*v.x} ${E.y+s*v.y}`);
+
+  document.getElementById('beLbl').textContent = be.toFixed(2);
+  document.getElementById('r1').textContent = `${be.toFixed(2)} : ${ec.toFixed(2)}`;
+  document.getElementById('cfVal').textContent = cf.toFixed(2);
+  const ratio = 10 / ec;
+  document.getElementById('k1').textContent = ratio.toFixed(2);
+  document.getElementById('k2').textContent = (be / cf).toFixed(2);
+
+  const nodes = [
+    {k:'A',p:A,c:'#1e293b',r:5.5,dx:-14,dy:-10,drag:false},
+    {k:'B',p:B,c:'#1e293b',r:5.5,dx:-14,dy:16,drag:false},
+    {k:'C',p:C,c:'#1e293b',r:5.5,dx:14,dy:16,drag:false},
+    {k:'D',p:D,c:'#1e293b',r:5.5,dx:14,dy:-10,drag:false},
+    {k:'E',p:E,c:'#ef4444',r:7.5,dx:0,dy:20,drag:true},
+    {k:'F',p:F,c:'#ea580c',r:6,dx:16,dy:4,drag:false}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setT(v){
+  tPct = Math.max(8, Math.min(92, Number(v)));
+  document.getElementById('beSlider').value = tPct;
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 自动滑动 E';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent='⏸ 暂停滑动';
+  let dir = 1;
+  const step = () => {
+    tPct += dir * 0.5;
+    if(tPct >= 90) dir = -1;
+    if(tPct <= 10) dir = 1;
+    document.getElementById('beSlider').value = tPct;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && g.dataset.k === 'E'){
+    dragE = true;
+    if(animId) toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragE) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  setT(((x - B.x) / L) * 100);
+});
+svg.addEventListener('pointerup', () => dragE = false);
+svg.addEventListener('pointercancel', () => dragE = false);
+render();
+</script>
+</body>
+</html>

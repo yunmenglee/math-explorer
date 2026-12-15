@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>倍长中线模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">倍长中线模型：延长 AD 至 E 使 DE = AD ⇒ △ABD ≅ △ECD（8字全等）</div>
+    <div class="hint">拖动顶点 A、B、C 或拖动旋转拼接进度条</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="triABC" fill="rgba(99,102,241,0.03)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="triABD" fill="rgba(14,165,233,0.16)" stroke="none"/>
+      <polygon id="triECD" fill="rgba(249,115,22,0.16)" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon id="triRot" fill="rgba(14,165,233,0.22)" stroke="#0284c7" stroke-width="2"/>
+      <line id="segAD" stroke="#4f46e5" stroke-width="2.2"/>
+      <line id="segDE" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5,4"/>
+      <line id="segAC" stroke="#334155" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>△ABD 绕中点 D 旋转 180° 到 △ECD：<strong id="rotLbl">100%</strong></span>
+    <input id="rotSlider" type="range" min="0" max="100" value="100" oninput="setRot(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AB 长度</div><div class="v" id="abVal">0</div></div>
+    <div class="stat"><div class="k">EC 长度</div><div class="v" id="ecVal">0</div></div>
+    <div class="stat ok"><div class="k">中线 2·AD</div><div class="v" id="aeVal">0</div></div>
+    <div class="stat ok"><div class="k">关系验证</div><div class="v">AB = EC, AB∥EC</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 演示 180° 旋转全等</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const init = {A:{x:235,y:58}, B:{x:120,y:215}, C:{x:430,y:190}};
+let S = JSON.parse(JSON.stringify(init));
+let rotPct = 100, dragKey = null, animId = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function rotPt(p, o, deg){
+  const r = deg * Math.PI / 180;
+  const dx = p.x - o.x, dy = p.y - o.y;
+  return {x: o.x + dx*Math.cos(r) - dy*Math.sin(r), y: o.y + dx*Math.sin(r) + dy*Math.cos(r)};
+}
+
+function render(){
+  const {A, B, C} = S;
+  const D = {x:(B.x+C.x)/2, y:(B.y+C.y)/2};
+  const E = {x: 2*D.x - A.x, y: 2*D.y - A.y};
+
+  const deg = 180 * (rotPct / 100);
+  const Ar = rotPt(A, D, deg);
+  const Br = rotPt(B, D, deg);
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('triABD').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}`);
+  document.getElementById('triECD').setAttribute('points', `${E.x},${E.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triRot').setAttribute('points', `${Ar.x},${Ar.y} ${Br.x},${Br.y} ${D.x},${D.y}`);
+  document.getElementById('triRot').style.display = (rotPct > 0 && rotPct < 100) ? '' : 'none';
+
+  const setL = (id,p,q) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p.x); el.setAttribute('y1',p.y);
+    el.setAttribute('x2',q.x); el.setAttribute('y2',q.y);
+  };
+  setL('segAD', A, D);
+  setL('segDE', D, E);
+  setL('segAC', A, C);
+
+  const sc = 1 / 25;
+  document.getElementById('abVal').textContent = (dist(A, B)*sc).toFixed(2);
+  document.getElementById('ecVal').textContent = (dist(E, C)*sc).toFixed(2);
+  document.getElementById('aeVal').textContent = (dist(A, E)*sc).toFixed(2);
+  document.getElementById('rotLbl').textContent = Math.round(rotPct) + '%';
+
+  const nodes = [
+    {k:'D',p:D,c:'#4f46e5',r:5.5,dx:12,dy:-10,drag:false},
+    {k:'E',p:E,c:'#ea580c',r:6,dx:12,dy:16,drag:false},
+    {k:'A',p:A,c:'#ef4444',r:7.5,dx:0,dy:-14,drag:true},
+    {k:'B',p:B,c:'#0284c7',r:7.5,dx:-14,dy:16,drag:true},
+    {k:'C',p:C,c:'#1e293b',r:7.5,dx:14,dy:16,drag:true}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setRot(v){ rotPct = Number(v); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId=null;
+    btn.classList.remove('on'); btn.textContent='▶ 演示 180° 旋转全等';
+    return;
+  }
+  rotPct = 0;
+  btn.classList.add('on'); btn.textContent='⏸ 暂停演示';
+  const step = () => {
+    rotPct += 1.5;
+    if(rotPct >= 100){
+      rotPct = 100;
+      document.getElementById('rotSlider').value = 100;
+      render();
+      cancelAnimationFrame(animId); animId=null;
+      btn.classList.remove('on'); btn.textContent='▶ 演示 180° 旋转全等';
+      return;
+    }
+    document.getElementById('rotSlider').value = Math.round(rotPct);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  S = JSON.parse(JSON.stringify(init));
+  rotPct = 100;
+  document.getElementById('rotSlider').value = 100;
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','C'].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  S[dragKey] = {
+    x: Math.max(40, Math.min(590, (e.clientX - r.left) * 640 / r.width)),
+    y: Math.max(35, Math.min(250, (e.clientY - r.top) * 360 / r.height))
+  };
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

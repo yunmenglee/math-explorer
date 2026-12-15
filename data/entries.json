@@ -24322,7 +24322,8 @@
     "tp": "extend",
     "img": "image204.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/double_median.html"
   },
   {
     "m": "初中",
@@ -24505,7 +24506,8 @@
     "tp": "extend",
     "img": "image220.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/two_lines_one_point.html"
   },
   {
     "m": "初中",
@@ -24786,7 +24788,8 @@
     "tp": "extend",
     "img": "image240.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/pythagoras_tree.html"
   },
   {
     "m": "初中",
@@ -25109,7 +25112,8 @@
     "tp": "extend",
     "img": "image258_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rect_fold.html"
   },
   {
     "m": "初中",
@@ -25291,7 +25295,8 @@
     "tp": "extend",
     "img": "",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/square_k_sim.html"
   },
   {
     "m": "初中",
