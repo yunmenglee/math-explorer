@@ -202,6 +202,8 @@ let meta = {};
 let TB = [];
 let st = {m:'',c1:'',c2:'',tp:'all',q:'',ar:'',sdTab:'',loc:''};
 let isDataLoaded = false;
+let showLimit = 100;            // 结果分页：一次渲染多少条
+let lastFilterKey = '';         // 过滤条件变化时重置分页
 let preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 // ===== DATA LOADING =====
@@ -1337,10 +1339,11 @@ function renderResults() {
     return;
   }
 
-  // Render cards
-  const page = 100;
+  // Render cards（分页：默认 100 条，可“加载更多”）
+  const fkey = [st.m, st.c1, st.c2, st.tp, st.ar, st.q, st.loc].join('|');
+  if (fkey !== lastFilterKey) { lastFilterKey = fkey; showLimit = 100; }
   let h = '';
-  const max = Math.min(page, fil.length);
+  const max = Math.min(showLimit, fil.length);
   for (let i=0; i<max; i++) {
     const e = fil[i];
     const tc = e.tp==='basic'?'t1':(e.tp==='extend'?'t2':'t3');
@@ -1389,10 +1392,22 @@ function renderResults() {
     </div>`;
   }
 
-  if (fil.length > page) {
-    h += '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">显示前 '+page+' 条，共 '+fil.length+' 条（输入更精确的关键词缩小范围）</div>';
+  if (fil.length > showLimit) {
+    h += '<div style="text-align:center;padding:20px 0 6px">'+
+         '<button class="more-btn" onclick="loadMoreResults()">加载更多（还有 '+(fil.length-showLimit)+' 条）</button>'+
+         '<div style="color:var(--text-muted);font-size:12px;margin-top:8px">已显示 '+showLimit+' / '+fil.length+' 条</div></div>';
+  } else if (fil.length > 100) {
+    h += '<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:12px">已显示全部 '+fil.length+' 条</div>';
   }
   document.getElementById('rs').innerHTML = h;
+}
+
+// 加载更多：每次多渲染 100 条，保持当前滚动位置
+function loadMoreResults() {
+  showLimit += 100;
+  const y = window.scrollY;
+  renderResults();
+  requestAnimationFrame(function(){ window.scrollTo(0, y); });
 }
 
 // ===== FAVORITES =====
