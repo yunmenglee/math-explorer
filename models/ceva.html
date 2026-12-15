@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>塞瓦定理 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .area-row{margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 12px;font-size:12px;color:#475569;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+  .area-row strong{color:#0f172a;font-variant-numeric:tabular-nums}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">塞瓦定理：$(BD/DC)\cdot(CE/EA)\cdot(AF/FB)=1$</div>
+    <div class="hint">拖动顶点 A、B、C 或内部动点 P</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="areaABP" fill="rgba(16,185,129,0.16)" stroke="none" style="display:none"/>
+      <polygon id="areaACP" fill="rgba(168,85,247,0.16)" stroke="none" style="display:none"/>
+      <polygon id="tri" fill="rgba(99,102,241,0.03)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="lineAD" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="lineBE" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="lineCF" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">BD / DC</div><div class="v" id="r1">1.00</div></div>
+    <div class="stat"><div class="k">CE / EA</div><div class="v" id="r2">1.00</div></div>
+    <div class="stat"><div class="k">AF / FB</div><div class="v" id="r3">1.00</div></div>
+    <div class="stat ok"><div class="k">三者之积</div><div class="v" id="prod">1.000</div></div>
+  </div>
+  <div class="area-row">
+    <span>$S_{\triangle ABP}/S_{\triangle ACP}$ = <strong id="areaRatio">1.00</strong></span>
+    <span>共边定理：$BD/DC = S_{\triangle ABP}/S_{\triangle ACP}$</span>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 让 P 在三角形里转圈</button>
+    <button id="btnArea" onclick="toggleArea()">🎨 显示面积对比色块</button>
+    <button onclick="resetPts()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const initState = {
+  A:{x:310,y:46}, B:{x:120,y:305}, C:{x:525,y:305}, P:{x:320,y:210}
+};
+let S = JSON.parse(JSON.stringify(initState));
+let dragKey = null, animId = null, animT = 0, showArea = false;
+
+function cross(o,a,b){ return (a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x); }
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+function intersect(p1,p2,p3,p4){
+  const a1=p2.y-p1.y, b1=p1.x-p2.x, c1=a1*p1.x+b1*p1.y;
+  const a2=p4.y-p3.y, b2=p3.x-p4.x, c2=a2*p3.x+b2*p3.y;
+  const d=a1*b2-a2*b1;
+  if(Math.abs(d)<1e-6) return {x:(p3.x+p4.x)/2,y:(p3.y+p4.y)/2};
+  return {x:(b2*c1-b1*c2)/d, y:(a1*c2-a2*c1)/d};
+}
+function clampP(p, A, B, C){
+  // Keep P strictly inside triangle ABC using barycentric coordinates
+  const dT = cross(A,B,C);
+  if(Math.abs(dT)<1e-3) return p;
+  let u = cross(p,B,C)/dT;
+  let v = cross(A,p,C)/dT;
+  let w = 1 - u - v;
+  const eps = 0.04;
+  u = Math.max(eps, u); v = Math.max(eps, v); w = Math.max(eps, w);
+  const sum = u+v+w;
+  u/=sum; v/=sum; w/=sum;
+  return {x: u*A.x+v*B.x+w*C.x, y: u*A.y+v*B.y+w*C.y};
+}
+function render(){
+  const {A,B,C} = S;
+  const P = S.P = clampP(S.P, A, B, C);
+  const D = intersect(A,P,B,C);
+  const E = intersect(B,P,C,A);
+  const F = intersect(C,P,A,B);
+
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('areaABP').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${P.x},${P.y}`);
+  document.getElementById('areaACP').setAttribute('points', `${A.x},${A.y} ${C.x},${C.y} ${P.x},${P.y}`);
+  document.getElementById('areaABP').style.display = showArea ? '' : 'none';
+  document.getElementById('areaACP').style.display = showArea ? '' : 'none';
+
+  const setL = (id,p1,p2) => {
+    const el=document.getElementById(id);
+    el.setAttribute('x1',p1.x); el.setAttribute('y1',p1.y);
+    el.setAttribute('x2',p2.x); el.setAttribute('y2',p2.y);
+  };
+  setL('lineAD',A,D); setL('lineBE',B,E); setL('lineCF',C,F);
+
+  const bd=dist(B,D), dc=dist(D,C);
+  const ce=dist(C,E), ea=dist(E,A);
+  const af=dist(A,F), fb=dist(F,B);
+  const r1=bd/dc, r2=ce/ea, r3=af/fb;
+  document.getElementById('r1').textContent = r1.toFixed(2);
+  document.getElementById('r2').textContent = r2.toFixed(2);
+  document.getElementById('r3').textContent = r3.toFixed(2);
+  document.getElementById('prod').textContent = (r1*r2*r3).toFixed(3);
+  const sABP = Math.abs(cross(A,B,P))/2, sACP = Math.abs(cross(A,C,P))/2;
+  document.getElementById('areaRatio').textContent = (sABP/sACP).toFixed(2);
+
+  const nodes = [
+    {k:'D',p:D,c:'#0ea5e9',r:4.5,drag:false,dx:0,dy:16},
+    {k:'E',p:E,c:'#10b981',r:4.5,drag:false,dx:12,dy:-6},
+    {k:'F',p:F,c:'#f59e0b',r:4.5,drag:false,dx:-14,dy:-6},
+    {k:'A',p:A,c:'#1e293b',r:6.5,drag:true,dx:0,dy:-14},
+    {k:'B',p:B,c:'#1e293b',r:6.5,drag:true,dx:-14,dy:16},
+    {k:'C',p:C,c:'#1e293b',r:6.5,drag:true,dx:14,dy:16},
+    {k:'P',p:P,c:'#ef4444',r:7.5,drag:true,dx:12,dy:-10}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function svgPt(e){
+  const r = svg.getBoundingClientRect();
+  return {
+    x: Math.max(25, Math.min(615, (e.clientX - r.left) * 640 / r.width)),
+    y: Math.max(25, Math.min(335, (e.clientY - r.top) * 360 / r.height))
+  };
+}
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(!g) return;
+  const k = g.dataset.k;
+  if(['A','B','C','P'].includes(k)){
+    dragKey = k;
+    if(animId && k==='P') toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const pt = svgPt(e);
+  S[dragKey] = pt;
+  render();
+});
+svg.addEventListener('pointerup', () => { dragKey = null; });
+svg.addEventListener('pointercancel', () => { dragKey = null; });
+
+function toggleArea(){
+  showArea = !showArea;
+  document.getElementById('btnArea').classList.toggle('on', showArea);
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){
+    cancelAnimationFrame(animId); animId = null;
+    btn.classList.remove('on'); btn.textContent = '▶ 让 P 在三角形里转圈';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停演示';
+  const step = () => {
+    animT += 0.028;
+    const u = 0.28 + 0.16*Math.sin(animT);
+    const v = 0.34 + 0.18*Math.cos(animT*1.1);
+    const w = Math.max(0.12, 1 - u - v);
+    const sum = u+v+w;
+    S.P = {
+      x: (u*S.A.x + v*S.B.x + w*S.C.x)/sum,
+      y: (u*S.A.y + v*S.B.y + w*S.C.y)/sum
+    };
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetPts(){
+  if(animId) toggleAnim();
+  S = JSON.parse(JSON.stringify(initState));
+  render();
+}
+// Clean LaTeX-like title display without external dependencies
+document.querySelector('.title').innerHTML = '塞瓦定理：(BD/DC) · (CE/EA) · (AF/FB) = 1';
+document.querySelector('.area-row').innerHTML = '<span>S<sub>△ABP</sub> / S<sub>△ACP</sub> = <strong id="areaRatio">1.00</strong></span><span>共边定理：BD/DC = S<sub>△ABP</sub> / S<sub>△ACP</sub></span>';
+render();
+</script>
+</body>
+</html>

@@ -10791,7 +10791,8 @@
     "tp": "extend",
     "img": "",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/jiangjun_two_fixed.html"
   },
   {
     "m": "小学",
@@ -24431,7 +24432,8 @@
     "tp": "extend",
     "img": "image215.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/jiangjun_same_side.html"
   },
   {
     "m": "初中",
@@ -52623,5 +52625,20 @@
     "imt": "",
     "areas": [],
     "todo": true
+  },
+  {
+    "m": "高中",
+    "t": "塞瓦定理",
+    "d": "在△ABC内任取一点P，连接AP、BP、CP并延长分别交对边BC、CA、AB于D、E、F，则 (BD/DC)·(CE/EA)·(AF/FB) = 1；其逆定理也成立，常用于证明三线共点。",
+    "c1": "平面几何",
+    "c2": "三角形与共点线",
+    "c3": "塞瓦定理",
+    "x": "三角形面积公式;梅涅劳斯定理;共边定理",
+    "src": "gemini",
+    "tp": "extend",
+    "img": "",
+    "model": "models/ceva.html",
+    "imt": "",
+    "areas": []
   }
 ]

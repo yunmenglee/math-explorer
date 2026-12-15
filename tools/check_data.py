@@ -32,7 +32,7 @@ meta = load('meta.json')
 if errors:
     print('\n'.join('❌ ' + e for e in errors)); sys.exit(1)
 
-STAGES = {'小学', '初中', '中考数学'}
+STAGES = {'小学', '初中', '高中', '中考数学'}
 TPS = {'basic', 'extend', 'exam'}
 SEC_NUM = re.compile(r'^\d+(\.\d+)*$')
 
@@ -49,6 +49,9 @@ for i, e in enumerate(entries):
         nm = nm.strip()
         if nm and not os.path.exists(os.path.join(IMG, nm)):
             err(f'entries[{i}] 图片不存在: images/{nm}')
+    mdl = (e.get('model') or '').strip()
+    if mdl and not os.path.exists(os.path.join(ROOT, mdl)):
+        err(f'entries[{i}] 交互模型不存在: {mdl}')
 
 if 'auth_password' in meta:
     err('data/meta.json 仍包含明文密码字段 auth_password')

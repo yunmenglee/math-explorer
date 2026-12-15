@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>数学探索中心 · 知识宝典 (v24.6.4)</title>
-<link rel="stylesheet" href="css/style.css?t=10">
+<link rel="stylesheet" href="css/style.css?t=11">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#302b63">
 <meta name="description" content="小学数学、初中数学、中考数学知识点全收录 - 2835条知识">
@@ -54,7 +54,7 @@
       </span>
       <span class="w" data-t="数学探索中心"><i>数学探索中心</i></span>
     </h1>
-    <div class="subtitle">小学 · 初中 · 中考</div>
+    <div class="subtitle">小学 · 初中 · 高中 · 中考</div>
     <div class="sb">
       <span class="ic">🔍</span>
       <input type="text" id="sq" placeholder="搜索知识点..." autocomplete="off" spellcheck="false">
@@ -313,15 +313,15 @@ function renderHome() {
   h += `</div></div>`;
 
   // ===== 第二行: 学科知识库 =====
-  h += `<div class="hs"><div class="hs-h">📖 学科知识库<span class="hs-sub">按知识点检索与学习</span></div><div class="hs-row">`;
-  for (const k of ['小学','初中','中考']) {
-    const mk = {'小学':'小学','初中':'初中','中考':'中考数学'}[k];
+  h += `<div class="hs"><div class="hs-h">📖 学科知识库<span class="hs-sub">按知识点检索与学习</span></div><div class="hs-row four">`;
+  for (const k of ['小学','初中','高中','中考']) {
+    const mk = {'小学':'小学','初中':'初中','高中':'高中','中考':'中考数学'}[k];
     const s2 = S[mk] || {n:0, cs:{}};
-    const icons = {'小学':'🎒','初中':'📐','中考':'🎯'};
-    const descs = {'小学':'从加减乘除到几何图形，打下坚实的数学基础','初中':'代数方程与几何证明，构建系统的数学思维','中考':'把握考情趋势，直击中考热点与难点'};
+    const icons = {'小学':'🎒','初中':'📐','高中':'🏫','中考数学':'🎯'};
+    const descs = {'小学':'从加减乘除到几何图形，打下坚实的数学基础','初中':'代数方程与几何证明，构建系统的数学思维','高中':'几何定理与进阶模型，衔接高考与竞赛思维','中考':'把握考情趋势，直击中考热点与难点'};
     const cats = Object.entries(s2.cs || {}).sort((a,b) => b[1]-a[1]).slice(0,8);
     const chips = cats.map(x => `<span class="tg">${esc(x[0])} <span class="nu">${x[1]}</span></span>`).join('');
-    const cls = {'小学':'m1','初中':'m2','中考':'m3'}[k];
+    const cls = {'小学':'m1','初中':'m2','高中':'m4','中考':'m3'}[k];
     h += `<div class="cd small ${cls}" onclick="enterModule('${k}')">
       <div class="dv"></div>
       <div class="top"><div class="ico">${icons[mk]||'💭'}</div><div><div class="nm">${k}</div><div class="ct">${s2.n} 条知识</div></div></div>
@@ -363,7 +363,7 @@ function renderQuote() {
 // ===== NAVIGATION =====
 function enterModule(m) {
   if (!requireAuth()) return;
-  st = {m:{'小学':'小学','初中':'初中','中考':'中考数学'}[m],c1:'',c2:'',tp:'all',q:'',ar:'',sdTab:'',loc:''};
+  st = {m:{'小学':'小学','初中':'初中','高中':'高中','中考':'中考数学'}[m],c1:'',c2:'',tp:'all',q:'',ar:'',sdTab:'',loc:''};
   document.getElementById('sq').value = '';
   document.getElementById('hm').style.display = 'none';
   document.getElementById('qs').style.display = 'none';
@@ -1016,12 +1016,12 @@ function runLearnedCheck() {
 // ===== MODULE TABS =====
 function renderModuleTabs() {
   const el = document.getElementById('mt');
-  const modules = ['全部','小学','初中','中考'];
+  const modules = ['全部','小学','初中','高中','中考'];
   let h = '';
   for (const m of modules) {
-    const mk = {'小学':'小学','初中':'初中','中考':'中考数学'}[m] || m;
+    const mk = {'小学':'小学','初中':'初中','高中':'高中','中考':'中考数学'}[m] || m;
     const t = m==='全部' ? D.length : (S[mk]?.n || 0);
-    const a = (!st.m && m==='全部') || m===st.m ? 'on' : '';
+    const a = (!st.m && m==='全部') || mk===st.m ? 'on' : '';
     h += `<div class="mtb ${a}" onclick="switchModule('${m}')">${m} <span class="bg">${t}</span></div>`;
   }
   el.innerHTML = h;
@@ -1030,7 +1030,7 @@ function renderModuleTabs() {
 function switchModule(m) {
   if (m==='全部' && !st.m) return;
   if (m==='全部') { goHome(); return; }
-  st.m = {'小学':'小学','初中':'初中','中考':'中考数学'}[m];
+  st.m = {'小学':'小学','初中':'初中','高中':'高中','中考':'中考数学'}[m];
   st.c1=''; st.c2=''; st.ar=''; st.loc=''; st.sdTab='';
   st.q=''; st.tp='all';                      // 切学段时清空搜索词与题型筛选
   var sqEl = document.getElementById('sq'); if (sqEl) sqEl.value='';
@@ -1212,7 +1212,7 @@ function renderSidebar(items) {
     return;
   }
   if (!st.m) {
-    h += '<div class="sl"><div class="shd">📂 分类筛选</div><div class="loc-empty">先在顶部选择学段（小学/初中/中考）后可按分类筛选</div></div>';
+    h += '<div class="sl"><div class="shd">📂 分类筛选</div><div class="loc-empty">先在顶部选择学段（小学/初中/高中/中考）后可按分类筛选</div></div>';
     sd.innerHTML = h;
     return;
   }
@@ -1354,7 +1354,7 @@ function renderResults() {
         return '<span class="at" style="background:'+col+'">'+esc(a)+'</span>';
       }).join('')+'</div>';
     }
-    const modBadge = '<span class="mt '+{'小学':'a','初中':'b','中考数学':'c'}[e.m]+'">'+(ND[e.m]||e.m)+'</span>';
+    const modBadge = '<span class="mt '+({'小学':'a','初中':'b','中考数学':'c','高中':'d'}[e.m]||'b')+'">'+(ND[e.m]||e.m)+'</span>';
     const todoBadge = e.todo ? '<span class="mt" style="background:#fde68a;color:#92400e">待更新</span>' : '';
     const typeLabel = {basic:'基础',extend:'拓展',exam:'高频考点'}[e.tp];
     const isZK = e.m === '中考数学';
@@ -1369,11 +1369,20 @@ function renderResults() {
       ? '<span class="action-btn learned" onclick="toggleLearned('+i+',event)">✅ 已掌握</span>'
       : '<span class="action-btn" onclick="toggleLearned('+i+',event)">📖 标记</span>';
 
+    const modelHtml = e.model
+      ? `<div class="model-bar">
+          <span class="model-btn" onclick="toggleModel(this,'${escQ(e.model)}',event)">🎮 交互演示</span>
+          <span class="model-btn ghost" onclick="showModelModal('${escQ(e.model)}','${escQ(e.t)}',event)">⛶ 全屏演示</span>
+        </div>
+        <div class="model-box" style="display:none"></div>`
+      : '';
+
     h += `<div class="ey ${tc}" data-idx="${i}">
       ${headerHtml}
       <h3>${highlight(esc(e.t), st.q)}</h3>
       ${desc ? '<div class="de">'+desc+'</div>' : ''}
       ${e.imt ? '<div class="im-box"><img class="im" src="data:image/png;base64,'+e.imt+'" data-b64="'+e.imt+'" onclick="showImg(this.dataset.b64)" title="点击查看大图"></div>' : (e.img ? e.img.split(',').map(f => '<div class="im-box"><img class="im" src="images/'+f.trim()+'" onclick="showImgFile(this.src)" title="点击查看大图"></div>').join('') : '')}
+      ${modelHtml}
       ${ah}
       ${(e.c1||e.c2) ? '<div class="entry-cat" style="margin-top:6px;font-size:11px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span>📂</span>'+(e.c1?'<span style="background:var(--tag-bg);padding:1px 6px;border-radius:4px">'+esc(e.c1)+'</span>':'')+(e.c1&&e.c2?'<span style="opacity:.5">›</span>':'')+(e.c2?'<span style="background:var(--tag-bg);padding:1px 6px;border-radius:4px">'+esc(e.c2)+'</span>':'')+'</div>' : ''}
       <div class="actions">${favBtn}${learnBtn}</div>
@@ -1592,7 +1601,7 @@ function buildGraph() {
 
   const COLORS = {
     query: '#6366f1',
-    '小学': '#f97316', '初中': '#22c55e', '中考数学': '#a855f7', '其他': '#64748b',
+    '小学': '#f97316', '初中': '#22c55e', '高中': '#0ea5e9', '中考数学': '#a855f7', '其他': '#64748b',
     sameSec: '#0ea5e9', sameName: '#f59e0b', sameCat: '#94a3b8'
   };
 
@@ -1686,7 +1695,7 @@ function buildGraph() {
       modMap[m].n++;
       modMap[m].c1[c1] = (modMap[m].c1[c1] || 0) + 1;
     }
-    const modLabels = { '小学': '🎒 小学', '初中': '📐 初中', '中考数学': '🎯 中考', '其他': '其他' };
+    const modLabels = { '小学': '🎒 小学', '初中': '📐 初中', '高中': '🏫 高中', '中考数学': '🎯 中考', '其他': '其他' };
     const modNodes = [];
     for (const [m, d] of Object.entries(modMap).sort((a,b)=>b[1].n-a[1].n)) {
       const mn = pushNode('m:' + m, modLabels[m] || m, 'module', { size: 22, color: COLORS[m] || '#64748b' });
@@ -1699,8 +1708,8 @@ function buildGraph() {
     // 模块之间连浅线，避免零散
     for (let i = 1; i < modNodes.length; i++) pushLink(modNodes[0], modNodes[i], 'module');
     if (legendEl) {
-      legendEl.innerHTML = Object.entries(COLORS).filter(([k]) => ['小学','初中','中考数学','其他'].includes(k))
-        .map(([c, v]) => `<span class="gl-item" style="background:${v}22;color:${v}">${({ '小学':'🎒 小学','初中':'📐 初中','中考数学':'🎯 中考','其他':'其他' })[c]}</span>`).join('')
+      legendEl.innerHTML = Object.entries(COLORS).filter(([k]) => ['小学','初中','高中','中考数学','其他'].includes(k))
+        .map(([c, v]) => `<span class="gl-item" style="background:${v}22;color:${v}">${({ '小学':'🎒 小学','初中':'📐 初中','高中':'🏫 高中','中考数学':'🎯 中考','其他':'其他' })[c]}</span>`).join('')
         + `<span class="gl-item" style="background:var(--tag-bg);color:var(--text-muted)">共 ${base.length} 条 · 搜索后可看关联</span>`;
     }
   }
@@ -1903,6 +1912,37 @@ function setupSidebarToggle() {
   });
 }
 
+// ===== INTERACTIVE MODEL =====
+function toggleModel(btn, src, ev) {
+  if (ev) ev.stopPropagation();
+  const card = btn.closest('.ey');
+  const box = card && card.querySelector('.model-box');
+  if (!box) return;
+  const opening = box.style.display === 'none' || !box.style.display;
+  if (opening) {
+    if (!box.querySelector('iframe')) {
+      box.innerHTML = '<iframe class="model-frame" src="' + esc(src) + '" loading="lazy"></iframe>';
+    }
+    box.style.display = 'block';
+    btn.classList.add('on');
+    btn.textContent = '🔽 收起演示';
+  } else {
+    box.style.display = 'none';
+    btn.classList.remove('on');
+    btn.textContent = '🎮 交互演示';
+  }
+}
+function showModelModal(src, title, ev) {
+  if (ev) ev.stopPropagation();
+  const el = document.getElementById('mv');
+  el.innerHTML = '<div class="model-modal-wrap" onclick="event.stopPropagation()">' +
+    '<div class="model-modal-head"><span>🎮 ' + esc(title || '交互演示') + '</span>' +
+    '<span style="cursor:pointer;font-size:18px;padding:2px 8px;color:var(--text-muted)" onclick="hideImg()">✕</span></div>' +
+    '<iframe class="model-modal-frame" src="' + esc(src) + '"></iframe></div>';
+  el.style.cssText = 'display:flex;align-items:center;justify-content:center;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.82);cursor:pointer';
+  el.onclick = hideImg;
+}
+
 // ===== IMAGE VIEWER =====
 function showImg(b64) {
   const el = document.getElementById('mv');
@@ -1916,7 +1956,7 @@ function showImgFile(src) {
   el.innerHTML += '<img src="'+src+'" style="max-width:95vw;max-height:95vh;border-radius:12px;box-shadow:0 8px 60px rgba(0,0,0,0.5);display:block;margin:auto" onclick="hideImg()">';
   el.style.cssText = 'display:flex;align-items:center;justify-content:center;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.85);cursor:pointer';
 }
-function hideImg() { document.getElementById('mv').style.display = 'none'; }
+function hideImg() { const el = document.getElementById('mv'); el.style.display = 'none'; el.innerHTML = ''; }
 
 // ===== AUTH(已移除: 内容公开访问) =====
 function isAuthed() { return true; }
@@ -1936,7 +1976,7 @@ function highlight(s, q) {
     return s.replace(new RegExp('('+r+')','gi'), '<mark>$1</mark>');
   } catch(e) { return s; }
 }
-const ND = {'小学':'小学','初中':'初中','中考数学':'中考'};
+const ND = {'小学':'小学','初中':'初中','高中':'高中','中考数学':'中考'};
 
 // ===== START =====
 loadData();

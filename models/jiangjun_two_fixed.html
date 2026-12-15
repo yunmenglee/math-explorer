@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>将军饮马（两定点、一动点类型）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#4f46e5}
+  .badge.diff{background:#ecfdf5;color:#059669}
+  .stage{border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.min{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.min .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">将军饮马（两定点 A、B，直线 l 上动点 P）</div>
+    <span class="badge" id="sideBadge">当前：A、B 在直线同侧</span>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line x1="20" y1="190" x2="620" y2="190" stroke="#334155" stroke-width="2.2"/>
+      <text x="605" y="182" font-size="13" font-weight="700" fill="#475569">l</text>
+      <!-- Symmetry helper -->
+      <line id="symLine" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <line id="minLine" stroke="#10b981" stroke-width="2" stroke-dasharray="6,4"/>
+      <line id="paSym" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,4"/>
+      <!-- Active segments -->
+      <line id="segPA" stroke="#ef4444" stroke-width="2.6"/>
+      <line id="segPB" stroke="#0ea5e9" stroke-width="2.6"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">PA</div><div class="v" id="vPA">0</div></div>
+    <div class="stat"><div class="k">PB</div><div class="v" id="vPB">0</div></div>
+    <div class="stat"><div class="k">PA + PB</div><div class="v" id="vSum">0</div></div>
+    <div class="stat min"><div class="k">理论最小值</div><div class="v" id="vMin">0</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnSlide" onclick="toggleSlide()">▶ 自动滑动 P</button>
+    <button onclick="snapMin()">🎯 一键定位最小值 P*</button>
+    <button onclick="flipB()">⇄ 切换 B 到异侧/同侧</button>
+    <button onclick="resetPts()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const LY = 190;
+const initS = { A:{x:150,y:70}, B:{x:470,y:105}, px:340 };
+let S = JSON.parse(JSON.stringify(initS));
+let drag = null, slideId = null, slideDir = 1;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function getBestX(A, B){
+  const sameSide = (A.y - LY) * (B.y - LY) >= 0;
+  const targetA = sameSide ? {x:A.x, y:2*LY - A.y} : A;
+  const dy = B.y - targetA.y;
+  if(Math.abs(dy) < 1e-4) return (A.x + B.x)/2;
+  const t = (LY - targetA.y) / dy;
+  return Math.max(40, Math.min(600, targetA.x + t * (B.x - targetA.x)));
+}
+
+function render(){
+  const {A, B, px} = S;
+  const P = {x:px, y:LY};
+  const sameSide = (A.y - LY) * (B.y - LY) >= 0;
+  const Ap = {x:A.x, y:2*LY - A.y};
+  const bestX = getBestX(A, B);
+  const Pstar = {x:bestX, y:LY};
+
+  const badge = document.getElementById('sideBadge');
+  badge.textContent = sameSide ? '当前：A、B 在直线同侧（作 A 关于 l 的对称点 A\'）' : '当前：A、B 在直线异侧（两点之间线段最短）';
+  badge.className = 'badge' + (sameSide ? '' : ' diff');
+
+  const setL = (id,p1,p2,show=true) => {
+    const el=document.getElementById(id);
+    el.style.display = show ? '' : 'none';
+    if(!show) return;
+    el.setAttribute('x1',p1.x); el.setAttribute('y1',p1.y);
+    el.setAttribute('x2',p2.x); el.setAttribute('y2',p2.y);
+  };
+  setL('symLine', A, Ap, sameSide);
+  setL('minLine', sameSide ? Ap : A, B, true);
+  setL('paSym', Ap, P, sameSide);
+  setL('segPA', P, A, true);
+  setL('segPB', P, B, true);
+
+  const pa = dist(P,A), pb = dist(P,B);
+  const minVal = dist(sameSide ? Ap : A, B);
+  document.getElementById('vPA').textContent = pa.toFixed(1);
+  document.getElementById('vPB').textContent = pb.toFixed(1);
+  document.getElementById('vSum').textContent = (pa+pb).toFixed(1);
+  document.getElementById('vMin').textContent = minVal.toFixed(1);
+
+  const pts = [
+    {k:'P*', p:Pstar, c:'#10b981', r:4.5, drag:false, dy:18},
+    ...(sameSide ? [{k:"A'", p:Ap, c:'#f59e0b', r:5.5, drag:false, dy:18}] : []),
+    {k:'A', p:A, c:'#ef4444', r:7, drag:true, dy:A.y<LY?-14:18},
+    {k:'B', p:B, c:'#0ea5e9', r:7, drag:true, dy:B.y<LY?-14:18},
+    {k:'P', p:P, c:'#4f46e5', r:7.5, drag:true, dy:-14}
+  ];
+  document.getElementById('pts').innerHTML = pts.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function svgPt(e){
+  const r = svg.getBoundingClientRect();
+  return {
+    x: Math.max(35, Math.min(605, (e.clientX - r.left)*640/r.width)),
+    y: Math.max(25, Math.min(315, (e.clientY - r.top)*340/r.height))
+  };
+}
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(!g) return;
+  const k = g.dataset.k;
+  if(['A','B','P'].includes(k)){
+    drag = k;
+    if(slideId && k==='P') toggleSlide();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const p = svgPt(e);
+  if(drag === 'P') S.px = p.x;
+  else {
+    // avoid landing exactly on line l
+    if(Math.abs(p.y - LY) < 12) p.y = p.y < LY ? LY-12 : LY+12;
+    S[drag] = p;
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+
+function snapMin(){
+  if(slideId) toggleSlide();
+  S.px = getBestX(S.A, S.B);
+  render();
+}
+function flipB(){
+  S.B.y = 2*LY - S.B.y;
+  render();
+}
+function toggleSlide(){
+  const btn = document.getElementById('btnSlide');
+  if(slideId){
+    cancelAnimationFrame(slideId); slideId = null;
+    btn.classList.remove('on'); btn.textContent = '▶ 自动滑动 P';
+    return;
+  }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停滑动';
+  const step = () => {
+    S.px += 2.2 * slideDir;
+    if(S.px >= 560) slideDir = -1;
+    if(S.px <= 80) slideDir = 1;
+    render();
+    slideId = requestAnimationFrame(step);
+  };
+  slideId = requestAnimationFrame(step);
+}
+function resetPts(){
+  if(slideId) toggleSlide();
+  S = JSON.parse(JSON.stringify(initS));
+  render();
+}
+render();
+</script>
+</body>
+</html>
