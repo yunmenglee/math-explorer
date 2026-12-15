@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>数学探索中心 · 在线项目看板与工作台</title>
+<style>
+  :root{
+    --bg:#f4f6fb;--card:#ffffff;--card2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;
+    --accent:#4f46e5;--accent-soft:rgba(79,70,229,.1);
+    --ok:#059669;--ok-bg:#ecfdf5;--ok-bd:#a7f3d0;
+    --warn:#d97706;--warn-bg:#fffbeb;--warn-bd:#fde68a;
+    --err:#dc2626;--err-bg:#fef2f2;--err-bd:#fecaca;
+    --info:#2563eb;--info-bg:#eff6ff;--info-bd:#bfdbfe;
+    --shadow:0 4px 20px rgba(15,23,42,.06);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1120;--card:#111827;--card2:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#1f2937;
+    --accent:#818cf8;--accent-soft:rgba(129,140,248,.14);
+    --ok:#34d399;--ok-bg:rgba(16,185,129,.12);--ok-bd:rgba(16,185,129,.3);
+    --warn:#fbbf24;--warn-bg:rgba(245,158,11,.12);--warn-bd:rgba(245,158,11,.3);
+    --err:#f87171;--err-bg:rgba(239,68,68,.12);--err-bd:rgba(239,68,68,.3);
+    --info:#60a5fa;--info-bg:rgba(59,130,246,.12);--info-bd:rgba(59,130,246,.3);
+    --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .topbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#1e1b4b,#312e81 55%,#4338ca);color:#fff;padding:14px 20px;box-shadow:0 4px 20px rgba(15,23,42,.2)}
+  .topbar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{font-size:18px;font-weight:800;letter-spacing:-.2px}
+  .brand .sub{font-size:12px;opacity:.8}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  .tbtn:hover{background:rgba(255,255,255,.2);text-decoration:none}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow);margin-bottom:16px}
+  .banner.err{background:var(--err-bg);border-color:var(--err-bd)}
+  .banner.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+  .banner.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+  .banner-l{display:flex;align-items:center;gap:10px;flex:1;min-width:260px}
+  .banner-ico{font-size:22px}
+  .banner-t{font-size:13.5px;font-weight:700}
+  .banner-d{font-size:12px;color:var(--muted);margin-top:2px}
+  .banner-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:11px;color:var(--muted);margin-top:3px}
+  .kpi.ok .v{color:var(--ok)}
+  .kpi.warn .v{color:var(--warn)}
+  .kpi.info .v{color:var(--info)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
+  .tab{padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+  .tab:hover{border-color:var(--accent);color:var(--accent)}
+  .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .panel{display:none}
+  .panel.on{display:block}
+
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .filters input,.filters select{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none}
+  .filters input{flex:1;min-width:180px}
+  .filters input:focus,.filters select:focus{border-color:var(--accent)}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+  .card-hd{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
+  th{background:var(--card2);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--card2)}
+
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+  .badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+  .badge.err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
+  .badge.info{background:var(--info-bg);color:var(--info);border-color:var(--info-bd)}
+  .badge.muted{background:var(--card2);color:var(--muted);border-color:var(--border)}
+
+  .btn{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{opacity:.92;color:#fff}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+  .adj-item{padding:14px 16px;border-bottom:1px solid var(--border)}
+  .adj-item:last-child{border-bottom:none}
+  .adj-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .adj-title{font-weight:700;font-size:14px}
+  .adj-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .adj-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .adj-ctrl select,.adj-ctrl input{padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px}
+  .adj-ctrl input{flex:1;min-width:180px}
+
+  .todo-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border)}
+  .todo-row:last-child{border-bottom:none}
+  .todo-row.done span{text-decoration:line-through;color:var(--muted)}
+  .todo-row span{flex:1;font-size:13px}
+  .todo-add{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .todo-add input{flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:13px}
+
+  textarea.notes{width:100%;min-height:170px;padding:12px 14px;border:none;background:var(--card);color:var(--text);font-size:13px;line-height:1.6;resize:vertical;outline:none;font-family:inherit}
+
+  .cmd-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{width:100%;max-width:860px;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .modal-hd{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:700}
+  .modal iframe{width:100%;height:520px;border:none;background:#fff;display:block}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span style="font-size:24px">📋</span>
+      <div>
+        <h1>数学探索中心 · 在线项目看板</h1>
+        <div class="sub">模型生成与推送追踪 · 知识点裁决 · 个人工作台</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="tbtn" href="index.html">← 返回知识库</a>
+      <button class="tbtn" onclick="probeOnline(true)">🔄 实时核对文件状态</button>
+      <button class="tbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="pushBanner" class="banner">
+    <div class="banner-l">
+      <div class="banner-ico">⏳</div>
+      <div>
+        <div class="banner-t" id="bannerTitle">正在读取看板状态...</div>
+        <div class="banner-d" id="bannerDesc">加载 data/dashboard_status.json</div>
+      </div>
+    </div>
+    <div class="banner-r">
+      <button class="btn" onclick="copyPushCmd()">📋 复制 pull+push 命令</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi info"><div class="k">已生成模型</div><div class="v" id="kGen">-</div><div class="s">本地 models/*.html</div></div>
+    <div class="kpi ok"><div class="k">已推送上线</div><div class="v" id="kPushed">-</div><div class="s">已同步到远端</div></div>
+    <div class="kpi warn"><div class="k">待推送 / 失败</div><div class="v" id="kPending">-</div><div class="s">尚未同步到远端</div></div>
+    <div class="kpi"><div class="k">初中几何待做池</div><div class="v" id="kCand">-</div><div class="s">模型类候选条目</div></div>
+    <div class="kpi"><div class="k">裁决与质量待办</div><div class="v" id="kAdj">3</div><div class="s">三份待审核清单</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="models" onclick="switchTab('models')">🎮 模型任务看板</button>
+    <button class="tab" data-tab="adj" onclick="switchTab('adj')">⚖️ 知识点裁决</button>
+    <button class="tab" data-tab="wb" onclick="switchTab('wb')">🧰 个人工作台</button>
+    <button class="tab" data-tab="logs" onclick="switchTab('logs')">📜 推送与提交日志</button>
+  </div>
+
+  <!-- TAB 1: MODELS -->
+  <div id="tab-models" class="panel on">
+    <div class="filters">
+      <input id="qInput" type="text" placeholder="搜索模型名称、分类或文件名..." oninput="renderModels()">
+      <select id="batchSel" onchange="renderModels()">
+        <option value="all">全部批次</option>
+        <option value="generated">全部已生成</option>
+        <option value="第 5 批">第 5 批</option>
+        <option value="第 4 批">第 4 批</option>
+        <option value="第 3 批">第 3 批</option>
+        <option value="第 2 批">第 2 批</option>
+        <option value="第 1 批">第 1 批</option>
+        <option value="初期集成">初期集成</option>
+        <option value="待制作候选">待制作候选池</option>
+      </select>
+      <select id="stateSel" onchange="renderModels()">
+        <option value="all">全部状态</option>
+        <option value="pushed">已推送上线</option>
+        <option value="pending_push">已生成 · 待推送</option>
+        <option value="push_failed">推送失败 / 未同步</option>
+        <option value="todo">待制作</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>交互模型清单（<span id="tblCount">0</span> 项）</span>
+        <span style="font-size:12px;font-weight:500;color:var(--muted)" id="onlineProbeInfo">状态探测：等待中</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>知识点 / 模型名称</th>
+              <th>分类</th>
+              <th>批次</th>
+              <th>生成状态</th>
+              <th>推送状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="modelTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ADJUDICATION -->
+  <div id="tab-adj" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hd">
+          <span>⚖️ 三份待审核裁决清单</span>
+          <button class="btn" onclick="exportAdj()">📤 导出裁决纪要</button>
+        </div>
+        <div id="adjList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>🩺 数据质量待办快照</span>
+          <span style="font-size:12px;color:var(--muted)">私有明细：math-explorer-docs</span>
+        </div>
+        <div id="qualityList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WORKBENCH -->
+  <div id="tab-wb" class="panel">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span>✅ 个人待办清单</span>
+            <span style="font-size:12px;color:var(--muted)">自动保存在本地浏览器</span>
+          </div>
+          <div class="todo-add">
+            <input id="todoInput" type="text" placeholder="添加新任务（回车确认）..." onkeydown="if(event.key==='Enter')addTodo()">
+            <button class="btn primary" onclick="addTodo()">+ 添加</button>
+          </div>
+          <div id="todoList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span>⭐ 学习与收藏快照（与主站同步）</span>
+            <a href="index.html" style="font-size:12px">去知识库学习 ↗</a>
+          </div>
+          <div id="studySnap" style="padding:14px 16px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span>📝 个人工作台随手记</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn" onclick="exportWorkbench()">💾 导出备份</button>
+            </div>
+          </div>
+          <textarea id="wbNotes" class="notes" placeholder="记录裁决思路、下一批想做的几何模型、图片替换备注..." oninput="saveNotes()"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span>🛠 常用运维命令一键复制</span></div>
+          <div style="padding:12px 16px;font-size:12px">
+            <div><strong>1. 同步看板数据 + 数据体检：</strong></div>
+            <div class="cmd-box">
+              <span>cd /Users/haosny/Documents/math-explorer-gemini && python3 tools/update_dashboard.py && python3 tools/check_data.py</span>
+              <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
+            </div>
+            <div style="margin-top:10px"><strong>2. 443 端口先拉取再推送（防冲突）：</strong></div>
+            <div class="cmd-box">
+              <span>cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master</span>
+              <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LOGS -->
+  <div id="tab-logs" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hd"><span>🚀 推送成功 / 失败记录</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>状态</th><th>提交范围</th><th>说明</th></tr></thead>
+            <tbody id="pushTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>🧾 最近 Git 提交</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hash</th><th>提交信息</th><th>远端状态</th></tr></thead>
+            <tbody id="commitTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-bg" id="previewModal" onclick="if(event.target===this)closePreview()">
+  <div class="modal">
+    <div class="modal-hd">
+      <span id="previewTitle">模型预览</span>
+      <button class="btn" onclick="closePreview()">✕ 关闭</button>
+    </div>
+    <iframe id="previewFrame" src="about:blank"></iframe>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'math_explorer';
+let DATA = null;
+
+function initTheme(){
+  const saved = localStorage.getItem(STORE_KEY + '_theme');
+  const dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(dark){ document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
+}
+function toggleTheme(){
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  if(isDark){ html.removeAttribute('data-theme'); localStorage.setItem(STORE_KEY+'_theme','light'); document.getElementById('themeBtn').textContent='🌙'; }
+  else { html.setAttribute('data-theme','dark'); localStorage.setItem(STORE_KEY+'_theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + id));
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function loadDashboard(){
+  try{
+    DATA = await fetch('data/dashboard_status.json?cb=' + Date.now(), {cache:'no-cache'}).then(r => r.json());
+    renderAll();
+    probeOnline(false);
+  }catch(e){
+    document.getElementById('pushBanner').className = 'banner err';
+    document.getElementById('bannerTitle').textContent = '无法加载 data/dashboard_status.json';
+    document.getElementById('bannerDesc').textContent = e.message;
+  }
+}
+
+async function probeOnline(manual){
+  const infoEl = document.getElementById('onlineProbeInfo');
+  if(!DATA || !DATA.models) return;
+  const isOnlineHost = location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app');
+  if(!isOnlineHost){
+    infoEl.textContent = manual ? '当前为本地预览，推送状态以 Git 远端记录为准' : '本地预览模式（状态来自 Git 同步记录）';
+    return;
+  }
+  infoEl.textContent = '正在核对线上模型文件...';
+  let okCount = 0;
+  await Promise.all(DATA.models.map(async m => {
+    try{
+      const r = await fetch(m.model + '?cb=' + Date.now(), {method:'HEAD', cache:'no-cache'});
+      if(r.ok){ m.push_state = 'pushed'; okCount++; }
+      else { m.push_state = 'pending_push'; }
+    }catch(_){}
+  }));
+  infoEl.textContent = `线上实时核对完成：${okCount} / ${DATA.models.length} 个模型可访问`;
+  renderBanner();
+  renderKPIs();
+  renderModels();
+}
+
+function renderBanner(){
+  const b = document.getElementById('pushBanner');
+  const g = DATA.git || {};
+  const pending = DATA.models.filter(m => m.push_state !== 'pushed').length;
+  if(g.last_push_status === 'failed' && pending > 0){
+    b.className = 'banner err';
+    document.querySelector('.banner-ico').textContent = '⚠️';
+    document.getElementById('bannerTitle').textContent = `推送状态：最近一次推送失败（还有 ${pending} 个已生成模型待推送）`;
+    document.getElementById('bannerDesc').textContent = `${g.last_push_note} ｜ 本地 ${g.local_head} vs 远端 ${g.origin_head}（领先 ${g.ahead_count} 个提交）`;
+  } else if(pending > 0){
+    b.className = 'banner warn';
+    document.querySelector('.banner-ico').textContent = '⏳';
+    document.getElementById('bannerTitle').textContent = `有 ${pending} 个已生成模型等待推送到 GitHub`;
+    document.getElementById('bannerDesc').textContent = `本地 ${g.local_head} 领先 origin/master ${g.ahead_count} 个提交`;
+  } else {
+    b.className = 'banner ok';
+    document.querySelector('.banner-ico').textContent = '🚀';
+    document.getElementById('bannerTitle').textContent = '推送状态：全部已生成模型均已成功推送上线！';
+    document.getElementById('bannerDesc').textContent = `最新同步提交：${g.local_head} · 更新时间：${DATA.generated_at}`;
+  }
+}
+
+function renderKPIs(){
+  const s = DATA.summary || {};
+  document.getElementById('kGen').textContent = s.generated_models ?? 0;
+  document.getElementById('kPushed').textContent = DATA.models.filter(m => m.push_state === 'pushed').length;
+  document.getElementById('kPending').textContent = DATA.models.filter(m => m.push_state !== 'pushed').length;
+  document.getElementById('kCand').textContent = s.candidate_models ?? 0;
+  document.getElementById('kAdj').textContent = (DATA.adjudications || []).length;
+}
+
+function renderModels(){
+  if(!DATA) return;
+  const q = document.getElementById('qInput').value.trim().toLowerCase();
+  const bf = document.getElementById('batchSel').value;
+  const sf = document.getElementById('stateSel').value;
+  const lastPushFailed = DATA.git?.last_push_status === 'failed';
+
+  let list = [];
+  if(bf === '待制作候选') list = DATA.candidates;
+  else if(bf === 'generated') list = DATA.models;
+  else if(bf === 'all') list = [...DATA.models, ...DATA.candidates];
+  else list = DATA.models.filter(m => m.batch.startsWith(bf));
+
+  list = list.filter(m => {
+    if(q){
+      const hay = `${m.title} ${m.c1} ${m.c2} ${m.c3} ${m.model}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    if(sf === 'pushed' && m.push_state !== 'pushed') return false;
+    if(sf === 'pending_push' && m.push_state !== 'pending_push') return false;
+    if(sf === 'push_failed' && !(m.push_state !== 'pushed' && m.generated && lastPushFailed)) return false;
+    if(sf === 'todo' && m.generated) return false;
+    return true;
+  });
+
+  document.getElementById('tblCount').textContent = list.length;
+  const tbody = document.getElementById('modelTbody');
+  tbody.innerHTML = list.map(m => {
+    const genBadge = m.generated
+      ? '<span class="badge ok">✅ 已生成</span>'
+      : '<span class="badge muted">📝 待制作</span>';
+    let pushBadge = '<span class="badge muted">— 未制作</span>';
+    if(m.generated){
+      if(m.push_state === 'pushed') pushBadge = '<span class="badge ok">🚀 已推送上线</span>';
+      else if(lastPushFailed) pushBadge = '<span class="badge err">❌ 推送失败（待重推）</span>';
+      else pushBadge = '<span class="badge warn">⏳ 待推送</span>';
+    }
+    const op = m.generated
+      ? `<button class="btn" onclick="openPreview('${esc(m.model)}','${esc(m.title)}')">▶ 预览</button>`
+      : `<span style="font-size:12px;color:var(--muted)">可安排进下一批</span>`;
+    return `<tr>
+      <td><strong>${esc(m.title)}</strong>${m.model ? `<div style="font-size:11px;color:var(--muted)">${esc(m.model)}</div>`:''}</td>
+      <td>${esc(m.c2 || m.c1)}</td>
+      <td><span class="badge info">${esc(m.batch)}</span></td>
+      <td>${genBadge}</td>
+      <td>${pushBadge}</td>
+      <td>${op}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">没有匹配的模型条目</td></tr>';
+}
+
+function renderAdjudications(){
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
+  const listEl = document.getElementById('adjList');
+  listEl.innerHTML = (DATA.adjudications || []).map(a => {
+    const st = saved[a.id] || {status:'pending', note:''};
+    return `<div class="adj-item">
+      <div class="adj-top">
+        <span class="adj-title">${esc(a.title)}</span>
+        <span class="badge ${a.priority==='高'?'err':'warn'}">优先级：${a.priority} · ${esc(a.scale)}</span>
+      </div>
+      <div class="adj-meta">${esc(a.desc)}<br>明细位置：<code>${esc(a.repo_file)}</code></div>
+      <div class="adj-ctrl">
+        <select onchange="saveAdj('${a.id}','status',this.value)">
+          <option value="pending" ${st.status==='pending'?'selected':''}>⏳ 待裁决</option>
+          <option value="reviewing" ${st.status==='reviewing'?'selected':''}>🔍 裁决中</option>
+          <option value="done" ${st.status==='done'?'selected':''}>✅ 已拍板</option>
+        </select>
+        <input type="text" placeholder="记录裁决结论或备注..." value="${esc(st.note)}" oninput="saveAdj('${a.id}','note',this.value)">
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('qualityList').innerHTML = (DATA.quality_todos || []).map(q => `
+    <div class="adj-item">
+      <div class="adj-top">
+        <span class="adj-title">${esc(q.label)}</span>
+        <span class="badge info">${q.count}</span>
+      </div>
+      <div class="adj-meta" style="margin-bottom:0">${esc(q.note)}</div>
+    </div>
+  `).join('');
+}
+
+function saveAdj(id, key, val){
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
+  saved[id] = saved[id] || {status:'pending', note:''};
+  saved[id][key] = val;
+  localStorage.setItem(STORE_KEY + '_adj', JSON.stringify(saved));
+}
+
+function exportAdj(){
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
+  const lines = ['# 知识点裁决纪要', ''];
+  (DATA.adjudications || []).forEach(a => {
+    const st = saved[a.id] || {status:'pending', note:''};
+    lines.push(`- **${a.title}** (${a.scale})：${st.status} ${st.note ? '— ' + st.note : ''}`);
+  });
+  copyText(lines.join('\n'));
+  alert('裁决纪要已复制到剪贴板！');
+}
+
+function getTodos(){
+  const raw = localStorage.getItem(STORE_KEY + '_wb_todos');
+  if(raw) return JSON.parse(raw);
+  return [
+    {text:'执行 git pull --rebase 并推送第 4-5 批模型到 GitHub', done:false},
+    {text:'审核私有仓库「后置相近冲突_待审核」清单', done:false},
+    {text:'规划第 6 批初中几何模型（两外角平分线、背靠背、猪蹄型等）', done:false}
+  ];
+}
+function saveTodos(list){ localStorage.setItem(STORE_KEY + '_wb_todos', JSON.stringify(list)); renderTodos(); }
+function renderTodos(){
+  const list = getTodos();
+  document.getElementById('todoList').innerHTML = list.map((t, i) => `
+    <div class="todo-row ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})">
+      <span>${esc(t.text)}</span>
+      <button class="btn" onclick="delTodo(${i})">删除</button>
+    </div>
+  `).join('') || '<div style="padding:16px;color:var(--muted);font-size:13px;text-align:center">暂无待办任务</div>';
+}
+function addTodo(){
+  const inp = document.getElementById('todoInput');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  const list = getTodos();
+  list.unshift({text:txt, done:false});
+  inp.value = '';
+  saveTodos(list);
+}
+function toggleTodo(i){ const l = getTodos(); l[i].done = !l[i].done; saveTodos(l); }
+function delTodo(i){ const l = getTodos(); l.splice(i,1); saveTodos(l); }
+
+function renderStudySnap(){
+  const favs = JSON.parse(localStorage.getItem(STORE_KEY + '_favs') || '[]');
+  const learned = JSON.parse(localStorage.getItem(STORE_KEY + '_learned') || '[]');
+  document.getElementById('studySnap').innerHTML = `
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="badge info">⭐ 已收藏 ${favs.length} 条</span>
+      <span class="badge ok">✅ 已掌握 ${learned.length} 条</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">
+      ${favs.length ? '最近收藏：' + favs.slice(-5).map(f => esc(f.t)).join('、') : '在知识库卡片点击「☆ 收藏」或「📖 标记」，这里会自动同步显示。'}
+    </div>
+  `;
+}
+
+function initNotes(){
+  document.getElementById('wbNotes').value = localStorage.getItem(STORE_KEY + '_wb_notes') || '';
+}
+function saveNotes(){
+  localStorage.setItem(STORE_KEY + '_wb_notes', document.getElementById('wbNotes').value);
+}
+function exportWorkbench(){
+  const dump = {
+    exported_at: new Date().toISOString(),
+    adjudications: JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}'),
+    todos: getTodos(),
+    notes: document.getElementById('wbNotes').value
+  };
+  const blob = new Blob([JSON.stringify(dump, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'math-explorer-workbench-backup.json';
+  a.click();
+}
+
+function renderLogs(){
+  document.getElementById('pushTbody').innerHTML = (DATA.push_history || []).map(p => `
+    <tr>
+      <td style="white-space:nowrap">${esc(p.time)}</td>
+      <td>${p.status==='success' ? '<span class="badge ok">✅ 成功</span>' : '<span class="badge err">❌ 失败</span>'}</td>
+      <td><code>${esc(p.commits)}</code></td>
+      <td>${esc(p.note)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('commitTbody').innerHTML = (DATA.recent_commits || []).map(c => `
+    <tr>
+      <td><code>${esc(c.hash)}</code></td>
+      <td>${esc(c.message)}<div style="font-size:11px;color:var(--muted)">${esc(c.date)}</div></td>
+      <td>${c.pushed ? '<span class="badge ok">已推送</span>' : '<span class="badge warn">待推送</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function openPreview(src, title){
+  document.getElementById('previewTitle').textContent = '🎮 ' + title;
+  document.getElementById('previewFrame').src = src;
+  document.getElementById('previewModal').classList.add('open');
+}
+function closePreview(){
+  document.getElementById('previewModal').classList.remove('open');
+  document.getElementById('previewFrame').src = 'about:blank';
+}
+
+function copyText(t){
+  navigator.clipboard?.writeText(t).catch(()=>{});
+}
+function copyPushCmd(){
+  copyText("cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master");
+  alert('已复制 443 端口 pull --rebase && push 命令！');
+}
+
+function renderAll(){
+  renderBanner();
+  renderKPIs();
+  renderModels();
+  renderAdjudications();
+  renderTodos();
+  renderStudySnap();
+  initNotes();
+  renderLogs();
+}
+
+initTheme();
+loadDashboard();
+</script>
+</body>
+</html>
