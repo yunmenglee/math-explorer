@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>两内角平分线模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">两内角平分线模型：BD、CD 平分 ∠B、∠C ⇒ ∠D = 90° + ½∠A</div>
+    <div class="hint">拖动三角形任意顶点 A、B、C，实时验证角度公式</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="triABC" fill="rgba(99,102,241,0.04)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="triDBC" fill="rgba(16,185,129,0.08)" stroke="none"/>
+      <line id="segBD" stroke="#2563eb" stroke-width="2.2"/>
+      <line id="segCD" stroke="#ea580c" stroke-width="2.2"/>
+      <path id="arcA" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="1.5"/>
+      <path id="arcD" fill="rgba(16,185,129,0.24)" stroke="#059669" stroke-width="1.5"/>
+      <path id="arcB1" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.2"/>
+      <path id="arcB2" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.2"/>
+      <path id="arcC1" fill="rgba(234,88,12,0.16)" stroke="#ea580c" stroke-width="1.2"/>
+      <path id="arcC2" fill="rgba(234,88,12,0.16)" stroke="#ea580c" stroke-width="1.2"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠A</div><div class="v" id="aVal">0°</div></div>
+    <div class="stat"><div class="k">½ ∠A</div><div class="v" id="halfAVal">0°</div></div>
+    <div class="stat ok"><div class="k">∠BDC (实测)</div><div class="v" id="dVal">0°</div></div>
+    <div class="stat ok"><div class="k">90° + ½∠A</div><div class="v" id="rhsVal">0°</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setPreset(290,55)">锐角三角形</button>
+    <button onclick="setPreset(160,115)">钝角 ∠A</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+let A = {x: 295, y: 55}, B = {x: 130, y: 300}, C = {x: 510, y: 300};
+let dragKey = null;
+
+function dist(p, q){ return Math.hypot(p.x - q.x, p.y - q.y); }
+function angBetween(o, p, q){
+  const v1 = {x: p.x-o.x, y: p.y-o.y}, v2 = {x: q.x-o.x, y: q.y-o.y};
+  const cos = Math.max(-1, Math.min(1, (v1.x*v2.x+v1.y*v2.y)/(Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y))));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+function arcPath(center, p1, p2, r){
+  const a1 = Math.atan2(p1.y - center.y, p1.x - center.x);
+  const a2 = Math.atan2(p2.y - center.y, p2.x - center.x);
+  let diff = a2 - a1;
+  while(diff > Math.PI) diff -= 2*Math.PI;
+  while(diff < -Math.PI) diff += 2*Math.PI;
+  const sweep = diff >= 0 ? 1 : 0;
+  const s = {x: center.x + r*Math.cos(a1), y: center.y + r*Math.sin(a1)};
+  const e = {x: center.x + r*Math.cos(a2), y: center.y + r*Math.sin(a2)};
+  return `M ${center.x} ${center.y} L ${s.x} ${s.y} A ${r} ${r} 0 0 ${sweep} ${e.x} ${e.y} Z`;
+}
+
+function render(){
+  const a = dist(B, C), b = dist(A, C), c = dist(A, B);
+  const D = {
+    x: (a*A.x + b*B.x + c*C.x) / (a + b + c),
+    y: (a*A.y + b*B.y + c*C.y) / (a + b + c)
+  };
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('triDBC').setAttribute('points', `${D.x},${D.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const setL = (id, p, q) => {
+    const el = document.getElementById(id);
+    el.setAttribute('x1', p.x); el.setAttribute('y1', p.y);
+    el.setAttribute('x2', q.x); el.setAttribute('y2', q.y);
+  };
+  setL('segBD', B, D);
+  setL('segCD', C, D);
+
+  document.getElementById('arcA').setAttribute('d', arcPath(A, B, C, 24));
+  document.getElementById('arcD').setAttribute('d', arcPath(D, B, C, 24));
+  document.getElementById('arcB1').setAttribute('d', arcPath(B, A, D, 28));
+  document.getElementById('arcB2').setAttribute('d', arcPath(B, D, C, 22));
+  document.getElementById('arcC1').setAttribute('d', arcPath(C, A, D, 28));
+  document.getElementById('arcC2').setAttribute('d', arcPath(C, D, B, 22));
+
+  const angA = angBetween(A, B, C);
+  const angD = angBetween(D, B, C);
+  document.getElementById('aVal').textContent = angA.toFixed(1) + '°';
+  document.getElementById('halfAVal').textContent = (0.5 * angA).toFixed(1) + '°';
+  document.getElementById('dVal').textContent = angD.toFixed(1) + '°';
+  document.getElementById('rhsVal').textContent = (90 + 0.5 * angA).toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A',p:A,c:'#ef4444',r:7,dx:0,dy:-14,drag:true},
+    {k:'B',p:B,c:'#2563eb',r:7,dx:-15,dy:16,drag:true},
+    {k:'C',p:C,c:'#ea580c',r:7,dx:15,dy:16,drag:true},
+    {k:'D',p:D,c:'#059669',r:6,dx:0,dy:-14,drag:false}
+  ];
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setPreset(ax, ay){ A = {x:ax, y:ay}; B = {x:130, y:300}; C = {x:510, y:300}; render(); }
+function resetState(){ setPreset(295, 55); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','C'].includes(g.dataset.k)){ dragKey = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = Math.max(40, Math.min(600, (e.clientX - r.left) * 640 / r.width));
+  const y = Math.max(35, Math.min(325, (e.clientY - r.top) * 360 / r.height));
+  if(dragKey === 'A') A = {x, y: Math.min(y, 230)};
+  else if(dragKey === 'B') B = {x: Math.min(x, C.x - 90), y: Math.max(y, A.y + 70)};
+  else if(dragKey === 'C') C = {x: Math.max(x, B.x + 90), y: Math.max(y, A.y + 70)};
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

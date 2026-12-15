@@ -24194,7 +24194,8 @@
     "tp": "extend",
     "img": "image195.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/two_inner_bisectors.html"
   },
   {
     "m": "初中",
@@ -24208,7 +24209,8 @@
     "tp": "extend",
     "img": "image196.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/inner_outer_bisector.html"
   },
   {
     "m": "初中",
@@ -24222,7 +24224,8 @@
     "tp": "extend",
     "img": "image197.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/triangle_fold_outside.html"
   },
   {
     "m": "初中",
@@ -24480,7 +24483,8 @@
     "tp": "extend",
     "img": "image218.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/three_seg_min.html"
   },
   {
     "m": "初中",
@@ -25823,7 +25827,8 @@
     "tp": "extend",
     "img": "image305.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/eight_similarity.html"
   },
   {
     "m": "初中",

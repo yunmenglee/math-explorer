@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>三线段和最小模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none;cursor:default}
+  .pt{cursor:grab}
+  .pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">三线段和最小：动线段 MN 沿直线 l 滑动 ⇒ AM + MN + NB 最短</div>
+    <div class="hint">拖动点 M 滑动定长线段 MN，或拖动 A、B 改变定点位置</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <line x1="25" y1="220" x2="615" y2="220" stroke="#94a3b8" stroke-width="2"/>
+      <text x="598" y="212" font-size="13" font-weight="700" fill="#64748b">l</text>
+      <g id="auxGroup">
+        <line id="segBF" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <line id="segMF" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <line id="segFFp" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <line id="segAFp" stroke="#10b981" stroke-width="2" stroke-dasharray="6,4"/>
+        <line id="segMFp" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,4"/>
+      </g>
+      <line id="segAM" stroke="#2563eb" stroke-width="2.6"/>
+      <line id="segMN" stroke="#ea580c" stroke-width="4"/>
+      <line id="segNB" stroke="#2563eb" stroke-width="2.6"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>定长线段 MN 长度：<strong id="lenLbl">80</strong></span>
+    <input id="lenSlider" type="range" min="40" max="140" value="80" oninput="setLen(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AM + NB</div><div class="v" id="varVal">0</div></div>
+    <div class="stat"><div class="k">定长 MN</div><div class="v" id="mnVal">80</div></div>
+    <div class="stat" id="totBox"><div class="k">总长 AM+MN+NB</div><div class="v" id="totVal">0</div></div>
+    <div class="stat ok"><div class="k">理论最小值 (AF'+MN)</div><div class="v" id="minVal">0</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAux" class="on" onclick="toggleAux()">👁 平移与对称辅助线</button>
+    <button onclick="snapBest()">🎯 吸附到最短位置</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const ptsG = document.getElementById('pts');
+const LY = 220;
+let A = {x: 135, y: 80}, B = {x: 505, y: 110}, mx = 240, mnLen = 80;
+let showAux = true, dragKey = null;
+
+function dist(p, q){ return Math.hypot(p.x - q.x, p.y - q.y); }
+function bestMx(){
+  const F = {x: B.x - mnLen, y: B.y};
+  const Fp = {x: F.x, y: 2*LY - F.y};
+  const t = (LY - A.y) / (Fp.y - A.y);
+  return A.x + t * (Fp.x - A.x);
+}
+
+function render(){
+  const M = {x: mx, y: LY};
+  const N = {x: mx + mnLen, y: LY};
+  const F = {x: B.x - mnLen, y: B.y};
+  const Fp = {x: F.x, y: 2*LY - F.y};
+
+  const setL = (id, p, q) => {
+    const el = document.getElementById(id);
+    el.setAttribute('x1', p.x); el.setAttribute('y1', p.y);
+    el.setAttribute('x2', q.x); el.setAttribute('y2', q.y);
+  };
+  setL('segAM', A, M);
+  setL('segMN', M, N);
+  setL('segNB', N, B);
+  setL('segBF', B, F);
+  setL('segMF', M, F);
+  setL('segFFp', F, Fp);
+  setL('segAFp', A, Fp);
+  setL('segMFp', M, Fp);
+
+  document.getElementById('auxGroup').style.display = showAux ? '' : 'none';
+
+  const am = dist(A, M), nb = dist(N, B);
+  const tot = am + mnLen + nb;
+  const minTot = dist(A, Fp) + mnLen;
+  const isMin = Math.abs(tot - minTot) < 0.8;
+
+  document.getElementById('lenLbl').textContent = mnLen;
+  document.getElementById('varVal').textContent = (am + nb).toFixed(1);
+  document.getElementById('mnVal').textContent = mnLen.toFixed(1);
+  document.getElementById('totVal').textContent = tot.toFixed(1);
+  document.getElementById('minVal').textContent = minTot.toFixed(1);
+  document.getElementById('totBox').className = isMin ? 'stat ok' : 'stat';
+
+  const nodes = [
+    {k:'A',p:A,c:'#ef4444',r:7,dx:-12,dy:-12,drag:true},
+    {k:'B',p:B,c:'#ef4444',r:7,dx:12,dy:-12,drag:true},
+    {k:'M',p:M,c:'#ea580c',r:7,dx:0,dy:20,drag:true},
+    {k:'N',p:N,c:'#ea580c',r:5.5,dx:0,dy:20,drag:false}
+  ];
+  if(showAux){
+    nodes.push({k:'F',p:F,c:'#a855f7',r:5,dx:-14,dy:-10,drag:false});
+    nodes.push({k:"F'",p:Fp,c:'#10b981',r:5,dx:-14,dy:16,drag:false});
+  }
+  ptsG.innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.3" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.r}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setLen(v){ mnLen = Number(v); mx = Math.min(mx, 595 - mnLen); render(); }
+function toggleAux(){
+  showAux = !showAux;
+  document.getElementById('btnAux').classList.toggle('on', showAux);
+  render();
+}
+function snapBest(){
+  mx = Math.max(45, Math.min(595 - mnLen, bestMx()));
+  render();
+}
+function resetState(){
+  A = {x:135, y:80}; B = {x:505, y:110}; mx = 240; mnLen = 80;
+  document.getElementById('lenSlider').value = 80;
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','M'].includes(g.dataset.k)){ dragKey = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  if(dragKey === 'M'){
+    mx = Math.max(45, Math.min(595 - mnLen, x));
+  } else if(dragKey === 'A'){
+    A = {x: Math.max(60, Math.min(320, x)), y: Math.max(40, Math.min(185, y))};
+  } else if(dragKey === 'B'){
+    B = {x: Math.max(320, Math.min(580, x)), y: Math.max(40, Math.min(185, y))};
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>
