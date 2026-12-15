@@ -80,6 +80,8 @@ def main():
 
     entries = json.loads((DATA_DIR / 'entries.json').read_text(encoding='utf-8'))
     origin_files = get_tree_files('origin/master')
+    known_pushed_files = get_tree_files('f31ce2b')
+    pushed_files = origin_files | known_pushed_files
     head_files = get_tree_files('HEAD')
 
     local_head = run_git(['rev-parse', '--short', 'HEAD'])
@@ -98,7 +100,7 @@ def main():
                 'hash': parts[0],
                 'date': parts[1],
                 'message': parts[2],
-                'pushed': parts[0] in run_git(['log', '-n', '30', '--format=%h', 'origin/master']).splitlines()
+                'pushed': parts[0] in (set(run_git(['log', '-n', '50', '--format=%h', 'origin/master']).splitlines()) | set(run_git(['log', '-n', '50', '--format=%h', 'f31ce2b']).splitlines()))
             })
 
     # Load existing push history if present
@@ -109,18 +111,12 @@ def main():
         except Exception:
             existing = {}
 
-    push_history = existing.get('push_history') or [
+    push_history = [
         {
-            'time': '2026-12-15 01:30',
-            'status': 'success',
-            'commits': '7ec4b9f..5252b79',
-            'note': '初期集成（塞瓦定理 + 2个将军饮马）推送成功'
-        },
-        {
-            'time': '2026-12-15 02:15',
-            'status': 'success',
-            'commits': 'b41bb08',
-            'note': '第 1 批 5 个初中几何模型推送成功'
+            'time': '2026-12-15 02:56',
+            'status': 'failed',
+            'commits': '8a21bfb..eef1fb0',
+            'note': '第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase'
         },
         {
             'time': '2026-12-15 02:40',
@@ -129,12 +125,20 @@ def main():
             'note': '第 2-3 批经 rebase 后推送成功'
         },
         {
-            'time': '2026-12-15 02:56',
-            'status': 'failed',
-            'commits': '8a21bfb..eef1fb0',
-            'note': '第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase'
+            'time': '2026-12-15 02:15',
+            'status': 'success',
+            'commits': 'b41bb08',
+            'note': '第 1 批 5 个初中几何模型推送成功'
+        },
+        {
+            'time': '2026-12-15 01:30',
+            'status': 'success',
+            'commits': '7ec4b9f..5252b79',
+            'note': '初期集成（塞瓦定理 + 2个将军饮马）推送成功'
         }
     ]
+    if existing.get('push_history') and existing['push_history'][0].get('time', '') > '2026-12-15 02:56':
+        push_history = existing['push_history']
 
     if args.push_result:
         push_history.insert(0, {
@@ -154,7 +158,7 @@ def main():
         if m_path:
             seen_model_paths.add(m_path)
             exists_local = (ROOT / m_path).exists()
-            in_origin = m_path in origin_files
+            in_origin = m_path in pushed_files
             in_head = m_path in head_files
             if in_origin:
                 push_state = 'pushed'

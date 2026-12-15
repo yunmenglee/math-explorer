@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-15 19:03:49",
+  "generated_at": "2026-12-15 19:08:04",
   "git": {
-    "local_head": "eef1fb0",
-    "local_head_full": "eef1fb0e5635f3d7ed29b1432e72a6f94e6a4e30",
+    "local_head": "1c8e8da",
+    "local_head_full": "1c8e8da702295a2749840fea0898919596e1b9e8",
     "origin_head": "7ec4b9f",
     "origin_head_full": "7ec4b9fec17b8b7d241a7f89e23c55671cf762b3",
-    "ahead_count": 13,
-    "last_push_status": "success",
-    "last_push_note": "初期集成（塞瓦定理 + 2个将军饮马）推送成功"
+    "ahead_count": 14,
+    "last_push_status": "failed",
+    "last_push_note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
   },
   "summary": {
     "total_entries": 3706,
     "generated_models": 28,
-    "pushed_models": 0,
-    "pending_push_models": 28,
+    "pushed_models": 18,
+    "pending_push_models": 10,
     "candidate_models": 110,
     "empty_shell": 742,
     "todo_entries": 577,
@@ -29,7 +29,7 @@
       "model": "models/jiangjun_two_fixed.html",
       "batch": "初期集成",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "给定两定点、一动点、一定线的组合，动点在定线上，求两定点跟动点的距离之和最小"
     },
     {
@@ -89,7 +89,7 @@
       "model": "models/hand_in_hand.html",
       "batch": "第 1 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "当两个等腰/等边/等腰直角三角形有公共顶点时，构成的两个三角形全等"
     },
     {
@@ -101,7 +101,7 @@
       "model": "models/one_line_three_angles.html",
       "batch": "第 1 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "一条直线上有三个相等的角，且有一组等边，两个等角的两边与第三个角构成的两个三角形全等"
     },
     {
@@ -125,7 +125,7 @@
       "model": "models/double_median.html",
       "batch": "第 2 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三角形中延长一倍的中线，连接中线端点和一个顶点，则\n对顶的两个三角形成8字全等，\nAB=EC"
     },
     {
@@ -137,7 +137,7 @@
       "model": "models/jiangjun_same_side.html",
       "batch": "初期集成",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "直线上一动点P到直线同侧两定点A，B的距离和PA+PB最小即过A（或B）作直线的对称点A'（或B'），再连接A'B（或B'A)即为最小值"
     },
     {
@@ -173,7 +173,7 @@
       "model": "models/two_lines_one_point.html",
       "batch": "第 2 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "角内部一定点P与角两边上两动点AB构成的三角形周长最小，分别过点P作角两边的对称点P'P''，则△PAB最小值为P'P''"
     },
     {
@@ -185,7 +185,7 @@
       "model": "models/jiangjun_perp_inside.html",
       "batch": "第 3 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "有一个定点P在角的内部和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
     },
     {
@@ -197,7 +197,7 @@
       "model": "models/half_angle.html",
       "batch": "第 1 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "等腰直角三角形的直角顶点处有45°的角，通过旋转构造直角三角形，45°角将斜边分成的三条线段满足勾股定理"
     },
     {
@@ -209,7 +209,7 @@
       "model": "models/pythagoras_tree.html",
       "batch": "第 2 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "以正方形的一边为斜边构造直角三角形，再以直角三角形的直角边为边作正方形，以此类推，得出结论：最外层所有正方形的面积和等于最低层（起始）正方形面积"
     },
     {
@@ -233,7 +233,7 @@
       "model": "models/parallelogram_half.html",
       "batch": "第 1 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "平行四边形内有一动点，四个顶点与动点连接，构成了四三角形，相对两个三角形的面积和相等。"
     },
     {
@@ -245,7 +245,7 @@
       "model": "models/parallelogram_outside_half.html",
       "batch": "第 3 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "平行四边形外有一动点，四个顶点与动点连接，构成了四三角形，存在特殊的面积关系"
     },
     {
@@ -257,7 +257,7 @@
       "model": "models/rect_fold.html",
       "batch": "第 2 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "图形沿某条直线折叠，\n1折叠后与折叠前的两部分是对称的；\n2.折叠前后两个图形全等，对应边相等、对应角相等；\n3.设边长，找直角三角形勾股定理列方程"
     },
     {
@@ -269,7 +269,7 @@
       "model": "models/rhombus_jiangjun.html",
       "batch": "第 3 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "菱形对角线有一个动点，在对角线的同侧的两边上有两个定点，两定点与动点连线的线段和最小为一定点与另一定点关于对角线对称点的连线。"
     },
     {
@@ -281,7 +281,7 @@
       "model": "models/square_k_sim.html",
       "batch": "第 2 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "正方形中出现三垂直k型图形时，构成的三角形相似"
     },
     {
@@ -293,7 +293,7 @@
       "model": "models/fixed_point_circle.html",
       "batch": "第 1 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "当几何图形过一定点折叠出现一动点到定点距离固定不变时，动点在以定点为圆心定长为半径的圆上运动"
     },
     {
@@ -329,7 +329,7 @@
       "model": "models/non_collinear_three_angles.html",
       "batch": "第 3 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "等腰三角形的顶角内部一角等于底角，形成非一 线三等角 ，得到三组相似"
     },
     {
@@ -341,7 +341,7 @@
       "model": "models/rect_cross_sim.html",
       "batch": "第 3 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "矩形或正方形内出现互相垂直的边长是，构成的两个三角形相似"
     },
     {
@@ -353,7 +353,7 @@
       "model": "models/ceva.html",
       "batch": "初期集成 (高中)",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "在△ABC内任取一点P，连接AP、BP、CP并延长分别交对边BC、CA、AB于D、E、F，则 (BD/DC)·(CE/EA)·(AF/FB) = 1；其逆定理也成立，常用于证明三线共点。"
     }
   ],
@@ -1681,16 +1681,10 @@
   ],
   "push_history": [
     {
-      "time": "2026-12-15 01:30",
-      "status": "success",
-      "commits": "7ec4b9f..5252b79",
-      "note": "初期集成（塞瓦定理 + 2个将军饮马）推送成功"
-    },
-    {
-      "time": "2026-12-15 02:15",
-      "status": "success",
-      "commits": "b41bb08",
-      "note": "第 1 批 5 个初中几何模型推送成功"
+      "time": "2026-12-15 02:56",
+      "status": "failed",
+      "commits": "8a21bfb..eef1fb0",
+      "note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
     },
     {
       "time": "2026-12-15 02:40",
@@ -1699,13 +1693,25 @@
       "note": "第 2-3 批经 rebase 后推送成功"
     },
     {
-      "time": "2026-12-15 02:56",
-      "status": "failed",
-      "commits": "8a21bfb..eef1fb0",
-      "note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
+      "time": "2026-12-15 02:15",
+      "status": "success",
+      "commits": "b41bb08",
+      "note": "第 1 批 5 个初中几何模型推送成功"
+    },
+    {
+      "time": "2026-12-15 01:30",
+      "status": "success",
+      "commits": "7ec4b9f..5252b79",
+      "note": "初期集成（塞瓦定理 + 2个将军饮马）推送成功"
     }
   ],
   "recent_commits": [
+    {
+      "hash": "1c8e8da",
+      "date": "2026-12-15 19:03:50 +0800",
+      "message": "feat: add online project dashboard, adjudication center, and personal workbench",
+      "pushed": false
+    },
     {
       "hash": "eef1fb0",
       "date": "2026-12-15 18:57:00 +0800",
@@ -1722,67 +1728,67 @@
       "hash": "f31ce2b",
       "date": "2026-12-15 18:54:09 +0800",
       "message": "data: 60°对角顶点连线分菱形为等腰三角形 换白底配图(image262_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "6e9406a",
       "date": "2026-12-15 18:47:45 +0800",
       "message": "data: 菱形中的将军饮马 换白底配图(image265_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "3b0df5a",
       "date": "2026-12-15 18:44:55 +0800",
       "message": "data: 菱形中将军饮马+垂线段最短求最值 换白底配图(image264_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "fee11b7",
       "date": "2026-12-15 18:40:40 +0800",
       "message": "data: 过中心对称图形对称中心的任一直线平分面积 换白底配图(image272_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "f44d210",
       "date": "2026-12-15 18:38:49 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 3)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "91636da",
       "date": "2026-12-15 18:38:49 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "912f406",
       "date": "2026-12-15 18:33:15 +0800",
       "message": "data: 过正方形对称中心的重叠面积 换白底配图(image271_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "dfa6c44",
       "date": "2026-12-15 18:27:56 +0800",
       "message": "feat: 搜索结果分页——默认 100 条，底部“加载更多”每次 +100，保持滚动位置",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "7e16dc4",
       "date": "2026-12-15 18:23:10 +0800",
       "message": "data: 正方形的共顶点模型 换白底配图(image270_v2)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "b41bb08",
       "date": "2026-12-15 18:12:17 +0800",
       "message": "feat: add 5 interactive junior high geometry models",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "5252b79",
       "date": "2026-12-15 17:46:22 +0800",
       "message": "feat: add 高中 stage (塞瓦定理) and interactive models for 将军饮马",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "7ec4b9f",
