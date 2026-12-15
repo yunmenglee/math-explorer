@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-15 19:08:04",
+  "generated_at": "2026-12-15 19:17:24",
   "git": {
-    "local_head": "1c8e8da",
-    "local_head_full": "1c8e8da702295a2749840fea0898919596e1b9e8",
-    "origin_head": "7ec4b9f",
-    "origin_head_full": "7ec4b9fec17b8b7d241a7f89e23c55671cf762b3",
-    "ahead_count": 14,
+    "local_head": "5315987",
+    "local_head_full": "53159876bafea5a05ec5f039acc985a7c8ae900a",
+    "origin_head": "5315987",
+    "origin_head_full": "53159876bafea5a05ec5f039acc985a7c8ae900a",
+    "ahead_count": 0,
     "last_push_status": "failed",
     "last_push_note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
   },
   "summary": {
     "total_entries": 3706,
     "generated_models": 28,
-    "pushed_models": 18,
-    "pending_push_models": 10,
+    "pushed_models": 28,
+    "pending_push_models": 0,
     "candidate_models": 110,
     "empty_shell": 742,
     "todo_entries": 577,
@@ -41,7 +41,7 @@
       "model": "models/two_inner_bisectors.html",
       "batch": "第 5 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三角形两内角平分线相交构成的角与另一个内角的关系为∠D=90°+1/2∠A"
     },
     {
@@ -53,7 +53,7 @@
       "model": "models/inner_outer_bisector.html",
       "batch": "第 5 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三角形一内角平分线与一外角平分线相交构成的角与另一个内角的关系为∠D=1/2∠A"
     },
     {
@@ -65,7 +65,7 @@
       "model": "models/triangle_fold_outside.html",
       "batch": "第 5 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三角形将一个角向外折叠，形成的两个角与折叠角的关系为∠1=∠2+2∠C"
     },
     {
@@ -77,7 +77,7 @@
       "model": "models/triangle_fold_inside.html",
       "batch": "第 4 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三角形将一个角向内折叠，形成的两个角与折叠角的关系为∠1+∠2=2∠C"
     },
     {
@@ -113,7 +113,7 @@
       "model": "models/square_half_angle.html",
       "batch": "第 4 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "当正方形中的直角中有45°角出现时,则\nEF=BE+DF"
     },
     {
@@ -149,7 +149,7 @@
       "model": "models/three_seg_min.html",
       "batch": "第 5 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "直线上一动线段MN与直线同侧两定点A，B的距离之和AM+MN+NB最小，为连接NB，过点M作NB的平行线MF，则AM+MF最小时即为AM+MN+NB最小"
     },
     {
@@ -161,7 +161,7 @@
       "model": "models/bridge_model.html",
       "batch": "第 4 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "两平行线两侧一定点A到另一侧定点B的距离和AM+MN+NB最小，作BB'∥MN，且BB'=MN，连接AB',则AM+MN+NB的最小值为AB'+MN"
     },
     {
@@ -221,7 +221,7 @@
       "model": "models/equal_adj_supp_opp.html",
       "batch": "第 4 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "四边形ABCD有一组邻边相等AB=AD且对角互补∠B+∠D=180°，延长CB至点E使BE=CD,根据SAS可证△ADC≌△ABE"
     },
     {
@@ -305,7 +305,7 @@
       "model": "models/a_similarity.html",
       "batch": "第 4 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "平行于三角形一边的线段分得的两个三角形相似"
     },
     {
@@ -317,7 +317,7 @@
       "model": "models/eight_similarity.html",
       "batch": "第 5 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "两个三角形的两边共线且对边平行时，两个三角形相似"
     },
     {
@@ -1707,22 +1707,28 @@
   ],
   "recent_commits": [
     {
+      "hash": "5315987",
+      "date": "2026-12-15 19:08:04 +0800",
+      "message": "fix: track pushed baseline and newest-first push history in dashboard",
+      "pushed": true
+    },
+    {
       "hash": "1c8e8da",
       "date": "2026-12-15 19:03:50 +0800",
       "message": "feat: add online project dashboard, adjudication center, and personal workbench",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "eef1fb0",
       "date": "2026-12-15 18:57:00 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 5)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "8a21bfb",
       "date": "2026-12-15 18:57:00 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 4)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "f31ce2b",
@@ -1788,12 +1794,6 @@
       "hash": "5252b79",
       "date": "2026-12-15 17:46:22 +0800",
       "message": "feat: add 高中 stage (塞瓦定理) and interactive models for 将军饮马",
-      "pushed": true
-    },
-    {
-      "hash": "7ec4b9f",
-      "date": "2026-12-14 12:02:06 +0800",
-      "message": "data: 双勾股求线段 换白底配图(image236_v2)",
       "pushed": true
     }
   ],

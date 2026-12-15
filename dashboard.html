@@ -6,317 +6,453 @@
 <title>数学探索中心 · 在线项目看板与工作台</title>
 <style>
   :root{
-    --bg:#f4f6fb;--card:#ffffff;--card2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;
-    --accent:#4f46e5;--accent-soft:rgba(79,70,229,.1);
-    --ok:#059669;--ok-bg:#ecfdf5;--ok-bd:#a7f3d0;
-    --warn:#d97706;--warn-bg:#fffbeb;--warn-bd:#fde68a;
-    --err:#dc2626;--err-bg:#fef2f2;--err-bd:#fecaca;
-    --info:#2563eb;--info-bg:#eff6ff;--info-bd:#bfdbfe;
-    --shadow:0 4px 20px rgba(15,23,42,.06);
+    --outer-bg:#dfe4f7;
+    --shell-bg:rgba(255,255,255,0.76);
+    --panel-bg:rgba(255,255,255,0.68);
+    --card-bg:rgba(255,255,255,0.82);
+    --text:#1e1b4b;
+    --muted:#64748b;
+    --border:rgba(99,102,241,0.14);
+    --accent:#5b4ef0;
+    --accent2:#7c3aed;
+    --ok:#059669;--ok-bg:rgba(16,185,129,0.13);
+    --warn:#d97706;--warn-bg:rgba(245,158,11,0.14);
+    --err:#dc2626;--err-bg:rgba(239,68,68,0.13);
+    --info:#2563eb;--info-bg:rgba(59,130,246,0.13);
+    --shadow:0 20px 55px rgba(30,27,75,0.18);
   }
   [data-theme="dark"]{
-    --bg:#0b1120;--card:#111827;--card2:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#1f2937;
-    --accent:#818cf8;--accent-soft:rgba(129,140,248,.14);
-    --ok:#34d399;--ok-bg:rgba(16,185,129,.12);--ok-bd:rgba(16,185,129,.3);
-    --warn:#fbbf24;--warn-bg:rgba(245,158,11,.12);--warn-bd:rgba(245,158,11,.3);
-    --err:#f87171;--err-bg:rgba(239,68,68,.12);--err-bd:rgba(239,68,68,.3);
-    --info:#60a5fa;--info-bg:rgba(59,130,246,.12);--info-bd:rgba(59,130,246,.3);
-    --shadow:0 6px 24px rgba(0,0,0,.35);
+    --outer-bg:#070b19;
+    --shell-bg:rgba(15,23,42,0.74);
+    --panel-bg:rgba(17,24,39,0.66);
+    --card-bg:rgba(30,41,59,0.72);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --border:rgba(148,163,184,0.16);
+    --accent:#818cf8;
+    --accent2:#a78bfa;
+    --ok:#34d399;--ok-bg:rgba(16,185,129,0.16);
+    --warn:#fbbf24;--warn-bg:rgba(245,158,11,0.16);
+    --err:#f87171;--err-bg:rgba(239,68,68,0.16);
+    --info:#60a5fa;--info-bg:rgba(59,130,246,0.16);
+    --shadow:0 24px 64px rgba(0,0,0,0.55);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--outer-bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:20px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* Translucent Tech Backdrop */
+  .tech-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:url('images/dashboard_bg.jpg') center/cover no-repeat;
+    opacity:0.42;
+    filter:saturate(1.15);
+  }
+  [data-theme="dark"] .tech-bg{opacity:0.55;}
+  .tech-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(circle at 18% 20%, rgba(129,140,248,0.22), transparent 50%),
+               radial-gradient(circle at 82% 80%, rgba(56,189,248,0.18), transparent 50%);
+  }
 
-  .topbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#1e1b4b,#312e81 55%,#4338ca);color:#fff;padding:14px 20px;box-shadow:0 4px 20px rgba(15,23,42,.2)}
-  .topbar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px}
-  .brand h1{font-size:18px;font-weight:800;letter-spacing:-.2px}
-  .brand .sub{font-size:12px;opacity:.8}
-  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .tbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
-  .tbtn:hover{background:rgba(255,255,255,.2);text-decoration:none}
+  /* Main Glass Shell */
+  .shell{
+    position:relative;z-index:1;
+    max-width:1360px;margin:0 auto;
+    min-height:calc(100vh - 40px);
+    display:grid;
+    grid-template-columns:224px 1fr 310px;
+    border-radius:26px;
+    background:var(--shell-bg);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,0.45);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  [data-theme="dark"] .shell{border-color:rgba(148,163,184,0.18);}
 
-  .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+  @media(max-width:1120px){
+    .shell{grid-template-columns:200px 1fr;}
+    .rail{grid-column:1 / -1;border-left:none!important;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  }
+  @media(max-width:760px){
+    body{padding:10px}
+    .shell{grid-template-columns:1fr;border-radius:18px}
+    .sidebar{border-radius:0!important;padding:14px 16px!important}
+    .nav-list{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+    .nav-bottom{display:none!important}
+  }
 
-  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow);margin-bottom:16px}
-  .banner.err{background:var(--err-bg);border-color:var(--err-bd)}
-  .banner.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
-  .banner.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
-  .banner-l{display:flex;align-items:center;gap:10px;flex:1;min-width:260px}
-  .banner-ico{font-size:22px}
-  .banner-t{font-size:13.5px;font-weight:700}
-  .banner-d{font-size:12px;color:var(--muted);margin-top:2px}
-  .banner-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  /* Left Sidebar */
+  .sidebar{
+    background:linear-gradient(180deg, rgba(75,67,198,0.95) 0%, rgba(52,44,154,0.96) 100%);
+    color:#fff;
+    padding:24px 16px;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand-ico{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+  .brand-txt{font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .brand-sub{font-size:11px;opacity:.75}
 
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
-  @media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
-  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
-  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
-  .kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-  .kpi .s{font-size:11px;color:var(--muted);margin-top:3px}
+  .nav-list{display:flex;flex-direction:column;gap:6px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border-radius:12px;
+    color:rgba(255,255,255,0.78);font-size:13.5px;font-weight:600;
+    cursor:pointer;transition:all .16s;border:none;background:transparent;width:100%;text-align:left;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.12);color:#fff}
+  .nav-item.on{background:rgba(255,255,255,0.22);color:#fff;box-shadow:0 6px 16px rgba(15,23,42,0.18)}
+  .nav-badge{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.2)}
+
+  .nav-bottom{display:flex;flex-direction:column;gap:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.14)}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;color:rgba(255,255,255,0.8);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;background:transparent;border:none;width:100%;text-align:left}
+  .nav-link:hover{background:rgba(255,255,255,0.12);color:#fff}
+
+  /* Center Main */
+  .main{padding:22px 24px;overflow-y:auto}
+  .main-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .main-title{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .search-wrap{display:flex;align-items:center;gap:8px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;min-width:230px}
+  .search-wrap input{border:none;background:transparent;color:var(--text);font-size:13px;outline:none;width:100%}
+
+  /* Push Banner */
+  .push-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:10px 14px;border-radius:14px;margin-bottom:16px;
+    border:1px solid var(--border);background:var(--card-bg);
+    font-size:12.5px;
+  }
+  .push-bar.err{background:var(--err-bg);border-color:rgba(220,38,38,0.3)}
+  .push-bar.ok{background:var(--ok-bg);border-color:rgba(5,150,105,0.3)}
+  .push-bar.warn{background:var(--warn-bg);border-color:rgba(217,119,6,0.3)}
+
+  /* KPI Row */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+  .kpi .k{font-size:11.5px;color:var(--muted)}
+  .kpi .v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
   .kpi.ok .v{color:var(--ok)}
   .kpi.warn .v{color:var(--warn)}
   .kpi.info .v{color:var(--info)}
 
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
-  .tab{padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
-  .tab:hover{border-color:var(--accent);color:var(--accent)}
-  .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* Filter Bar */
+  .filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+  .filters select{padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);font-size:12.5px;outline:none;cursor:pointer}
 
-  .panel{display:none}
-  .panel.on{display:block}
+  /* Pastel Horizontal Course Cards */
+  .cards{display:flex;flex-direction:column;gap:12px}
+  .mcard{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 16px;border-radius:18px;
+    border:1px solid var(--border);
+    transition:transform .15s, box-shadow .15s;
+    position:relative;overflow:hidden;
+  }
+  .mcard:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,70,229,0.12)}
+  .mcard.tone-0{background:linear-gradient(135deg, rgba(238,242,255,0.9), rgba(224,231,255,0.75))}
+  .mcard.tone-1{background:linear-gradient(135deg, rgba(245,243,255,0.9), rgba(250,232,255,0.75))}
+  .mcard.tone-2{background:linear-gradient(135deg, rgba(255,247,237,0.9), rgba(254,243,199,0.75))}
+  .mcard.tone-3{background:linear-gradient(135deg, rgba(236,253,245,0.9), rgba(209,250,229,0.72))}
+  [data-theme="dark"] .mcard.tone-0{background:linear-gradient(135deg, rgba(49,46,129,0.45), rgba(30,41,59,0.72))}
+  [data-theme="dark"] .mcard.tone-1{background:linear-gradient(135deg, rgba(88,28,135,0.38), rgba(30,41,59,0.72))}
+  [data-theme="dark"] .mcard.tone-2{background:linear-gradient(135deg, rgba(120,53,15,0.38), rgba(30,41,59,0.72))}
+  [data-theme="dark"] .mcard.tone-3{background:linear-gradient(135deg, rgba(6,78,59,0.38), rgba(30,41,59,0.72))}
 
-  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
-  .filters input,.filters select{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none}
-  .filters input{flex:1;min-width:180px}
-  .filters input:focus,.filters select:focus{border-color:var(--accent)}
+  .mcard-ico{
+    width:54px;height:54px;border-radius:14px;flex-shrink:0;
+    background:rgba(255,255,255,0.75);border:1px solid rgba(99,102,241,0.18);
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+  }
+  [data-theme="dark"] .mcard-ico{background:rgba(15,23,42,0.6)}
+  .mcard-body{flex:1;min-width:0}
+  .mcard-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mcard-desc{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
 
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
-  .card-hd{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}
-  .tbl-wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
-  th{background:var(--card2);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
-  tr:last-child td{border-bottom:none}
-  tr:hover td{background:var(--card2)}
+  .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.err{background:var(--err-bg);color:var(--err)}
+  .pill.info{background:var(--info-bg);color:var(--info)}
+  .pill.muted{background:rgba(148,163,184,0.18);color:var(--muted)}
 
-  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid transparent}
-  .badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
-  .badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
-  .badge.err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
-  .badge.info{background:var(--info-bg);color:var(--info);border-color:var(--info-bd)}
-  .badge.muted{background:var(--card2);color:var(--muted);border-color:var(--border)}
+  .go-btn{
+    width:36px;height:36px;border-radius:50%;border:none;flex-shrink:0;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(79,70,229,0.3);transition:transform .15s;
+  }
+  .go-btn:hover{transform:scale(1.08)}
+  .go-btn.disabled{background:rgba(148,163,184,0.3);color:var(--muted);box-shadow:none;cursor:default}
 
-  .btn{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  /* Right Rail */
+  .rail{
+    padding:20px 18px;
+    border-left:1px solid var(--border);
+    background:var(--panel-bg);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .user-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .user-info{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .clock{font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+
+  .wcard{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:14px}
+  .wcard-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:800}
+
+  /* Weather */
+  .weather-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .weather-temp{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  .weather-ico{font-size:32px}
+  .weather-sub{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .city-sel{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:2px 6px;font-size:11.5px;outline:none}
+
+  /* Calendar */
+  .cal-nav{display:flex;align-items:center;gap:6px}
+  .cal-nav button{border:1px solid var(--border);background:transparent;color:var(--text);width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:12px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:11.5px}
+  .cal-dow{color:var(--muted);font-weight:700;padding:4px 0;font-size:10.5px}
+  .cal-day{padding:5px 0;border-radius:8px;position:relative;cursor:pointer;font-variant-numeric:tabular-nums}
+  .cal-day:hover{background:rgba(99,102,241,0.12)}
+  .cal-day.today{background:var(--accent);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(79,70,229,0.35)}
+  .cal-day.dim{opacity:0.32}
+  .cal-dot{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--ok)}
+  .cal-day.today .cal-dot{background:#fff}
+
+  /* Feed */
+  .feed-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+  .feed-item:last-child{border-bottom:none}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.warn{background:var(--warn)}
+
+  /* Other tabs */
+  .panel{display:none}.panel.on{display:block}
+  .glass-box{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+  .btn{padding:6px 12px;border-radius:9px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
   .btn:hover{border-color:var(--accent);color:var(--accent)}
   .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .btn.primary:hover{opacity:.92;color:#fff}
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
-
-  .adj-item{padding:14px 16px;border-bottom:1px solid var(--border)}
-  .adj-item:last-child{border-bottom:none}
-  .adj-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-  .adj-title{font-weight:700;font-size:14px}
-  .adj-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
-  .adj-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .adj-ctrl select,.adj-ctrl input{padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px}
-  .adj-ctrl input{flex:1;min-width:180px}
-
-  .todo-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border)}
-  .todo-row:last-child{border-bottom:none}
+  textarea.notes{width:100%;min-height:140px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:transparent;color:var(--text);font-size:13px;outline:none;resize:vertical;font-family:inherit}
+  .todo-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
   .todo-row.done span{text-decoration:line-through;color:var(--muted)}
-  .todo-row span{flex:1;font-size:13px}
-  .todo-add{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
-  .todo-add input{flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:13px}
+  .todo-row span{flex:1}
+  .cmd-box{background:rgba(15,23,42,0.05);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  [data-theme="dark"] .cmd-box{background:rgba(0,0,0,0.28)}
 
-  textarea.notes{width:100%;min-height:170px;padding:12px 14px;border:none;background:var(--card);color:var(--text);font-size:13px;line-height:1.6;resize:vertical;outline:none;font-family:inherit}
-
-  .cmd-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-
-  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
   .modal-bg.open{display:flex}
-  .modal{width:100%;max-width:860px;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .modal{width:100%;max-width:860px;background:var(--card-bg);border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.45)}
   .modal-hd{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:700}
   .modal iframe{width:100%;height:520px;border:none;background:#fff;display:block}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <span style="font-size:24px">📋</span>
-      <div>
-        <h1>数学探索中心 · 在线项目看板</h1>
-        <div class="sub">模型生成与推送追踪 · 知识点裁决 · 个人工作台</div>
+<div class="tech-bg"></div>
+<div class="tech-overlay"></div>
+
+<div class="shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-ico">∑</div>
+        <div>
+          <div class="brand-txt">MathOps</div>
+          <div class="brand-sub">数学探索中心看板</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <button class="nav-item on" data-tab="models" onclick="switchTab('models','模型任务看板')">📊 模型任务 <span class="nav-badge" id="navGenCnt">-</span></button>
+        <button class="nav-item" data-tab="adj" onclick="switchTab('adj','知识点裁决中心')">⚖️ 知识点裁决 <span class="nav-badge">3</span></button>
+        <button class="nav-item" data-tab="wb" onclick="switchTab('wb','个人工作台')">🧰 个人工作台</button>
+        <button class="nav-item" data-tab="logs" onclick="switchTab('logs','推送与提交日志')">🚀 推送日志</button>
       </div>
     </div>
-    <div class="top-actions">
-      <a class="tbtn" href="index.html">← 返回知识库</a>
-      <button class="tbtn" onclick="probeOnline(true)">🔄 实时核对文件状态</button>
-      <button class="tbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    <div class="nav-bottom">
+      <button class="nav-link" onclick="probeOnline(true)">🔄 实时核对线上状态</button>
+      <a class="nav-link" href="index.html">← 返回数学知识库</a>
+      <button class="nav-link" id="themeBtn" onclick="toggleTheme()">🌙 切换深色模式</button>
     </div>
-  </div>
-</div>
+  </aside>
 
-<div class="wrap">
-  <div id="pushBanner" class="banner">
-    <div class="banner-l">
-      <div class="banner-ico">⏳</div>
-      <div>
-        <div class="banner-t" id="bannerTitle">正在读取看板状态...</div>
-        <div class="banner-d" id="bannerDesc">加载 data/dashboard_status.json</div>
+  <!-- CENTER MAIN -->
+  <main class="main">
+    <div class="main-hd">
+      <div class="main-title" id="pageTitle">模型任务看板</div>
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="qInput" type="text" placeholder="搜索模型名称、分类..." oninput="renderModels()">
       </div>
     </div>
-    <div class="banner-r">
-      <button class="btn" onclick="copyPushCmd()">📋 复制 pull+push 命令</button>
-    </div>
-  </div>
 
-  <div class="kpis">
-    <div class="kpi info"><div class="k">已生成模型</div><div class="v" id="kGen">-</div><div class="s">本地 models/*.html</div></div>
-    <div class="kpi ok"><div class="k">已推送上线</div><div class="v" id="kPushed">-</div><div class="s">已同步到远端</div></div>
-    <div class="kpi warn"><div class="k">待推送 / 失败</div><div class="v" id="kPending">-</div><div class="s">尚未同步到远端</div></div>
-    <div class="kpi"><div class="k">初中几何待做池</div><div class="v" id="kCand">-</div><div class="s">模型类候选条目</div></div>
-    <div class="kpi"><div class="k">裁决与质量待办</div><div class="v" id="kAdj">3</div><div class="s">三份待审核清单</div></div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab on" data-tab="models" onclick="switchTab('models')">🎮 模型任务看板</button>
-    <button class="tab" data-tab="adj" onclick="switchTab('adj')">⚖️ 知识点裁决</button>
-    <button class="tab" data-tab="wb" onclick="switchTab('wb')">🧰 个人工作台</button>
-    <button class="tab" data-tab="logs" onclick="switchTab('logs')">📜 推送与提交日志</button>
-  </div>
-
-  <!-- TAB 1: MODELS -->
-  <div id="tab-models" class="panel on">
-    <div class="filters">
-      <input id="qInput" type="text" placeholder="搜索模型名称、分类或文件名..." oninput="renderModels()">
-      <select id="batchSel" onchange="renderModels()">
-        <option value="all">全部批次</option>
-        <option value="generated">全部已生成</option>
-        <option value="第 5 批">第 5 批</option>
-        <option value="第 4 批">第 4 批</option>
-        <option value="第 3 批">第 3 批</option>
-        <option value="第 2 批">第 2 批</option>
-        <option value="第 1 批">第 1 批</option>
-        <option value="初期集成">初期集成</option>
-        <option value="待制作候选">待制作候选池</option>
-      </select>
-      <select id="stateSel" onchange="renderModels()">
-        <option value="all">全部状态</option>
-        <option value="pushed">已推送上线</option>
-        <option value="pending_push">已生成 · 待推送</option>
-        <option value="push_failed">推送失败 / 未同步</option>
-        <option value="todo">待制作</option>
-      </select>
+    <div id="pushBanner" class="push-bar">
+      <div id="bannerText">正在加载看板状态...</div>
+      <button class="btn" onclick="copyPushCmd()">📋 复制 pull+push</button>
     </div>
 
-    <div class="card">
-      <div class="card-hd">
-        <span>交互模型清单（<span id="tblCount">0</span> 项）</span>
-        <span style="font-size:12px;font-weight:500;color:var(--muted)" id="onlineProbeInfo">状态探测：等待中</span>
+    <!-- TAB 1: MODELS -->
+    <div id="tab-models" class="panel on">
+      <div class="kpis">
+        <div class="kpi info"><div class="k">已生成模型</div><div class="v" id="kGen">-</div></div>
+        <div class="kpi ok"><div class="k">已推送上线</div><div class="v" id="kPushed">-</div></div>
+        <div class="kpi warn"><div class="k">待推送 / 失败</div><div class="v" id="kPending">-</div></div>
+        <div class="kpi"><div class="k">初中待做池</div><div class="v" id="kCand">-</div></div>
       </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>知识点 / 模型名称</th>
-              <th>分类</th>
-              <th>批次</th>
-              <th>生成状态</th>
-              <th>推送状态</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="modelTbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 
-  <!-- TAB 2: ADJUDICATION -->
-  <div id="tab-adj" class="panel">
-    <div class="grid2">
-      <div class="card">
-        <div class="card-hd">
-          <span>⚖️ 三份待审核裁决清单</span>
+      <div class="filters">
+        <span>筛选：</span>
+        <select id="batchSel" onchange="renderModels()">
+          <option value="generated">全部已生成</option>
+          <option value="all">全部（含待制作）</option>
+          <option value="第 5 批">第 5 批</option>
+          <option value="第 4 批">第 4 批</option>
+          <option value="第 3 批">第 3 批</option>
+          <option value="第 2 批">第 2 批</option>
+          <option value="第 1 批">第 1 批</option>
+          <option value="初期集成">初期集成</option>
+          <option value="待制作候选">待制作候选池</option>
+        </select>
+        <select id="stateSel" onchange="renderModels()">
+          <option value="all">全部状态</option>
+          <option value="pushed">🚀 已推送上线</option>
+          <option value="pending_push">⏳ 待推送</option>
+          <option value="push_failed">❌ 推送失败/待重推</option>
+          <option value="todo">📝 待制作</option>
+        </select>
+        <span style="margin-left:auto;font-size:11.5px" id="onlineProbeInfo">状态核对中...</span>
+      </div>
+
+      <div class="cards" id="modelCards"></div>
+    </div>
+
+    <!-- TAB 2: ADJUDICATION -->
+    <div id="tab-adj" class="panel">
+      <div class="glass-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <strong>⚖️ 三份待审核裁决清单（明细在私有仓库 math-explorer-docs）</strong>
           <button class="btn" onclick="exportAdj()">📤 导出裁决纪要</button>
         </div>
         <div id="adjList"></div>
       </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <span>🩺 数据质量待办快照</span>
-          <span style="font-size:12px;color:var(--muted)">私有明细：math-explorer-docs</span>
-        </div>
+      <div class="glass-box">
+        <strong style="display:block;margin-bottom:10px">🩺 数据质量待办快照</strong>
         <div id="qualityList"></div>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 3: WORKBENCH -->
-  <div id="tab-wb" class="panel">
-    <div class="grid2">
-      <div>
-        <div class="card">
-          <div class="card-hd">
-            <span>✅ 个人待办清单</span>
-            <span style="font-size:12px;color:var(--muted)">自动保存在本地浏览器</span>
-          </div>
-          <div class="todo-add">
-            <input id="todoInput" type="text" placeholder="添加新任务（回车确认）..." onkeydown="if(event.key==='Enter')addTodo()">
-            <button class="btn primary" onclick="addTodo()">+ 添加</button>
-          </div>
-          <div id="todoList"></div>
+    <!-- TAB 3: WORKBENCH -->
+    <div id="tab-wb" class="panel">
+      <div class="glass-box">
+        <strong style="display:block;margin-bottom:10px">✅ 个人待办清单</strong>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="todoInput" type="text" placeholder="添加新任务（回车确认）..." style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text)" onkeydown="if(event.key==='Enter')addTodo()">
+          <button class="btn primary" onclick="addTodo()">+ 添加</button>
         </div>
-
-        <div class="card">
-          <div class="card-hd">
-            <span>⭐ 学习与收藏快照（与主站同步）</span>
-            <a href="index.html" style="font-size:12px">去知识库学习 ↗</a>
-          </div>
-          <div id="studySnap" style="padding:14px 16px"></div>
-        </div>
+        <div id="todoList"></div>
       </div>
 
-      <div>
-        <div class="card">
-          <div class="card-hd">
-            <span>📝 个人工作台随手记</span>
-            <div style="display:flex;gap:6px">
-              <button class="btn" onclick="exportWorkbench()">💾 导出备份</button>
-            </div>
-          </div>
-          <textarea id="wbNotes" class="notes" placeholder="记录裁决思路、下一批想做的几何模型、图片替换备注..." oninput="saveNotes()"></textarea>
+      <div class="glass-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>📝 随手记 & 学习进度同步</strong>
+          <button class="btn" onclick="exportWorkbench()">💾 导出备份</button>
         </div>
+        <div id="studySnap" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+        <textarea id="wbNotes" class="notes" placeholder="记录裁决思路、下一批想做的模型..." oninput="saveNotes()"></textarea>
+      </div>
 
-        <div class="card">
-          <div class="card-hd"><span>🛠 常用运维命令一键复制</span></div>
-          <div style="padding:12px 16px;font-size:12px">
-            <div><strong>1. 同步看板数据 + 数据体检：</strong></div>
-            <div class="cmd-box">
-              <span>cd /Users/haosny/Documents/math-explorer-gemini && python3 tools/update_dashboard.py && python3 tools/check_data.py</span>
-              <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
-            </div>
-            <div style="margin-top:10px"><strong>2. 443 端口先拉取再推送（防冲突）：</strong></div>
-            <div class="cmd-box">
-              <span>cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master</span>
-              <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
-            </div>
-          </div>
+      <div class="glass-box">
+        <strong>🛠 常用运维命令</strong>
+        <div class="cmd-box">
+          <span>cd /Users/haosny/Documents/math-explorer-gemini && python3 tools/update_dashboard.py && python3 tools/check_data.py</span>
+          <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
+        </div>
+        <div class="cmd-box">
+          <span>cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master && git fetch origin</span>
+          <button class="btn" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 4: LOGS -->
-  <div id="tab-logs" class="panel">
-    <div class="grid2">
-      <div class="card">
-        <div class="card-hd"><span>🚀 推送成功 / 失败记录</span></div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>时间</th><th>状态</th><th>提交范围</th><th>说明</th></tr></thead>
-            <tbody id="pushTbody"></tbody>
-          </table>
-        </div>
+    <!-- TAB 4: LOGS -->
+    <div id="tab-logs" class="panel">
+      <div class="glass-box">
+        <strong style="display:block;margin-bottom:10px">🚀 推送成功 / 失败记录</strong>
+        <div id="pushLogs"></div>
       </div>
-      <div class="card">
-        <div class="card-hd"><span>🧾 最近 Git 提交</span></div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Hash</th><th>提交信息</th><th>远端状态</th></tr></thead>
-            <tbody id="commitTbody"></tbody>
-          </table>
-        </div>
+      <div class="glass-box">
+        <strong style="display:block;margin-bottom:10px">🧾 最近 Git 提交</strong>
+        <div id="commitLogs"></div>
       </div>
     </div>
-  </div>
+  </main>
+
+  <!-- RIGHT WIDGET RAIL -->
+  <aside class="rail">
+    <div class="user-row">
+      <div class="user-info">
+        <div class="avatar">老大</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800">老大工作台</div>
+          <div style="font-size:11px;color:var(--muted)" id="dateStr">-</div>
+        </div>
+      </div>
+      <div class="clock" id="clockStr">--:--:--</div>
+    </div>
+
+    <!-- REAL-TIME WEATHER -->
+    <div class="wcard">
+      <div class="wcard-hd">
+        <span>🌤 实时天气</span>
+        <select class="city-sel" id="citySel" onchange="fetchWeather()">
+          <option value="34.0522,-118.2437,洛杉矶">洛杉矶</option>
+          <option value="39.9042,116.4074,北京">北京</option>
+          <option value="31.2304,121.4737,上海">上海</option>
+          <option value="22.5431,114.0579,深圳">深圳</option>
+          <option value="30.2741,120.1551,杭州">杭州</option>
+          <option value="30.5728,104.0668,成都">成都</option>
+        </select>
+      </div>
+      <div class="weather-main">
+        <div>
+          <div class="weather-temp" id="wTemp">--°C</div>
+          <div style="font-size:12px;color:var(--muted)" id="wDesc">正在获取天气...</div>
+        </div>
+        <div class="weather-ico" id="wIco">⛅</div>
+      </div>
+      <div class="weather-sub" id="wSub"></div>
+    </div>
+
+    <!-- REAL-TIME CALENDAR -->
+    <div class="wcard">
+      <div class="wcard-hd">
+        <span id="calTitle">2026年12月</span>
+        <div class="cal-nav">
+          <button onclick="shiftMonth(-1)">‹</button>
+          <button onclick="shiftMonth(0)" title="回到今天">今</button>
+          <button onclick="shiftMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- QUICK FEED (like Online Users) -->
+    <div class="wcard">
+      <div class="wcard-hd">
+        <span>📡 推送动态</span>
+        <a href="javascript:void(0)" onclick="switchTab('logs','推送与提交日志')" style="font-size:11px">全部</a>
+      </div>
+      <div id="railFeed"></div>
+    </div>
+  </aside>
 </div>
 
 <!-- Preview Modal -->
@@ -333,35 +469,114 @@
 <script>
 const STORE_KEY = 'math_explorer';
 let DATA = null;
+let calDate = new Date();
 
 function initTheme(){
   const saved = localStorage.getItem(STORE_KEY + '_theme');
   const dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  if(dark){ document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
+  if(dark){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('themeBtn').textContent = '☀️ 切换浅色模式';
+  }
 }
 function toggleTheme(){
   const html = document.documentElement;
   const isDark = html.getAttribute('data-theme') === 'dark';
-  if(isDark){ html.removeAttribute('data-theme'); localStorage.setItem(STORE_KEY+'_theme','light'); document.getElementById('themeBtn').textContent='🌙'; }
-  else { html.setAttribute('data-theme','dark'); localStorage.setItem(STORE_KEY+'_theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
+  if(isDark){
+    html.removeAttribute('data-theme');
+    localStorage.setItem(STORE_KEY + '_theme','light');
+    document.getElementById('themeBtn').textContent = '🌙 切换深色模式';
+  } else {
+    html.setAttribute('data-theme','dark');
+    localStorage.setItem(STORE_KEY + '_theme','dark');
+    document.getElementById('themeBtn').textContent = '☀️ 切换浅色模式';
+  }
 }
 
-function switchTab(id){
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+function switchTab(id, title){
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + id));
+  document.getElementById('pageTitle').textContent = title;
 }
-
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+/* Clock & Calendar */
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clockStr').textContent = now.toLocaleTimeString('zh-CN', {hour12:false});
+  const wdays = ['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('dateStr').textContent = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${wdays[now.getDay()]}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function shiftMonth(delta){
+  if(delta === 0) calDate = new Date();
+  else calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+  renderCalendar();
+}
+function renderCalendar(){
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('calTitle').textContent = `${y}年 ${m+1}月`;
+  const firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // Mon=0
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  const today = new Date();
+  const commitDays = new Set((DATA?.recent_commits || []).map(c => (c.date||'').slice(0,10)));
+
+  const dows = ['一','二','三','四','五','六','日'];
+  let h = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for(let i=firstDow-1; i>=0; i--){
+    h += `<div class="cal-day dim">${prevDays - i}</div>`;
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const isToday = y===today.getFullYear() && m===today.getMonth() && d===today.getDate();
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasDot = commitDays.has(ds);
+    h += `<div class="cal-day ${isToday?'today':''}" title="${ds}">${d}${hasDot?'<span class="cal-dot"></span>':''}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = h;
+}
+
+/* Weather via Open-Meteo (no API key) */
+function weatherInfo(code){
+  if(code === 0) return ['☀️','晴朗'];
+  if(code <= 3) return ['⛅','多云'];
+  if(code <= 48) return ['🌫️','有雾'];
+  if(code <= 67) return ['🌧️','有雨'];
+  if(code <= 77) return ['❄️','降雪'];
+  if(code <= 82) return ['🌦️','阵雨'];
+  return ['⛈️','雷阵雨'];
+}
+async function fetchWeather(){
+  const sel = document.getElementById('citySel');
+  localStorage.setItem(STORE_KEY + '_city', sel.value);
+  const [lat, lon, city] = sel.value.split(',');
+  try{
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m';
+    const j = await fetch(url).then(r => r.json());
+    const c = j.current;
+    const [ico, desc] = weatherInfo(c.weather_code);
+    document.getElementById('wTemp').textContent = Math.round(c.temperature_2m) + '°C';
+    document.getElementById('wIco').textContent = ico;
+    document.getElementById('wDesc').textContent = `${city} · ${desc}`;
+    document.getElementById('wSub').innerHTML = `<span>💧 湿度 ${c.relative_humidity_2m}%</span><span>💨 风速 ${c.wind_speed_10m} km/h</span>`;
+  }catch(_){
+    document.getElementById('wTemp').textContent = '--°C';
+    document.getElementById('wDesc').textContent = `${city} · 离线模式`;
+    document.getElementById('wSub').textContent = '联网后自动刷新实时天气';
+  }
+}
+
+/* Data & Rendering */
 async function loadDashboard(){
   try{
     DATA = await fetch('data/dashboard_status.json?cb=' + Date.now(), {cache:'no-cache'}).then(r => r.json());
     renderAll();
     probeOnline(false);
   }catch(e){
-    document.getElementById('pushBanner').className = 'banner err';
-    document.getElementById('bannerTitle').textContent = '无法加载 data/dashboard_status.json';
-    document.getElementById('bannerDesc').textContent = e.message;
+    document.getElementById('pushBanner').className = 'push-bar err';
+    document.getElementById('bannerText').textContent = '无法加载 data/dashboard_status.json：' + e.message;
   }
 }
 
@@ -370,10 +585,10 @@ async function probeOnline(manual){
   if(!DATA || !DATA.models) return;
   const isOnlineHost = location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app');
   if(!isOnlineHost){
-    infoEl.textContent = manual ? '当前为本地预览，推送状态以 Git 远端记录为准' : '本地预览模式（状态来自 Git 同步记录）';
+    infoEl.textContent = manual ? '本地预览：状态来自 Git 同步记录' : '本地预览模式';
     return;
   }
-  infoEl.textContent = '正在核对线上模型文件...';
+  infoEl.textContent = '线上实时探测中...';
   let okCount = 0;
   await Promise.all(DATA.models.map(async m => {
     try{
@@ -382,7 +597,7 @@ async function probeOnline(manual){
       else { m.push_state = 'pending_push'; }
     }catch(_){}
   }));
-  infoEl.textContent = `线上实时核对完成：${okCount} / ${DATA.models.length} 个模型可访问`;
+  infoEl.textContent = `线上实时核对：${okCount} / ${DATA.models.length} 可访问`;
   renderBanner();
   renderKPIs();
   renderModels();
@@ -393,30 +608,26 @@ function renderBanner(){
   const g = DATA.git || {};
   const pending = DATA.models.filter(m => m.push_state !== 'pushed').length;
   if(g.last_push_status === 'failed' && pending > 0){
-    b.className = 'banner err';
-    document.querySelector('.banner-ico').textContent = '⚠️';
-    document.getElementById('bannerTitle').textContent = `推送状态：最近一次推送失败（还有 ${pending} 个已生成模型待推送）`;
-    document.getElementById('bannerDesc').textContent = `${g.last_push_note} ｜ 本地 ${g.local_head} vs 远端 ${g.origin_head}（领先 ${g.ahead_count} 个提交）`;
+    b.className = 'push-bar err';
+    document.getElementById('bannerText').innerHTML = `<strong>⚠️ 最近推送失败：</strong>还有 ${pending} 个模型待重推（${esc(g.last_push_note)}）`;
   } else if(pending > 0){
-    b.className = 'banner warn';
-    document.querySelector('.banner-ico').textContent = '⏳';
-    document.getElementById('bannerTitle').textContent = `有 ${pending} 个已生成模型等待推送到 GitHub`;
-    document.getElementById('bannerDesc').textContent = `本地 ${g.local_head} 领先 origin/master ${g.ahead_count} 个提交`;
+    b.className = 'push-bar warn';
+    document.getElementById('bannerText').innerHTML = `<strong>⏳ 待推送：</strong>有 ${pending} 个已生成模型等待推送到 GitHub`;
   } else {
-    b.className = 'banner ok';
-    document.querySelector('.banner-ico').textContent = '🚀';
-    document.getElementById('bannerTitle').textContent = '推送状态：全部已生成模型均已成功推送上线！';
-    document.getElementById('bannerDesc').textContent = `最新同步提交：${g.local_head} · 更新时间：${DATA.generated_at}`;
+    b.className = 'push-bar ok';
+    document.getElementById('bannerText').innerHTML = `<strong>🚀 全部同步完成：</strong>${DATA.models.length} 个模型均已成功推送上线（${g.local_head}）`;
   }
 }
 
 function renderKPIs(){
   const s = DATA.summary || {};
+  const pushed = DATA.models.filter(m => m.push_state === 'pushed').length;
+  const pending = DATA.models.filter(m => m.push_state !== 'pushed').length;
   document.getElementById('kGen').textContent = s.generated_models ?? 0;
-  document.getElementById('kPushed').textContent = DATA.models.filter(m => m.push_state === 'pushed').length;
-  document.getElementById('kPending').textContent = DATA.models.filter(m => m.push_state !== 'pushed').length;
+  document.getElementById('navGenCnt').textContent = s.generated_models ?? 0;
+  document.getElementById('kPushed').textContent = pushed;
+  document.getElementById('kPending').textContent = pending;
   document.getElementById('kCand').textContent = s.candidate_models ?? 0;
-  document.getElementById('kAdj').textContent = (DATA.adjudications || []).length;
 }
 
 function renderModels(){
@@ -433,10 +644,7 @@ function renderModels(){
   else list = DATA.models.filter(m => m.batch.startsWith(bf));
 
   list = list.filter(m => {
-    if(q){
-      const hay = `${m.title} ${m.c1} ${m.c2} ${m.c3} ${m.model}`.toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
+    if(q && !`${m.title} ${m.c1} ${m.c2} ${m.c3} ${m.model}`.toLowerCase().includes(q)) return false;
     if(sf === 'pushed' && m.push_state !== 'pushed') return false;
     if(sf === 'pending_push' && m.push_state !== 'pending_push') return false;
     if(sf === 'push_failed' && !(m.push_state !== 'pushed' && m.generated && lastPushFailed)) return false;
@@ -444,72 +652,68 @@ function renderModels(){
     return true;
   });
 
-  document.getElementById('tblCount').textContent = list.length;
-  const tbody = document.getElementById('modelTbody');
-  tbody.innerHTML = list.map(m => {
-    const genBadge = m.generated
-      ? '<span class="badge ok">✅ 已生成</span>'
-      : '<span class="badge muted">📝 待制作</span>';
-    let pushBadge = '<span class="badge muted">— 未制作</span>';
+  const icons = ['📐','🔺','🧭','✨','📏'];
+  document.getElementById('modelCards').innerHTML = list.map((m, idx) => {
+    const genPill = m.generated ? '<span class="pill ok">✅ 已生成</span>' : '<span class="pill muted">📝 待制作</span>';
+    let pushPill = '<span class="pill muted">未制作</span>';
     if(m.generated){
-      if(m.push_state === 'pushed') pushBadge = '<span class="badge ok">🚀 已推送上线</span>';
-      else if(lastPushFailed) pushBadge = '<span class="badge err">❌ 推送失败（待重推）</span>';
-      else pushBadge = '<span class="badge warn">⏳ 待推送</span>';
+      if(m.push_state === 'pushed') pushPill = '<span class="pill ok">🚀 已推送上线</span>';
+      else if(lastPushFailed) pushPill = '<span class="pill err">❌ 推送失败（待重推）</span>';
+      else pushPill = '<span class="pill warn">⏳ 待推送</span>';
     }
-    const op = m.generated
-      ? `<button class="btn" onclick="openPreview('${esc(m.model)}','${esc(m.title)}')">▶ 预览</button>`
-      : `<span style="font-size:12px;color:var(--muted)">可安排进下一批</span>`;
-    return `<tr>
-      <td><strong>${esc(m.title)}</strong>${m.model ? `<div style="font-size:11px;color:var(--muted)">${esc(m.model)}</div>`:''}</td>
-      <td>${esc(m.c2 || m.c1)}</td>
-      <td><span class="badge info">${esc(m.batch)}</span></td>
-      <td>${genBadge}</td>
-      <td>${pushBadge}</td>
-      <td>${op}</td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">没有匹配的模型条目</td></tr>';
+    const actionBtn = m.generated
+      ? `<button class="go-btn" onclick="openPreview('${esc(m.model)}','${esc(m.title)}')" title="预览交互模型">›</button>`
+      : `<button class="go-btn disabled" title="待制作">·</button>`;
+    return `<div class="mcard tone-${idx % 4}">
+      <div class="mcard-ico">${icons[idx % icons.length]}</div>
+      <div class="mcard-body">
+        <div class="mcard-title">${esc(m.title)} <span class="pill info">${esc(m.batch)}</span></div>
+        <div class="mcard-desc">${esc(m.desc || (m.c2 + ' · ' + m.c3))}</div>
+        <div class="mcard-meta">
+          <span class="pill muted">${esc(m.c2 || m.c1)}</span>
+          ${genPill}
+          ${pushPill}
+        </div>
+      </div>
+      ${actionBtn}
+    </div>`;
+  }).join('') || '<div class="glass-box" style="text-align:center;color:var(--muted)">没有匹配的模型</div>';
 }
 
 function renderAdjudications(){
   const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
-  const listEl = document.getElementById('adjList');
-  listEl.innerHTML = (DATA.adjudications || []).map(a => {
+  document.getElementById('adjList').innerHTML = (DATA.adjudications || []).map(a => {
     const st = saved[a.id] || {status:'pending', note:''};
-    return `<div class="adj-item">
-      <div class="adj-top">
-        <span class="adj-title">${esc(a.title)}</span>
-        <span class="badge ${a.priority==='高'?'err':'warn'}">优先级：${a.priority} · ${esc(a.scale)}</span>
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+        <strong>${esc(a.title)}</strong>
+        <span class="pill ${a.priority==='高'?'err':'warn'}">${esc(a.scale)}</span>
       </div>
-      <div class="adj-meta">${esc(a.desc)}<br>明细位置：<code>${esc(a.repo_file)}</code></div>
-      <div class="adj-ctrl">
-        <select onchange="saveAdj('${a.id}','status',this.value)">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${esc(a.desc)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select onchange="saveAdj('${a.id}','status',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12px">
           <option value="pending" ${st.status==='pending'?'selected':''}>⏳ 待裁决</option>
           <option value="reviewing" ${st.status==='reviewing'?'selected':''}>🔍 裁决中</option>
           <option value="done" ${st.status==='done'?'selected':''}>✅ 已拍板</option>
         </select>
-        <input type="text" placeholder="记录裁决结论或备注..." value="${esc(st.note)}" oninput="saveAdj('${a.id}','note',this.value)">
+        <input type="text" placeholder="记录裁决结论..." value="${esc(st.note)}" oninput="saveAdj('${a.id}','note',this.value)" style="flex:1;min-width:180px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12px">
       </div>
     </div>`;
   }).join('');
 
   document.getElementById('qualityList').innerHTML = (DATA.quality_todos || []).map(q => `
-    <div class="adj-item">
-      <div class="adj-top">
-        <span class="adj-title">${esc(q.label)}</span>
-        <span class="badge info">${q.count}</span>
-      </div>
-      <div class="adj-meta" style="margin-bottom:0">${esc(q.note)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <div><strong>${esc(q.label)}</strong><div style="font-size:11.5px;color:var(--muted)">${esc(q.note)}</div></div>
+      <span class="pill info">${q.count}</span>
     </div>
   `).join('');
 }
-
 function saveAdj(id, key, val){
   const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
   saved[id] = saved[id] || {status:'pending', note:''};
   saved[id][key] = val;
   localStorage.setItem(STORE_KEY + '_adj', JSON.stringify(saved));
 }
-
 function exportAdj(){
   const saved = JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}');
   const lines = ['# 知识点裁决纪要', ''];
@@ -525,84 +729,64 @@ function getTodos(){
   const raw = localStorage.getItem(STORE_KEY + '_wb_todos');
   if(raw) return JSON.parse(raw);
   return [
-    {text:'执行 git pull --rebase 并推送第 4-5 批模型到 GitHub', done:false},
-    {text:'审核私有仓库「后置相近冲突_待审核」清单', done:false},
-    {text:'规划第 6 批初中几何模型（两外角平分线、背靠背、猪蹄型等）', done:false}
+    {text:'执行 git pull --rebase 并推送第 4-5 批模型与新看板', done:false},
+    {text:'审核「后置相近冲突_待审核」清单', done:false},
+    {text:'规划第 6 批初中几何模型', done:false}
   ];
 }
 function saveTodos(list){ localStorage.setItem(STORE_KEY + '_wb_todos', JSON.stringify(list)); renderTodos(); }
 function renderTodos(){
-  const list = getTodos();
-  document.getElementById('todoList').innerHTML = list.map((t, i) => `
+  document.getElementById('todoList').innerHTML = getTodos().map((t, i) => `
     <div class="todo-row ${t.done?'done':''}">
       <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})">
       <span>${esc(t.text)}</span>
       <button class="btn" onclick="delTodo(${i})">删除</button>
     </div>
-  `).join('') || '<div style="padding:16px;color:var(--muted);font-size:13px;text-align:center">暂无待办任务</div>';
+  `).join('');
 }
 function addTodo(){
   const inp = document.getElementById('todoInput');
-  const txt = inp.value.trim();
-  if(!txt) return;
-  const list = getTodos();
-  list.unshift({text:txt, done:false});
-  inp.value = '';
-  saveTodos(list);
+  if(!inp.value.trim()) return;
+  const list = getTodos(); list.unshift({text:inp.value.trim(), done:false}); inp.value=''; saveTodos(list);
 }
-function toggleTodo(i){ const l = getTodos(); l[i].done = !l[i].done; saveTodos(l); }
-function delTodo(i){ const l = getTodos(); l.splice(i,1); saveTodos(l); }
+function toggleTodo(i){ const l=getTodos(); l[i].done=!l[i].done; saveTodos(l); }
+function delTodo(i){ const l=getTodos(); l.splice(i,1); saveTodos(l); }
 
 function renderStudySnap(){
   const favs = JSON.parse(localStorage.getItem(STORE_KEY + '_favs') || '[]');
   const learned = JSON.parse(localStorage.getItem(STORE_KEY + '_learned') || '[]');
-  document.getElementById('studySnap').innerHTML = `
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-      <span class="badge info">⭐ 已收藏 ${favs.length} 条</span>
-      <span class="badge ok">✅ 已掌握 ${learned.length} 条</span>
-    </div>
-    <div style="font-size:12px;color:var(--muted)">
-      ${favs.length ? '最近收藏：' + favs.slice(-5).map(f => esc(f.t)).join('、') : '在知识库卡片点击「☆ 收藏」或「📖 标记」，这里会自动同步显示。'}
-    </div>
-  `;
+  document.getElementById('studySnap').innerHTML = `⭐ 已收藏 <strong>${favs.length}</strong> 条 · ✅ 已掌握 <strong>${learned.length}</strong> 条`;
 }
-
-function initNotes(){
-  document.getElementById('wbNotes').value = localStorage.getItem(STORE_KEY + '_wb_notes') || '';
-}
-function saveNotes(){
-  localStorage.setItem(STORE_KEY + '_wb_notes', document.getElementById('wbNotes').value);
-}
+function initNotes(){ document.getElementById('wbNotes').value = localStorage.getItem(STORE_KEY + '_wb_notes') || ''; }
+function saveNotes(){ localStorage.setItem(STORE_KEY + '_wb_notes', document.getElementById('wbNotes').value); }
 function exportWorkbench(){
-  const dump = {
-    exported_at: new Date().toISOString(),
-    adjudications: JSON.parse(localStorage.getItem(STORE_KEY + '_adj') || '{}'),
-    todos: getTodos(),
-    notes: document.getElementById('wbNotes').value
-  };
-  const blob = new Blob([JSON.stringify(dump, null, 2)], {type:'application/json'});
+  const dump = {exported_at:new Date().toISOString(), adjudications:JSON.parse(localStorage.getItem(STORE_KEY+'_adj')||'{}'), todos:getTodos(), notes:document.getElementById('wbNotes').value};
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'math-explorer-workbench-backup.json';
-  a.click();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dump,null,2)],{type:'application/json'}));
+  a.download = 'math-explorer-workbench-backup.json'; a.click();
 }
 
 function renderLogs(){
-  document.getElementById('pushTbody').innerHTML = (DATA.push_history || []).map(p => `
-    <tr>
-      <td style="white-space:nowrap">${esc(p.time)}</td>
-      <td>${p.status==='success' ? '<span class="badge ok">✅ 成功</span>' : '<span class="badge err">❌ 失败</span>'}</td>
-      <td><code>${esc(p.commits)}</code></td>
-      <td>${esc(p.note)}</td>
-    </tr>
+  document.getElementById('pushLogs').innerHTML = (DATA.push_history || []).map(p => `
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px">
+      <div><span class="pill ${p.status==='success'?'ok':'err'}">${p.status==='success'?'✅ 成功':'❌ 失败'}</span> <strong>${esc(p.note)}</strong></div>
+      <div style="color:var(--muted);white-space:nowrap">${esc(p.time)}</div>
+    </div>
   `).join('');
 
-  document.getElementById('commitTbody').innerHTML = (DATA.recent_commits || []).map(c => `
-    <tr>
-      <td><code>${esc(c.hash)}</code></td>
-      <td>${esc(c.message)}<div style="font-size:11px;color:var(--muted)">${esc(c.date)}</div></td>
-      <td>${c.pushed ? '<span class="badge ok">已推送</span>' : '<span class="badge warn">待推送</span>'}</td>
-    </tr>
+  document.getElementById('commitLogs').innerHTML = (DATA.recent_commits || []).map(c => `
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px">
+      <div><code>${esc(c.hash)}</code> ${esc(c.message)}</div>
+      <span class="pill ${c.pushed?'ok':'warn'}">${c.pushed?'已推送':'待推送'}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('railFeed').innerHTML = (DATA.push_history || []).slice(0,4).map(p => `
+    <div class="feed-item">
+      <span class="dot ${p.status==='success'?'ok':'err'}"></span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.note)}</span>
+      <span style="color:var(--muted);font-size:10.5px">${esc(p.time.slice(5,16))}</span>
+    </div>
   `).join('');
 }
 
@@ -615,13 +799,10 @@ function closePreview(){
   document.getElementById('previewModal').classList.remove('open');
   document.getElementById('previewFrame').src = 'about:blank';
 }
-
-function copyText(t){
-  navigator.clipboard?.writeText(t).catch(()=>{});
-}
+function copyText(t){ navigator.clipboard?.writeText(t).catch(()=>{}); }
 function copyPushCmd(){
-  copyText("cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master");
-  alert('已复制 443 端口 pull --rebase && push 命令！');
+  copyText("cd /Users/haosny/Documents/math-explorer-gemini && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git pull --rebase git@ssh.github.com:yunmenglee/math-explorer.git master && GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -p 443 -i ~/.ssh/math_explorer' git push git@ssh.github.com:yunmenglee/math-explorer.git master && git fetch origin");
+  alert('已复制 pull --rebase && push 命令！');
 }
 
 function renderAll(){
@@ -633,9 +814,13 @@ function renderAll(){
   renderStudySnap();
   initNotes();
   renderLogs();
+  renderCalendar();
 }
 
 initTheme();
+const savedCity = localStorage.getItem(STORE_KEY + '_city');
+if(savedCity) document.getElementById('citySel').value = savedCity;
+fetchWeather();
 loadDashboard();
 </script>
 </body>
