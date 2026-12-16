@@ -1,19 +1,19 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:09:09",
+  "generated_at": "2026-12-16 11:09:14",
   "git": {
-    "local_head": "f8f66ef",
-    "local_head_full": "f8f66ef20c39efc8be4e5b1f29dbe335c086a756",
-    "origin_head": "f8f66ef",
-    "origin_head_full": "f8f66ef20c39efc8be4e5b1f29dbe335c086a756",
+    "local_head": "d890af1",
+    "local_head_full": "d890af1aaa14d8ebb94dfff3e8b891307aca108c",
+    "origin_head": "d890af1",
+    "origin_head_full": "d890af1aaa14d8ebb94dfff3e8b891307aca108c",
     "ahead_count": 0,
-    "last_push_status": "failed",
-    "last_push_note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
+    "last_push_status": "success",
+    "last_push_note": "第 6 批 5 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
     "generated_models": 33,
-    "pushed_models": 28,
-    "pending_push_models": 5,
+    "pushed_models": 33,
+    "pending_push_models": 0,
     "candidate_models": 105,
     "empty_shell": 742,
     "todo_entries": 577,
@@ -41,7 +41,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_pencil.html",
       "batch": "第 6 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两平行线与平行线间的两直线相交形成铅笔模型，∠B+∠C+∠D=360度"
     },
     {
@@ -53,7 +53,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_pigfoot.html",
       "batch": "第 6 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两平行线与平行线间的两直线相交形成猪蹄模型，∠C=∠B+∠D"
     },
     {
@@ -65,7 +65,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/two_outer_bisectors.html",
       "batch": "第 6 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "三角形两外角平分线相交构成的角与另一个内角的关系为∠D=90°-1/2∠A"
     },
     {
@@ -137,7 +137,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/three_perp.html",
       "batch": "第 6 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "等两个三角形有三组边互相垂直且有一组等边时，构成的两个三角形全等"
     },
     {
@@ -401,7 +401,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/same_height_tri.html",
       "batch": "第 6 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": ""
     },
     {
@@ -1681,6 +1681,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "push_history": [
     {
+      "time": "2026-12-16 11:09",
+      "status": "success",
+      "commits": "d890af1..d890af1",
+      "note": "第 6 批 5 个初中几何模型推送成功"
+    },
+    {
       "time": "2026-12-15 02:56",
       "status": "failed",
       "commits": "8a21bfb..eef1fb0",
@@ -1706,6 +1712,12 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "recent_commits": [
+    {
+      "hash": "d890af1",
+      "date": "2026-12-16 11:09:09 +0800",
+      "message": "feat: add batch 6 junior high geometry interactive models (5 models)",
+      "pushed": true
+    },
     {
       "hash": "f8f66ef",
       "date": "2026-12-16 11:05:30 +0800",
@@ -1788,12 +1800,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "fee11b7",
       "date": "2026-12-15 18:40:40 +0800",
       "message": "data: 过中心对称图形对称中心的任一直线平分面积 换白底配图(image272_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "f44d210",
-      "date": "2026-12-15 18:38:49 +0800",
-      "message": "feat: add 5 more interactive junior high geometry models (batch 3)",
       "pushed": true
     }
   ],
