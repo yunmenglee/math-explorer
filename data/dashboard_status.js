@@ -1,19 +1,19 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:59:18",
+  "generated_at": "2026-12-16 12:04:59",
   "git": {
-    "local_head": "4bf8f33",
-    "local_head_full": "4bf8f33f549131a9c211c34d93c7124af209a1de",
-    "origin_head": "e665dd2",
-    "origin_head_full": "e665dd2acc976b006bd4f28212b50d14730bab24",
-    "ahead_count": 1,
+    "local_head": "a32e714",
+    "local_head_full": "a32e71449745f571c3ca22d4cffa5782bbf1d9b5",
+    "origin_head": "a32e714",
+    "origin_head_full": "a32e71449745f571c3ca22d4cffa5782bbf1d9b5",
+    "ahead_count": 0,
     "last_push_status": "success",
-    "last_push_note": "第 6 批 5 个初中几何模型推送成功"
+    "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
     "generated_models": 43,
-    "pushed_models": 33,
-    "pending_push_models": 10,
+    "pushed_models": 43,
+    "pending_push_models": 0,
     "candidate_models": 95,
     "empty_shell": 742,
     "todo_entries": 577,
@@ -41,7 +41,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/pythagoras_theorem.html",
       "batch": "第 8 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "勾股定理：在直角三角形中，两条直角边a,b的平方和等于斜边c的平方，即a²+b²=c²"
     },
     {
@@ -77,7 +77,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_stinky_foot.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "两平行线与平行线间的两直线相交形成臭脚模型，∠B=∠C+∠D"
     },
     {
@@ -89,7 +89,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_fracture.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "两平行线与平行线间的两直线相交形成骨折模型，∠D=∠C+∠B"
     },
     {
@@ -101,7 +101,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_sawtooth.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "左角和=右角和"
     },
     {
@@ -113,7 +113,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_eraser.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "两平行线间你个角之和等于（n-1）×180°"
     },
     {
@@ -245,7 +245,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/translation_congruence.html",
       "batch": "第 8 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个三角形的边互相平行且有公共边时，两个三角形全等"
     },
     {
@@ -317,7 +317,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/double_pythagoras.html",
       "batch": "第 8 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个直角三角形有公共边，或有一组边相等，即可用双勾股列方程求线段"
     },
     {
@@ -425,7 +425,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/square_shared_vertex.html",
       "batch": "第 8 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "正方形共顶点模型（手拉手模型），必出现两个三角形全等，且手拉手后两个条线段的夹角=90°"
     },
     {
@@ -485,7 +485,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/three_parallel.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "三条平行线交叉构成三个三角形相似"
     },
     {
@@ -509,7 +509,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/back_to_back.html",
       "batch": "第 8 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "一个三角形作一边上的高，得到两个直角三角形且有公共边，则两个三角形为背靠背模型\n分两类\n1.三角形高线类\n2.题型类"
     },
     {
@@ -1681,6 +1681,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "push_history": [
     {
+      "time": "2026-12-16 12:04",
+      "status": "success",
+      "commits": "a32e714..a32e714",
+      "note": "第 7-8 批 10 个初中几何模型推送成功"
+    },
+    {
       "time": "2026-12-16 11:09",
       "status": "success",
       "commits": "d890af1..d890af1",
@@ -1713,10 +1719,52 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
-      "hash": "4bf8f33",
-      "date": "2026-12-16 11:39:20 +0800",
+      "hash": "a32e714",
+      "date": "2026-12-16 12:04:55 +0800",
+      "message": "feat: add batch 8 geometry models (1:1 aligned with reference diagrams)",
+      "pushed": true
+    },
+    {
+      "hash": "f4e4579",
+      "date": "2026-12-16 12:03:37 +0800",
       "message": "feat: add batch 7 geometry models (1:1 aligned with reference diagrams)",
-      "pushed": false
+      "pushed": true
+    },
+    {
+      "hash": "3b219b6",
+      "date": "2026-12-16 11:58:32 +0800",
+      "message": "data: 过圆内一点的最短弦 换白底配图(image279_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "992db19",
+      "date": "2026-12-16 11:57:03 +0800",
+      "message": "data: 线圆最值 换白底配图(image278_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "059b63d",
+      "date": "2026-12-16 11:52:52 +0800",
+      "message": "data: （圆内）点圆最大值 换白底配图(image277_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "1c4aca5",
+      "date": "2026-12-16 11:46:46 +0800",
+      "message": "data: （圆内）点圆最小值 换白底配图(image276_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "85351c1",
+      "date": "2026-12-16 11:44:16 +0800",
+      "message": "data: （圆外）点圆最大值 换白底配图(image275_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "79f2032",
+      "date": "2026-12-16 11:38:44 +0800",
+      "message": "data: （圆外）点圆最小值 换白底配图(image274_v2)",
+      "pushed": true
     },
     {
       "hash": "e665dd2",
@@ -1758,48 +1806,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "f6995a9",
       "date": "2026-12-16 11:09:14 +0800",
       "message": "chore: sync dashboard status after batch 6 push",
-      "pushed": true
-    },
-    {
-      "hash": "d890af1",
-      "date": "2026-12-16 11:09:09 +0800",
-      "message": "feat: add batch 6 junior high geometry interactive models (5 models)",
-      "pushed": true
-    },
-    {
-      "hash": "f8f66ef",
-      "date": "2026-12-16 11:05:30 +0800",
-      "message": "chore: update dashboard status snapshot",
-      "pushed": true
-    },
-    {
-      "hash": "d1ff933",
-      "date": "2026-12-16 10:36:05 +0800",
-      "message": "fix: add JS fallback for file:// loading and render calendar immediately",
-      "pushed": true
-    },
-    {
-      "hash": "ddd674d",
-      "date": "2026-12-16 10:34:00 +0800",
-      "message": "chore: sync dashboard_status.json after remote push",
-      "pushed": true
-    },
-    {
-      "hash": "0cd60d4",
-      "date": "2026-12-15 19:29:07 +0800",
-      "message": "feat: add dynamic cosmic nebula, Apple-style translucent glass, weather tips, and mood quotes",
-      "pushed": true
-    },
-    {
-      "hash": "257e459",
-      "date": "2026-12-15 19:20:09 +0800",
-      "message": "feat: redesign dashboard with glassmorphic 3-column UI, tech backdrop, live calendar & weather",
-      "pushed": true
-    },
-    {
-      "hash": "dacb093",
-      "date": "2026-12-15 19:16:58 +0800",
-      "message": "data: 菱形中的对称模型 换白底配图(image263_v2)",
       "pushed": true
     }
   ],
