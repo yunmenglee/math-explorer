@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-16 16:35:08",
+  "generated_at": "2026-12-16 16:38:10",
   "git": {
-    "local_head": "ee59804",
-    "local_head_full": "ee59804e712a9f16af45cee0ce93f04af7fbe1f4",
-    "origin_head": "ee59804",
-    "origin_head_full": "ee59804e712a9f16af45cee0ce93f04af7fbe1f4",
+    "local_head": "1199976",
+    "local_head_full": "119997636d36a387dcc1f8e7434a0f1b1d8e7096",
+    "origin_head": "1199976",
+    "origin_head_full": "119997636d36a387dcc1f8e7434a0f1b1d8e7096",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 74,
-    "pushed_models": 69,
+    "generated_models": 79,
+    "pushed_models": 74,
     "pending_push_models": 5,
-    "candidate_models": 65,
+    "candidate_models": 60,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -317,7 +317,7 @@
       "model": "models/rhombus_judge_perp_diag.html",
       "batch": "第 14 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对角线互相垂直的平行四边形是菱形"
     },
     {
@@ -329,7 +329,7 @@
       "model": "models/square_adj_perp.html",
       "batch": "第 14 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "正方形相邻两边互相垂直"
     },
     {
@@ -341,7 +341,7 @@
       "model": "models/square_symmetry_prop.html",
       "batch": "第 14 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "4.对称性：既是中心对称图形，又是轴对称图形"
     },
     {
@@ -353,7 +353,7 @@
       "model": "models/square_judge_perp_diag_rect.html",
       "batch": "第 14 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对角线垂直的矩形是正方形"
     },
     {
@@ -365,8 +365,68 @@
       "model": "models/circle_def_rotation.html",
       "batch": "第 14 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "在同一平面内，线段绕它固定的一个端点旋转一周，另\n\n一端点所经过的封闭曲线叫做圆"
+    },
+    {
+      "title": "圆切线推论2：经过切点且垂直于切线的直线，必过圆心",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "圆",
+      "c3": "",
+      "model": "models/circle_tangent_cor2.html",
+      "batch": "第 15 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "推论2：经过切点且垂直于切线的直线，必过圆心"
+    },
+    {
+      "title": "内角平分线的交点式内心",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "圆",
+      "c3": "",
+      "model": "models/incenter_angle_bisectors.html",
+      "batch": "第 15 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "内心是三角形角平分线的交点"
+    },
+    {
+      "title": "内心的性质：三条角平分线交点",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "圆",
+      "c3": "",
+      "model": "models/incenter_prop_concurrence.html",
+      "batch": "第 15 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三角形的内心是三条角平分线的交点"
+    },
+    {
+      "title": "轴对称图形的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/axial_sym_fig_def.html",
+      "batch": "第 15 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "轴对称：把一个图形沿着某一条直线翻折过去，如果它能与另一个图形重合，那么称这两个图形成轴对称，两个图形中的对应点（两个图形重合时互相重合的点）叫对对称点"
+    },
+    {
+      "title": "轴对称图形的性质-图形全等",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/axial_sym_prop_congruence.html",
+      "batch": "第 15 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "1.对应线段相等，对应角相等，对应点的连线被对称轴垂直平分"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -910,66 +970,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "圆切线推论2：经过切点且垂直于切线的直线，必过圆心",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "圆",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "推论2：经过切点且垂直于切线的直线，必过圆心"
-    },
-    {
-      "title": "内角平分线的交点式内心",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "圆",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "内心是三角形角平分线的交点"
-    },
-    {
-      "title": "内心的性质：三条角平分线交点",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "圆",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三角形的内心是三条角平分线的交点"
-    },
-    {
-      "title": "轴对称图形的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "轴对称：把一个图形沿着某一条直线翻折过去，如果它能与另一个图形重合，那么称这两个图形成轴对称，两个图形中的对应点（两个图形重合时互相重合的点）叫对对称点"
-    },
-    {
-      "title": "轴对称图形的性质-图形全等",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "1.对应线段相等，对应角相等，对应点的连线被对称轴垂直平分"
-    },
     {
       "title": "轴对称图形的性质-线段相较于对称轴",
       "stage": "初中",
@@ -1731,6 +1731,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "1199976",
+      "date": "2026-12-16 16:35:14 +0800",
+      "message": "feat: add batch 14 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "ee59804",
       "date": "2026-12-16 16:13:31 +0800",
       "message": "fix: widen default rectangle aspect ratio in rectangle_symmetry",
@@ -1812,12 +1818,6 @@
       "hash": "a32e714",
       "date": "2026-12-16 12:04:55 +0800",
       "message": "feat: add batch 8 geometry models (1:1 aligned with reference diagrams)",
-      "pushed": true
-    },
-    {
-      "hash": "f4e4579",
-      "date": "2026-12-16 12:03:37 +0800",
-      "message": "feat: add batch 7 geometry models (1:1 aligned with reference diagrams)",
       "pushed": true
     }
   ],

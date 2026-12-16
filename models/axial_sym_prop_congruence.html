@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>轴对称图形的性质：图形全等与垂直平分 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">轴对称的性质：对应线段相等、对应角相等，对应点连线被对称轴垂直平分</div>
+    <div class="hint">拖动左侧顶点 A、B、C，实时观察右侧对称图形与对称轴垂直平分关系</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <line x1="320" y1="35" x2="320" y2="305" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,4"/>
+      <text x="330" y="52" font-size="13" font-weight="700" fill="#ef4444">对称轴 l</text>
+      <polygon id="polyL" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="polyR" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="links"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">✓ △ABC ≌ △A'B'C'，且 AA'、BB'、CC' 均被对称轴 l 垂直平分</text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AB = A'B'</div><div class="v" id="vAB">0</div></div>
+    <div class="stat"><div class="k">BC = B'C'</div><div class="v" id="vBC">0</div></div>
+    <div class="stat"><div class="k">∠A = ∠A'</div><div class="v" id="vAngA">0°</div></div>
+    <div class="stat ok"><div class="k">对应点连线</div><div class="v" id="vPerp">垂直且平分 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetTri()">↺ 复位图形</button>
+  </div>
+</div>
+<script>
+const axisX = 320;
+let A = {x: 170, y: 85}, B = {x: 95, y: 255}, C = {x: 255, y: 245};
+let dragKey = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function angleAt(V, P, Q){
+  const u = {x: P.x-V.x, y: P.y-V.y}, v = {x: Q.x-V.x, y: Q.y-V.y};
+  const cos = Math.max(-1, Math.min(1, (u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+
+function render(){
+  const Ap = {x: 2*axisX-A.x, y: A.y}, Bp = {x: 2*axisX-B.x, y: B.y}, Cp = {x: 2*axisX-C.x, y: C.y};
+  document.getElementById('polyL').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('polyR').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const pairs = [[A,Ap,'M₁'], [B,Bp,'M₂'], [C,Cp,'M₃']];
+  document.getElementById('links').innerHTML = pairs.map(([p, q, m]) => `
+    <line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+    <path d="M ${axisX-8} ${p.y} L ${axisX-8} ${p.y-8} L ${axisX} ${p.y-8}" fill="none" stroke="#ef4444" stroke-width="1.4"/>
+    <circle cx="${axisX}" cy="${p.y}" r="3" fill="#ef4444"/>
+  `).join('');
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', drag:true, dx:-14, dy:-10},
+    {k:'B', p:B, c:'#4f46e5', drag:true, dx:-14, dy:16},
+    {k:'C', p:C, c:'#4f46e5', drag:true, dx:12, dy:18},
+    {k:"A'", p:Ap, c:'#059669', drag:false, dx:14, dy:-10},
+    {k:"B'", p:Bp, c:'#059669', drag:false, dx:14, dy:16},
+    {k:"C'", p:Cp, c:'#059669', drag:false, dx:-12, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.k}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  document.getElementById('vAB').textContent = dist(A,B).toFixed(1);
+  document.getElementById('vBC').textContent = dist(B,C).toFixed(1);
+  document.getElementById('vAngA').textContent = angleAt(A,B,C).toFixed(1) + '°';
+}
+
+function resetTri(){ A={x:170,y:85}; B={x:95,y:255}; C={x:255,y:245}; render(); }
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(35, Math.min(axisX-25, p.x)), y: Math.max(45, Math.min(300, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

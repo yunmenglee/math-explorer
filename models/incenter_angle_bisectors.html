@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>内角平分线的交点是内心 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">内心是三角形三条内角平分线的交点</div>
+    <div class="hint">拖动任意顶点 A、B、C 改变三角形形状，观察三条角平分线始终交于同一点（内心 I）</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="tri" fill="rgba(79,70,229,0.06)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle id="incircle" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="bisA" stroke="#ef4444" stroke-width="2"/>
+      <line id="bisB" stroke="#0ea5e9" stroke-width="2"/>
+      <line id="bisC" stroke="#f59e0b" stroke-width="2"/>
+      <g id="arcs"></g>
+      <circle id="ptI" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>
+      <text id="lblI" font-size="13" font-weight="700" fill="#059669">I (内心)</text>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">✓ 三条内角平分线共点于内心 I，且 I 恒在三角形内部</text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠A 的半角</div><div class="v" id="vA">0°</div></div>
+    <div class="stat"><div class="k">∠B 的半角</div><div class="v" id="vB">0°</div></div>
+    <div class="stat"><div class="k">∠C 的半角</div><div class="v" id="vC">0°</div></div>
+    <div class="stat ok"><div class="k">交点状态</div><div class="v">三线共点于 I ✓</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnC" class="on" onclick="toggleCircle()">内切圆：显示</button>
+    <button onclick="preset('acute')">锐角三角形</button>
+    <button onclick="preset('right')">直角三角形</button>
+    <button onclick="preset('obtuse')">钝角三角形</button>
+    <button onclick="preset('acute')">↺ 复位</button>
+  </div>
+</div>
+<script>
+let A = {x: 310, y: 58}, B = {x: 145, y: 285}, C = {x: 505, y: 285};
+let showCircle = true, dragKey = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function angleAt(V, P, Q){
+  const u = {x: P.x-V.x, y: P.y-V.y}, v = {x: Q.x-V.x, y: Q.y-V.y};
+  const dot = u.x*v.x + u.y*v.y;
+  const cos = Math.max(-1, Math.min(1, dot / (Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+
+function render(){
+  const a = dist(B,C), b = dist(A,C), c = dist(A,B), p = a+b+c;
+  const I = {
+    x: (a*A.x + b*B.x + c*C.x) / p,
+    y: (a*A.y + b*B.y + c*C.y) / p
+  };
+  const area = Math.abs((B.x-A.x)*(C.y-A.y) - (C.x-A.x)*(B.y-A.y)) / 2;
+  const r = 2 * area / p;
+
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const ic = document.getElementById('incircle');
+  ic.style.display = showCircle ? '' : 'none';
+  ic.setAttribute('cx', I.x); ic.setAttribute('cy', I.y); ic.setAttribute('r', r);
+
+  const setL = (id, P, Q) => { const el=document.getElementById(id); el.setAttribute('x1',P.x); el.setAttribute('y1',P.y); el.setAttribute('x2',Q.x); el.setAttribute('y2',Q.y); };
+  setL('bisA', A, I); setL('bisB', B, I); setL('bisC', C, I);
+
+  document.getElementById('ptI').setAttribute('cx', I.x);
+  document.getElementById('ptI').setAttribute('cy', I.y);
+  document.getElementById('lblI').setAttribute('x', I.x + 10);
+  document.getElementById('lblI').setAttribute('y', I.y - 8);
+
+  const angA = angleAt(A,B,C), angB = angleAt(B,A,C), angC = angleAt(C,A,B);
+  document.getElementById('vA').textContent = (angA/2).toFixed(1) + '°';
+  document.getElementById('vB').textContent = (angB/2).toFixed(1) + '°';
+  document.getElementById('vC').textContent = (angC/2).toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#ef4444', dx:0, dy:-14},
+    {k:'B', p:B, c:'#0ea5e9', dx:-14, dy:18},
+    {k:'C', p:C, c:'#f59e0b', dx:14, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle data-k="${n.k}" cx="${n.p.x}" cy="${n.p.y}" r="7" fill="${n.c}" stroke="#fff" stroke-width="2" style="cursor:grab"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+}
+
+function toggleCircle(){
+  showCircle = !showCircle;
+  const btn = document.getElementById('btnC');
+  btn.textContent = showCircle ? '内切圆：显示' : '内切圆：隐藏';
+  btn.classList.toggle('on', showCircle);
+  render();
+}
+function preset(type){
+  if(type==='acute'){ A={x:310,y:58}; B={x:145,y:285}; C={x:505,y:285}; }
+  else if(type==='right'){ A={x:165,y:75}; B={x:165,y:285}; C={x:490,y:285}; }
+  else if(type==='obtuse'){ A={x:135,y:90}; B={x:235,y:285}; C={x:525,y:285}; }
+  render();
+}
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(30, Math.min(610, p.x)), y: Math.max(40, Math.min(315, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

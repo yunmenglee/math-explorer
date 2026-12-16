@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>圆切线推论2：经过切点且垂直于切线的直线必过圆心 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">圆切线推论2：经过切点 P 且垂直于切线 l 的直线 m，必过圆心 O</div>
+    <div class="hint">调节直线 m 与切线 l 的夹角，或移动切点 P 的位置，观察夹角为 90° 时直线 m 恰好穿过圆心 O</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <circle cx="320" cy="165" r="105" fill="rgba(79,70,229,0.06)" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="tangent" stroke="#0ea5e9" stroke-width="2.4"/>
+      <line id="lineM" stroke="#ef4444" stroke-width="2.5"/>
+      <line id="distLine" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <path id="rtMark" fill="none" stroke="#059669" stroke-width="2"/>
+      <path id="angArc" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.5"/>
+      <circle cx="320" cy="165" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+      <text x="304" y="160" font-size="13" font-weight="700" fill="#1e293b">O</text>
+      <circle id="ptP" r="6" fill="#0ea5e9" stroke="#fff" stroke-width="2"/>
+      <text id="lblP" font-size="13" font-weight="700" fill="#0ea5e9">P</text>
+      <text id="lblL" font-size="12" font-weight="700" fill="#0ea5e9">切线 l</text>
+      <text id="lblM" font-size="12" font-weight="700" fill="#ef4444">直线 m</text>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>直线 m 与切线夹角：<strong id="angLbl">72°</strong></span><input id="angSlider" type="range" min="35" max="145" value="72" oninput="setAng(this.value)"></div>
+    <div class="ctrl-item"><span>切点 P 位置：<strong id="posLbl">270°</strong></span><input id="posSlider" type="range" min="180" max="360" value="270" oninput="setPos(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">直线 m 与切线夹角</div><div class="v" id="vAng">72°</div></div>
+    <div class="stat"><div class="k">圆心 O 到直线 m 距离</div><div class="v" id="vDist">0.0</div></div>
+    <div class="stat"><div class="k">圆的半径 r</div><div class="v">105.0</div></div>
+    <div class="stat warn" id="stBox"><div class="k">推论验证</div><div class="v" id="vState">未过圆心</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setAng(90)">✨ 一键垂直 (90°)</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 165}, R = 105;
+let ang = 72, posDeg = 270;
+
+function render(){
+  const phi = posDeg * Math.PI / 180; // angle of OP from +x (270 is straight down in math? Wait SVG y is down: sin(90)=1 is down!)
+  // Let posDeg=270 mean bottom: in SVG y is down, so angle 90 deg is straight down! Let's map posDeg directly to SVG angle: 90 is bottom, 270 is top. Wait let's use rad = (360 - posDeg) * pi/180 so 270 is bottom!
+  const rad = (360 - posDeg) * Math.PI / 180;
+  const ux = Math.cos(rad), uy = Math.sin(rad); // outward radial unit vector O -> P
+  const tx = -uy, ty = ux; // tangent unit vector along l
+
+  const P = {x: O.x + R*ux, y: O.y + R*uy};
+
+  // Tangent line l
+  const tl = document.getElementById('tangent');
+  tl.setAttribute('x1', P.x - 190*tx); tl.setAttribute('y1', P.y - 190*ty);
+  tl.setAttribute('x2', P.x + 190*tx); tl.setAttribute('y2', P.y + 190*ty);
+
+  // Line m makes angle `ang` with tangent direction (tx, ty) rotated inward (-ux, -uy)
+  const aRad = ang * Math.PI / 180;
+  const mx = tx*Math.cos(aRad) - ux*Math.sin(aRad);
+  const my = ty*Math.cos(aRad) - uy*Math.sin(aRad);
+
+  const isPerp = Math.abs(ang - 90) <= 1;
+  const lm = document.getElementById('lineM');
+  lm.setAttribute('x1', P.x - 70*mx); lm.setAttribute('y1', P.y - 70*my);
+  lm.setAttribute('x2', P.x + 240*mx); lm.setAttribute('y2', P.y + 240*my);
+  lm.setAttribute('stroke', isPerp ? '#059669' : '#ef4444');
+
+  // Distance from O to line m: |O - P| * |sin(90 - ang)| = R * |cos(ang)|
+  const d = R * Math.abs(Math.cos(aRad));
+  // Foot H of O onto m: P + ((O-P)·m) m
+  const dot = (O.x - P.x)*mx + (O.y - P.y)*my;
+  const H = {x: P.x + dot*mx, y: P.y + dot*my};
+  const dl = document.getElementById('distLine');
+  if(isPerp){
+    dl.style.display = 'none';
+  }else{
+    dl.style.display = '';
+    dl.setAttribute('x1', O.x); dl.setAttribute('y1', O.y);
+    dl.setAttribute('x2', H.x); dl.setAttribute('y2', H.y);
+  }
+
+  // Right angle or angle arc at P
+  const rt = document.getElementById('rtMark'), arc = document.getElementById('angArc');
+  if(isPerp){
+    rt.style.display = ''; arc.style.display = 'none';
+    const s = 13;
+    const p1 = {x: P.x + s*tx, y: P.y + s*ty};
+    const p2 = {x: P.x + s*tx - s*ux, y: P.y + s*ty - s*uy};
+    const p3 = {x: P.x - s*ux, y: P.y - s*uy};
+    rt.setAttribute('d', `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y}`);
+  }else{
+    rt.style.display = 'none'; arc.style.display = '';
+    const r = 24;
+    const q1 = {x: P.x + r*tx, y: P.y + r*ty};
+    const q2 = {x: P.x + r*mx, y: P.y + r*my};
+    arc.setAttribute('d', `M ${P.x} ${P.y} L ${q1.x} ${q1.y} A ${r} ${r} 0 0 0 ${q2.x} ${q2.y} Z`);
+  }
+
+  document.getElementById('ptP').setAttribute('cx', P.x);
+  document.getElementById('ptP').setAttribute('cy', P.y);
+  document.getElementById('lblP').setAttribute('x', P.x + 14*ux - 5);
+  document.getElementById('lblP').setAttribute('y', P.y + 14*uy + 5);
+
+  document.getElementById('lblL').setAttribute('x', P.x + 150*tx - 16);
+  document.getElementById('lblL').setAttribute('y', P.y + 150*ty - 10);
+  document.getElementById('lblM').setAttribute('x', P.x + 205*mx + 8);
+  document.getElementById('lblM').setAttribute('y', P.y + 205*my + 4);
+  document.getElementById('lblM').setAttribute('fill', isPerp ? '#059669' : '#ef4444');
+
+  const badge = document.getElementById('badge');
+  badge.textContent = isPerp ? '✓ m ⊥ l 且过切点 P ⇒ 直线 m 必过圆心 O（距离 d = 0）！' : `直线 m 与切线 l 夹角为 ${ang}° ≠ 90°，圆心 O 不在直线 m 上`;
+  badge.setAttribute('fill', isPerp ? '#059669' : '#ea580c');
+
+  document.getElementById('angLbl').textContent = ang + '°';
+  document.getElementById('posLbl').textContent = posDeg + '°';
+  document.getElementById('vAng').textContent = ang + '°';
+  document.getElementById('vDist').textContent = d.toFixed(1);
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (isPerp ? 'ok' : 'warn');
+  document.getElementById('vState').textContent = isPerp ? '必过圆心 O ✓' : '未过圆心';
+}
+
+function setAng(v){
+  let val = Number(v);
+  if(Math.abs(val - 90) <= 2) val = 90;
+  ang = val;
+  document.getElementById('angSlider').value = val;
+  render();
+}
+function setPos(v){ posDeg = Number(v); document.getElementById('posSlider').value = posDeg; render(); }
+function resetState(){ setPos(270); setAng(72); }
+render();
+</script>
+</body>
+</html>

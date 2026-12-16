@@ -90,6 +90,11 @@ BATCH_MAP = {
     'models/square_symmetry_prop.html': '第 14 批',
     'models/square_judge_perp_diag_rect.html': '第 14 批',
     'models/circle_def_rotation.html': '第 14 批',
+    'models/circle_tangent_cor2.html': '第 15 批',
+    'models/incenter_angle_bisectors.html': '第 15 批',
+    'models/incenter_prop_concurrence.html': '第 15 批',
+    'models/axial_sym_fig_def.html': '第 15 批',
+    'models/axial_sym_prop_congruence.html': '第 15 批',
 }
 
 MODEL_KEYWORDS = (
