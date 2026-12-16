@@ -1,25 +1,37 @@
 {
-  "generated_at": "2026-12-16 17:09:55",
+  "generated_at": "2026-12-16 17:21:23",
   "git": {
-    "local_head": "57c2bbd",
-    "local_head_full": "57c2bbd42f57f103cb178b013620a5df3da04d53",
-    "origin_head": "57c2bbd",
-    "origin_head_full": "57c2bbd42f57f103cb178b013620a5df3da04d53",
+    "local_head": "889bf7c",
+    "local_head_full": "889bf7c2cf17b88c51a04afa831bb1f39d90380d",
+    "origin_head": "889bf7c",
+    "origin_head_full": "889bf7c2cf17b88c51a04afa831bb1f39d90380d",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 90,
-    "pushed_models": 85,
-    "pending_push_models": 5,
-    "candidate_models": 50,
+    "generated_models": 96,
+    "pushed_models": 90,
+    "pending_push_models": 6,
+    "candidate_models": 45,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
   },
   "models": [
+    {
+      "title": "旋转的性质",
+      "stage": "小学",
+      "c1": "图形的变换",
+      "c2": "旋转",
+      "c3": "",
+      "model": "models/rotation_prop.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "图形旋转后，其形状、大小都没有发生变化，只是位置改变了"
+    },
     {
       "title": "轴对称的性质",
       "stage": "小学",
@@ -509,7 +521,7 @@
       "model": "models/translation_prop_angles.html",
       "batch": "第 17 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平移后，对应角相等且对应角的两边分别平行（或在同一直线上），方向相同"
     },
     {
@@ -521,7 +533,7 @@
       "model": "models/translation_prop_congruence.html",
       "batch": "第 17 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平移不改变图形的形状和大小，只改变图形的位置，平移后两个新旧图形全等"
     },
     {
@@ -533,7 +545,7 @@
       "model": "models/central_sym_fig_prop.html",
       "batch": "第 17 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "①关于中心对称的两个图形是全等形。\n\n②关于中心对称的两个图形，对称点连线都经过对称中心，并且被对称中心平分。\n\n③关于中心对称的两个图形，对应线段平行（或者在同一直线上）且相等。\n\n④如果两个图形的对应点连线都经过某一点，并且被这一点平分"
     },
     {
@@ -545,7 +557,7 @@
       "model": "models/rotation_def.html",
       "batch": "第 17 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "定义：在平面内，将一个图形绕一个定点沿某个方向旋转一个角度，这样的图形运动称为旋转。这个定点成为旋转中心，转动的角度成为旋转角"
     },
     {
@@ -557,8 +569,68 @@
       "model": "models/rotational_sym_center_def.html",
       "batch": "第 17 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "把一个图形绕着一个定点旋转一个角度后，与初始图形重合，这种图形叫做旋转对称图形，这个定点叫做旋转对称中心，旋转的角度叫做旋转角（旋转角小于0°，大于360°）"
+    },
+    {
+      "title": "旋转角的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/rotation_angle_def.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "旋转角的定义是：图形在旋转过程中，一个点与旋转中心的连线，与旋转后这个点的对应点与旋转中心的连线，这两条线的夹角就是旋转角"
+    },
+    {
+      "title": "旋转得到图形全等",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/rotation_congruence.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "旋转得到图形全等"
+    },
+    {
+      "title": "旋转的性质",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/rotation_prop.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "特征：图形旋转过程中，图形上每一个点都绕旋转中心沿相同方向转动了相同的角度；注意每一对对应点与旋转中心的连线所成的角都是旋转角，旋转角都相等；对应点到旋转中心的距离相等"
+    },
+    {
+      "title": "相似三角形的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_triangles_def.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "如果两个三角形的对应角相等，对应边成比例，那么这两个三角形叫做相似三角形"
+    },
+    {
+      "title": "图形的相似",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_figures_def.html",
+      "batch": "第 18 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "一般地，由一个图形改变为另一个图形，在改变的过程中保\n持形状不变（大小可以改变），这样的图形改变叫做图形的相似"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -1102,66 +1174,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "旋转角的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "旋转角的定义是：图形在旋转过程中，一个点与旋转中心的连线，与旋转后这个点的对应点与旋转中心的连线，这两条线的夹角就是旋转角"
-    },
-    {
-      "title": "旋转得到图形全等",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "旋转得到图形全等"
-    },
-    {
-      "title": "旋转的性质",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "特征：图形旋转过程中，图形上每一个点都绕旋转中心沿相同方向转动了相同的角度；注意每一对对应点与旋转中心的连线所成的角都是旋转角，旋转角都相等；对应点到旋转中心的距离相等"
-    },
-    {
-      "title": "相似三角形的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "如果两个三角形的对应角相等，对应边成比例，那么这两个三角形叫做相似三角形"
-    },
-    {
-      "title": "图形的相似",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "一般地，由一个图形改变为另一个图形，在改变的过程中保\n持形状不变（大小可以改变），这样的图形改变叫做图形的相似"
-    },
     {
       "title": "判定三角形相似的预备定理",
       "stage": "初中",
@@ -1743,6 +1755,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "889bf7c",
+      "date": "2026-12-16 17:14:02 +0800",
+      "message": "feat: add batch 17 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "57c2bbd",
       "date": "2026-12-16 17:06:19 +0800",
       "message": "feat: add batch 16 geometry models",
@@ -1824,12 +1842,6 @@
       "hash": "3db0f80",
       "date": "2026-12-16 13:03:59 +0800",
       "message": "feat: add batch 10 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "81aa7fa",
-      "date": "2026-12-16 12:07:33 +0800",
-      "message": "feat: add batch 9 geometry models (1:1 aligned with reference diagrams)",
       "pushed": true
     }
   ],

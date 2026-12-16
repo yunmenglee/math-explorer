@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>图形的相似 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">图形的相似：形状完全相同，大小可以按比例改变</div>
+    <div class="hint">切换图形并调节缩放比例 k 与旋转摆放角度，感受相似图形“只改大小与位置，不改形状”</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="poly1" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <text x="165" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">原图形 F</text>
+      <text x="455" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">相似图形 F'</text>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>缩放比例 k：<strong id="kLbl">1.35</strong></span><input id="kSlider" type="range" min="0.5" max="1.6" step="0.05" value="1.35" oninput="setK(this.value)"></div>
+    <div class="ctrl-item"><span>摆放角度：<strong id="rLbl">0°</strong></span><input id="rSlider" type="range" min="-60" max="60" value="0" oninput="setR(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">图形类型</div><div class="v" id="vShape">小房子五边形</div></div>
+    <div class="stat"><div class="k">缩放比例 k</div><div class="v" id="vK">1.35</div></div>
+    <div class="stat"><div class="k">形状是否变化</div><div class="v">保持不变</div></div>
+    <div class="stat ok"><div class="k">相似关系</div><div class="v">F ∽ F' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button id="b0" class="on" onclick="setShape(0)">五边形</button>
+    <button id="b1" onclick="setShape(1)">直角梯形</button>
+    <button id="b2" onclick="setShape(2)">箭头形</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const SHAPES = [
+  {name:'小房子五边形', pts:[{x:0,y:-65},{x:55,y:-15},{x:40,y:55},{x:-40,y:55},{x:-55,y:-15}]},
+  {name:'直角梯形', pts:[{x:-45,y:-50},{x:25,y:-50},{x:55,y:50},{x:-45,y:50}]},
+  {name:'箭头形', pts:[{x:0,y:-65},{x:55,y:-5},{x:22,y:-5},{x:22,y:60},{x:-22,y:60},{x:-22,y:-5},{x:-55,y:-5}]}
+];
+let shapeIdx = 0, kVal = 1.35, rotDeg = 0;
+
+function render(){
+  const s = SHAPES[shapeIdx];
+  const p0 = s.pts.map(p => `${165 + p.x},${175 + p.y}`).join(' ');
+  const th = rotDeg * Math.PI / 180;
+  const p1 = s.pts.map(p => {
+    const sx = p.x * kVal, sy = p.y * kVal;
+    const rx = sx*Math.cos(th) - sy*Math.sin(th);
+    const ry = sx*Math.sin(th) + sy*Math.cos(th);
+    return `${455 + rx},${175 + ry}`;
+  }).join(' ');
+
+  document.getElementById('poly0').setAttribute('points', p0);
+  document.getElementById('poly1').setAttribute('points', p1);
+
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('rLbl').textContent = rotDeg + '°';
+  document.getElementById('vShape').textContent = s.name;
+  document.getElementById('vK').textContent = kVal.toFixed(2);
+  document.getElementById('badge').textContent = `✓ 图形 F 按比例 k = ${kVal.toFixed(2)} 缩放后得到 F'，形状完全相同（图形相似）`;
+}
+
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+function setR(v){ rotDeg=Number(v); document.getElementById('rSlider').value=rotDeg; render(); }
+function setShape(i){ shapeIdx=i; [0,1,2].forEach(k=>document.getElementById('b'+k).classList.toggle('on',k===i)); render(); }
+function resetState(){ setK(1.35); setR(0); }
+render();
+</script>
+</body>
+</html>

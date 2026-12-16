@@ -105,6 +105,11 @@ BATCH_MAP = {
     'models/central_sym_fig_prop.html': '第 17 批',
     'models/rotation_def.html': '第 17 批',
     'models/rotational_sym_center_def.html': '第 17 批',
+    'models/rotation_angle_def.html': '第 18 批',
+    'models/rotation_congruence.html': '第 18 批',
+    'models/rotation_prop.html': '第 18 批',
+    'models/similar_triangles_def.html': '第 18 批',
+    'models/similar_figures_def.html': '第 18 批',
 }
 
 MODEL_KEYWORDS = (

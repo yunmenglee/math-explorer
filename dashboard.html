@@ -864,7 +864,7 @@ function renderStudySnap(){
 function initNotes(){ document.getElementById('wbNotes').value = localStorage.getItem(STORE_KEY + '_wb_notes') || ''; }
 function saveNotes(){ localStorage.setItem(STORE_KEY + '_wb_notes', document.getElementById('wbNotes').value); }
 function exportWorkbench(){
-  const dump = {exported_at:new Date().toISOString(), adjudications:JSON.parse(localStorage.getItem(STORE_KEY+'_adj')||'{}'), todos:getTodos(), notes:document.getElementById('wbNotes').value};
+  const dump = {zj2027:JSON.parse(localStorage.getItem('math_explorer_zj_2027_v1')||'null'),exported_at:new Date().toISOString(), adjudications:JSON.parse(localStorage.getItem(STORE_KEY+'_adj')||'{}'), todos:getTodos(), notes:document.getElementById('wbNotes').value};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(dump,null,2)],{type:'application/json'}));
   a.download = 'math-explorer-workbench-backup.json'; a.click();
@@ -1059,5 +1059,404 @@ if(savedCity) document.getElementById('citySel').value = savedCity;
 fetchWeather();
 loadDashboard();
 </script>
+<!-- MATHOPS-ZJ27:BEGIN -->
+<style>
+body.zj-open .shell{grid-template-columns:210px minmax(0,1fr);max-width:1380px}
+body.zj-open .rail,body.zj-open .search-wrap,body.zj-open #pushBanner{display:none}
+body.zj-open .main{min-width:0;padding:24px 28px}
+body.zj-open .main-hd{margin-bottom:18px}
+body.zj-open .main-title{font-size:21px}
+#zj-link{display:flex;align-items:center;gap:15px;text-align:left;cursor:pointer;width:100%;font:inherit;color:var(--text)}
+#zj-link:hover{border-color:var(--accent)}
+#zj-link small{display:block;margin-top:4px;color:var(--muted)}
+#zj-link i{font-style:normal;font-size:13px;margin-left:auto;color:var(--accent)}
+.zj,.zj *{box-sizing:border-box}
+.zj{
+ --ink:#162943;--sub:#52667e;--dim:#697d93;--sep:#e2e8f1;--pane:rgba(255,255,255,.94);--soft:#f1f5fb;
+ --blue:#4358cb;--pale:#eaf0ff;--safe:#0d7365;--risk:#b44124;
+ --a:#485cce;--b:#11847b;--c:#c46f21;--d:#8960bb;
+ color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;min-width:0;container-type:inline-size
+}
+[data-theme=dark] .zj{--ink:#f0f4ff;--sub:#b5c3d8;--dim:#a1b4cf;--sep:#344155;--pane:#19263b;--soft:#25344d;--blue:#a6b6ff;--pale:#2a3b64;--safe:#62dcbd;--risk:#ffad95;--a:#92a1fe;--b:#49c3b4;--c:#f2b374;--d:#c1a2f3;color-scheme:dark}
+.zj h2,.zj h3,.zj p,.zj h4{margin:0}
+.zj svg{vertical-align:middle;display:inline-block;flex-shrink:0}
+.zj button,.zj input,.zj textarea{font:inherit;color:inherit;min-width:0}
+.zj button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;line-height:1.4;border-radius:9px;font-size:13px;font-weight:550;border:1px solid var(--sep);background:var(--pane);padding:8px 12px;transition:background .12s,border-color .12s}
+.zj button:hover{border-color:var(--blue);color:var(--blue)}
+.zj button:focus-visible,.zj summary:focus-visible,.zj input:focus,.zj textarea:focus{outline:3px solid #8996f999;outline-offset:2px}
+.zj button.primary{background:#4459ca;border-color:#4459ca;color:#fff}
+.zj button.primary:hover{background:#3046be;color:white}
+.zj button.bare{background:transparent;border-color:transparent;padding:6px 8px;color:var(--sub)}
+.zj button.bare:hover{background:var(--soft);color:var(--blue)}
+.zj button:disabled{cursor:not-allowed;opacity:.53}
+.zj .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zj .spread{justify-content:space-between}
+.zj .panelbox{background:var(--pane);border:1px solid var(--sep);box-shadow:0 4px 16px #293c6910;border-radius:18px;margin-bottom:16px;overflow:hidden}
+.zj .cover{position:relative;isolation:isolate;padding:24px 25px 21px;background:linear-gradient(110deg,#f6faff 18%,#e2f5f4 76%,#daebfa);color:#152e49}
+.zj .cover .lake{height:100%;position:absolute;right:0;bottom:0;width:58%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.zj .kicker{display:flex;gap:8px;align-items:center;color:#316578;font-size:12px;font-weight:650;letter-spacing:.045em}
+.zj .kicker b{padding:3px 9px;border-radius:6px;background:#146964;color:white}
+.zj .cover h2{font-size:clamp(21px,2.1vw,28px);line-height:1.4;letter-spacing:-.035em;margin:11px 0 6px}
+.zj .cover p{font-size:13px;color:#46647f}
+.zj .cover .deadline{text-align:right;padding:10px 14px;background:#ffffffd9;border:1px solid #fff;border-radius:12px;backdrop-filter:blur(6px)}
+.zj .deadline b{display:block;font-size:20px;line-height:1.4;margin:1px 0 0;letter-spacing:.015em}
+.zj .deadline span{font-size:12px;color:#455e77}
+.zj .numbers{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}
+.zj .numbers>div{padding:0 21px;min-width:0}
+.zj .numbers>div+div{border-left:1px solid var(--sep)}
+.zj .numbers span,.zj .small,.zj small{font-size:12px;color:var(--sub);line-height:1.6}
+.zj .numbers b{display:block;font-size:22px;font-weight:680;letter-spacing:-.02em;line-height:1.4;margin:4px 0 2px}
+.zj .numbers em{font-style:normal;font-weight:500;font-size:14px}
+.zj .title{padding:17px 22px 12px}
+.zj h3{font-size:16px;line-height:1.45;font-weight:680;letter-spacing:-.01em}
+.zj .tag{font-size:12px;color:var(--blue);background:var(--pale);border-radius:6px;padding:3px 8px;font-weight:500}
+.zj .strip{display:flex;gap:4px;height:12px;overflow:hidden;border-radius:5px;margin:3px 22px 6px}
+.zj .strip span{background:var(--col);min-width:4px;border-radius:2px}
+.zj .strip span.done{background:repeating-linear-gradient(115deg,#fff4,#fff4 3px,transparent 3px,transparent 7px),var(--col)}
+.zj .axis{display:flex;justify-content:space-between;margin:0 22px 12px;color:var(--sub);font-size:11px}
+.zj .stage{display:grid;grid-template-columns:minmax(206px,1.65fr) minmax(100px,.85fr) minmax(100px,.8fr) minmax(76px,.65fr) 110px;gap:10px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--sep)}
+.zj .stage.head{padding-top:8px;padding-bottom:8px;background:var(--soft);color:var(--sub);font-size:12px}
+.zj .stage.head div:last-child{text-align:center}
+.zj .stage:not(.head):hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.zj .stage .symbol{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--col) 11%,transparent);color:var(--col)}
+.zj .stage .desc{display:flex;align-items:center;gap:12px}
+.zj .stage strong{font-size:15px}
+.zj .stage small{display:block;font-size:12px;margin-top:2px}
+.zj .stage .state{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);white-space:nowrap}
+.zj .state:before{content:'';width:7px;height:7px;display:inline-block;border-radius:50%;background:currentColor}
+.zj .state.future:before{background:transparent;border:1.5px solid currentColor}
+.zj .stage .ops{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.zj .ops .edit{padding:7px 8px}
+.zj .ops .action{padding:6px 13px}
+.zj .good{color:var(--safe)!important}.zj .bad{color:var(--risk)!important}.zj .blue{color:var(--blue)!important}
+.zj .meta{padding:12px 22px}
+.zj .analysis{display:grid;grid-template-columns:1.12fr 1fr;gap:16px}
+.zj .analysis>section{padding:18px 22px}
+.zj .analysis p{font-size:13px;color:var(--sub);line-height:1.8;margin-top:9px}
+.zj .analysis .metric{margin:10px 0 5px;font-size:18px;font-weight:650}
+.zj .analysis .pair{margin-top:9px;color:var(--sub);font-size:13px}
+.zj .analysis .pair b{color:var(--ink)}
+.zj details{font-size:13px;color:var(--sub)}
+.zj summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.zj details p{margin:8px 0 0}
+.zj .baseline{border-top:1px solid var(--sep);padding:12px 22px}
+.zj .baseline div{margin-top:7px}
+.zj .backup{padding:0 2px 14px}
+.zj .backup .small{color:var(--ink)}
+.zj dialog{box-sizing:border-box;inset:0;margin:auto;border:1px solid var(--sep);border-radius:18px;padding:22px;background:var(--pane);color:var(--ink);width:min(475px,94vw);max-height:92vh;overflow:auto;box-shadow:0 16px 80px #07122c45}
+.zj dialog::backdrop{background:#11243d66;backdrop-filter:blur(3px)}
+.zj dialog label{display:block;font-size:13px;font-weight:600;margin:11px 0;color:var(--sub)}
+.zj dialog input,.zj dialog textarea{display:block;background:var(--soft);font-weight:450;font-size:15px;color:var(--ink);border:1px solid var(--sep);padding:8px 10px;margin-top:4px;width:100%;border-radius:8px}
+.zj dialog textarea{resize:vertical}
+.zj .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zj dialog .error{color:var(--risk);font-size:13px;min-height:14px}
+.zj .modfoot{border-top:1px solid var(--sep);padding-top:14px;margin-top:9px;justify-content:flex-end}
+.zj .notice{padding:10px 14px;background:var(--soft);border-radius:10px;color:var(--sub);font-size:13px;margin-top:10px}
+.zj .notetext{overflow-wrap:anywhere;max-width:300px;white-space:pre-wrap}
+.zj .hide{display:none}
+@container (max-width:800px){
+ .zj .numbers>div{padding:0 14px}.zj .numbers b{font-size:19px}
+ .zj .stage{padding:12px 15px;grid-template-columns:minmax(180px,1.65fr) 1fr 1fr 68px 99px;gap:6px}
+ .zj .stage .desc{gap:7px}.zj .stage .ops{gap:0}
+ .zj .stage small{font-size:11px}.zj .stage .symbol{width:30px;height:32px}
+}
+@container (max-width:665px){
+ .zj .analysis{grid-template-columns:1fr;gap:0}
+ .zj .numbers{grid-template-columns:1fr 1fr;padding:0}
+ .zj .numbers>div{padding:12px 15px}.zj .numbers>div:nth-child(3){border-left:none}
+ .zj .numbers>div:nth-child(n+3){border-top:1px solid var(--sep)}
+ .zj .stage.head{display:none}
+ .zj .stage{grid-template-columns:1fr 1fr auto;row-gap:10px;border-top:1px solid var(--sep);border-bottom:0}
+ .zj .desc{grid-column:1/3;grid-row:1}.zj .state{grid-column:3;grid-row:1;justify-self:end}
+ .zj .ops{grid-column:3;grid-row:2}.zj .tim:before{content:attr(data-label);display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+ .zj .tim{font-size:13px}.zj .cover{padding:17px 15px}
+ .zj .cover .deadline{display:flex;gap:7px;align-items:center;justify-content:space-between;text-align:left;padding:6px 10px;flex-wrap:wrap}
+ .zj .deadline b{font-size:14px}
+ .zj .cover .lake{width:66%;opacity:.38}.zj .title,.zj .meta,.zj .analysis>section{padding:15px}
+ .zj .strip,.zj .axis{margin-left:15px;margin-right:15px}.zj .title h3{font-size:15px}
+}
+@media(max-width:960px){body.zj-open .shell{grid-template-columns:172px minmax(0,1fr)}body.zj-open .main{padding:18px 14px}body.zj-open .sidebar{padding:18px 10px}}
+@media(max-width:760px){body.zj-open .shell{grid-template-columns:minmax(0,1fr)}body.zj-open .main{padding:12px}body.zj-open .nav-list{flex-direction:row;overflow:auto}body.zj-open .nav-list button{white-space:nowrap;width:auto;flex:none}body.zj-open .brand{padding-bottom:10px}body.zj-open .main-title{font-size:19px}body.zj-open .main-hd{margin-bottom:10px}.zj .fields{grid-template-columns:1fr}.zj .fields label{margin:5px 0}.zj dialog{padding:16px}}
+</style>
+<script>
+(()=>{
+'use strict';
+const KEY='math_explorer_zj_2027_v1', VERSION='zj27-1', PAPER='2026 年浙江省中考数学试卷';
+const BASE=[
+ ['考情','拆题、归阶与考法对照',150,'24 题 × 5 分钟 ＋ 30 分钟核对。逐题保留来源，再判断整题或分问归阶。','真题归阶与浙江考法变化清单'],
+ ['天梯','复用、修订与新增判断',90,'24 题 × 3 分钟 ＋ 18 分钟核对。检查阶定义、实测与预测标记、排序及复用。','天梯表与阶变更记录'],
+ ['题库','核查旧题与配题缺口',180,'暂按 12 个受影响的阶 × 12 分钟 ＋ 36 分钟查重。核查题目、难度与关联问次。','阶与题目关联表、缺题清单'],
+ ['课表','分轮、分层与课次拆分',60,'暂按 4 个相关课次 × 10 分钟 ＋ 20 分钟核对，检查一轮和二轮的考点、顺序及资源。','课次明细及教材、课程目录对照']
+];
+const palette=['a','b','c','d'];
+const icons={
+ p0:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ p1:'<path d="M3 20h18M4 20v-5h5v-5h5V5h6v15"/>',
+ p2:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/>',
+ p3:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>',
+ edit:'<path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>',
+ export:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>',
+ ok:'<path d="m4 12 5 5L20 6"/>',
+ save:'<path d="M6 17H5a4 4 0 0 1 1-8 6 6 0 0 1 12 1 4 4 0 0 1 1 7h-1M9 17l2 2 5-6"/>'
+};
+function icon(k,size=16){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>'}
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lake=`<svg class="lake" viewBox="0 0 500 144" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="zj-water" x2="0" y2="1"><stop stop-color="#daeef0"/><stop offset="1" stop-color="#abdade"/></linearGradient></defs>
+<circle cx="346" cy="39" r="21" fill="#f1bb83" opacity=".9"/>
+<path fill="#c1dddf" d="M0 93Q42 83 62 72T126 57L146 63Q168 66 191 48L201 49Q210 44 222 45L242 55Q259 58 265 64L287 67L332 86Q367 73 396 59L430 42Q457 46 474 33L500 45V120H0Z"/>
+<path fill="#91c3c9" d="M0 86Q49 54 88 62Q115 48 144 70Q165 70 204 83Q229 96 270 71Q305 58 332 70Q371 91 413 63L500 37V120H0Z"/>
+<path fill="#699da9" d="M0 90L113 80Q153 57 214 90T312 88Q358 68 397 86L500 62V111H0Z"/>
+<path fill="url(#zj-water)" d="M0 98H500V144H0Z"/>
+<g transform="translate(284 31)" fill="#36687a"><path d="M0 -7L2 4L12 10L6 11V17L17 21L8 22V28L19 32L9 33V39L21 43L10 44V50L23 54L12 55V64H-12V55L-23 54L-10 50V44L-21 43L-9 39V33L-19 32L-8 28V22L-17 21L-6 17V11L-12 10L-2 4Z"/><path stroke="#dfebdb" stroke-width="1.7" d="M-3 12v3m6-3v3m-8 8v3m5-3v3m5-3v3m-11 8v3m6-3v3m6-3v3m-12 8v3m6-3v3m6-3v3m-13 8v4m7-4v4m7-4v4"/></g>
+<path fill="#3b7883" d="M155 99Q170 96 198 94Q218 80 251 89C270 79 286 89 298 85Q320 85 339 95L366 99Z"/>
+<g stroke="#fff" opacity=".82" stroke-linecap="round"><path d="M160 108h82m9 0h25m-4 7h41m-100 8h46m63-20h41m-96 29h14m40-9h35m34-10h81m-285 13h16"/></g>
+<path fill="#356578" d="M191 115h34l-6 4h-22zM207 98v16h-11z"/><path d="M211 26q6 0 8 4 3-5 9-5m-36 12q4-1 6 2 2-4 7-4" fill="none" stroke="#5e858c" stroke-width="1.4"/>
+</svg>`;
+// Minute indices use the civil clock in China, independent of the browser time zone.
+const DAY=1440,minute=()=>Math.floor(Date.now()/60000)+480;
+const stamp=n=>new Date(n*60000).toISOString().slice(0,16);
+const when=s=>Date.parse(s+':00Z')/60000;
+const DEAD=when('2027-01-16T00:00');
+const time=n=>stamp(n).slice(5).replace('-','/').replace('T',' ');
+const long=n=>stamp(n).replace('T',' ');
+const dur=n=>n===null?'—':(n<0?'−':'')+fmt(Math.abs(Math.round(n)));
+function fmt(n){return (n>=60?Math.floor(n/60)+' 小时':'')+(n%60||!n?(n>=60?' ':'')+n%60+' 分':'')}
+const sum=a=>a.reduce((n,x)=>n+x,0);
+const dayOf=n=>Math.floor(n/DAY)*DAY;
+function working(d){
+ const wd=new Date(d*60000).getUTCDay();
+ return wd!==6&&wd!==0&&stamp(d).slice(5,10)!=='01-01';
+}
+function addWork(t,need,sign=1){
+ let d=dayOf(t-(sign<0?1:0));
+ while(need>0){
+  if(working(d)){
+   for(const [s,e] of (sign>0?[[540,720],[780,1080]]:[[780,1080],[540,720]])){
+    const a=sign>0?Math.max(t,d+s):Math.min(t,d+e);
+    const room=sign>0?d+e-a:a-d-s;
+    if(room<=0)continue;
+    if(room>=need)return a+sign*need;
+    need-=room;
+   }
+  }
+  d+=sign*DAY;
+ }
+ return t;
+}
+const workStart=t=>addWork(t,1)-1;
+const fresh=()=>({version:VERSION,start:'',stages:BASE.map(b=>({budget:b[2],begin:'',end:'',rest:0,note:''}))});
+const validStamp=s=>typeof s==='string'&&(!s||(/^20[2-9]\d-\d\d-\d\dT\d\d:\d\d$/.test(s)&&Number.isFinite(when(s))&&stamp(when(s))===s));
+function validate(x,now=minute()){
+ if(!x||x.version!==VERSION||!validStamp(x.start)||!Array.isArray(x.stages)||x.stages.length!==4)return '请选择浙江首卷看板导出的 JSON 备份。';
+ let last=0;
+ for(const [i,r] of x.stages.entries()){
+  const error=m=>BASE[i][0]+' · '+m;
+  if(!r||!Number.isInteger(r.budget)||r.budget<1||r.budget>60000)return error('预计用时应为 1 至 60000 分钟。');
+  if(!validStamp(r.begin)||!validStamp(r.end)||typeof r.note!=='string'||r.note.length>500||!Number.isInteger(r.rest)||r.rest<0)return error('请检查起止时间、扣除分钟和备注。');
+  if(!r.begin&&(r.end||r.rest))return error('请先填写实际开始时间。');
+  if(!r.begin)continue;
+  let a=when(r.begin),b=r.end?when(r.end):now;
+  if(a>now||b>now)return error('实际时间不能晚于现在，排期请设置计划开工。');
+  if(a<last)return error('时段与前一阶段重叠或顺序颠倒，请先核对时间。');
+  if(b<a||r.rest>b-a)return error('结束不能早于开始，扣除时间不能超过阶段历时。');
+  last=r.end?b:Infinity;
+ }
+ return '';
+}
+function calc(x,now=minute()){
+ const rows=x.stages.map((r,i)=>{
+  const a=r.begin?when(r.begin):null,b=r.end?when(r.end):null;
+  const used=a===null?null:Math.max(0,(b??now)-a-r.rest);
+  const left=b!==null?0:Math.max(0,r.budget-(used??0));
+  return {...r,i,a,b,used,left,active:a!==null&&b===null,done:b!==null};
+ });
+ const done=rows.filter(r=>r.done).length,run=rows.find(r=>r.active);
+ const start=rows.find(r=>r.a!==null)?.a, finish=done===4?rows[3].b:null;
+ const plan=sum(rows.map(r=>r.budget)),used=sum(rows.map(r=>r.used??0)),left=sum(rows.map(r=>r.left));
+ const pending=rows.filter(r=>!r.done),next=pending[0];
+ let at=Math.max(now,x.start&&start==null?when(x.start):now);
+ for(const r of pending){
+  r.etaStart=r.left?workStart(at):at;
+  at=r.etaEnd=addWork(at,r.left);
+ }
+ const end=finish??at, latest=left?addWork(DEAD,left,-1):DEAD-1;
+ const diff=dayOf(DEAD-1)/DAY-dayOf(end)/DAY;
+ const after=end>=DEAD,margin=diff>0?'提前 '+diff+' 天':diff<0?'逾期 '+(-diff)+' 天':'交付当日';
+ const exhausted=!!run&&!run.left;
+ const slow=rows.reduce((m,r)=>(finish!==null?r.used:r.budget)>(finish!==null?m.used:m.budget)?r:m);
+ return {rows,done,run,start,finish,plan,used,left,next,end,latest,diff,after,margin,exhausted,slow,
+ span:start==null?null:(finish??now)-start,days:(dayOf(DEAD-1)-dayOf(now))/DAY,
+ status:finish!==null?'已完成':run?'计时中':done?'待继续':'未开始'};
+}
+function delta(r){let d=r.used-r.budget;return r.done?(d===0?'符合预计':(d>0?'超出 ':'节省 ')+dur(Math.abs(d))):r.active?(d>0?'超出 '+dur(d):'余 '+dur(r.left)):'未开始'}
+const project=document.getElementById('tab-wb'), integrated=!!project;
+let root=document.getElementById('tab-zj'),jump,badge;
+if(integrated){
+ root=document.createElement('div');root.className='panel';root.id='tab-zj';project.before(root);
+ const nav=document.createElement('button');
+ nav.className='nav-item';nav.dataset.tab='zj';nav.innerHTML=icon('p1',17)+' 中考进度 <span class="nav-badge" id="zj-count">0/4</span>';
+ document.querySelector('.nav-item[data-tab="wb"]').before(nav);
+ badge=nav.querySelector('span');jump=document.createElement('button');jump.className='glass-box';jump.id='zj-link';project.prepend(jump);
+ const original=window.switchTab;
+ window.switchTab=function(id,title){
+  original(id,title);document.body.classList.toggle('zj-open',id==='zj');
+  if(id==='zj'){render();if(location.hash!=='#zj2027')location.hash='zj2027';}
+  else if(location.hash==='#zj2027')location.hash='';
+ };
+ nav.onclick=jump.onclick=()=>window.switchTab('zj','2027 中考进度');
+ window.addEventListener('hashchange',()=>{if(location.hash==='#zj2027')nav.click();else if(document.body.classList.contains('zj-open'))document.querySelector('.nav-item[data-tab="wb"]').click()});
+}
+root.classList.add('zj');
+let data=fresh(),storageWarning='',broken=false;
+function read(){
+ try{const s=localStorage.getItem(KEY);let v=s?JSON.parse(s):fresh();if(validate(v))throw Error();data=v;storageWarning='';broken=false;}
+ catch{storageWarning='无法读取本地记录，暂用初始值。请先导出备份或恢复有效记录。';broken=true}
+}
+read();
+root.innerHTML='<div id="zj-view"></div><dialog id="zj-modal" aria-labelledby="zj-modtitle"></dialog><input id="zj-upload" class="hide" type="file" accept=".json,application/json" aria-label="导入进度备份">';
+const view=root.querySelector('#zj-view'),dialog=root.querySelector('dialog'),file=root.querySelector('input');
+function commit(v,recover=false){
+ const error=validate(v);if(error)return error;
+ data=v;
+ try{
+  if(broken&&!recover)throw Error();
+  localStorage.setItem(KEY,JSON.stringify(v));broken=false;storageWarning='';
+ }catch{storageWarning='当前只保留在页面内存中。请导出备份，避免关闭页面后丢失。'}
+ render();return '';
+}
+function action(a,t,style='',aria=''){return '<button type="button" class="'+style+'" data-zj="'+a+'" '+(aria?'aria-label="'+aria+'" title="'+aria+'"':'')+'>'+t+'</button>'}
+function stage(r,m){
+ const b=BASE[r.i],state=r.done?'已完成':r.active?'进行中':'未开始';
+ return `<div class="stage" style="--col:var(--${palette[r.i]})">
+ <div class="desc"><span class="symbol">${icon('p'+r.i,21)}</span><div><strong>${b[0]}</strong><small>${b[1]}</small>${r.note?'<small class="notetext">'+escape(r.note)+'</small>':''}</div></div>
+ <div class="tim" data-label="预计用时"><b>${dur(r.budget)}</b><small>${Math.round(100*r.budget/m.plan)}% 工时</small></div>
+ <div class="tim" data-label="实测用时"><b>${dur(r.used)}</b>${r.used==null?'':`<small class="${r.used>r.budget?'bad':r.done?'good':''}">${delta(r)}</small>`}</div>
+ <div class="state ${r.done?'good':r.active?'blue':'future'}">${state}</div>
+ <div class="ops">${r.done?action('edit'+r.i,'详情','action',b[0]+'详情'):r.active?action('stop'+r.i,'结束','primary action','结束'+b[0]):m.next===r&&!m.run&&!m.rows.slice(r.i+1).some(later=>later.begin)?action('go'+r.i,'开始','primary action','开始'+b[0]):action('edit'+r.i,'记录','action','记录'+b[0])}
+ ${action('edit'+r.i,icon('edit'),'bare edit','编辑'+b[0]+'时间')}</div></div>`;
+}
+function review(m){
+ if(m.finish!=null){
+  const diff=m.used-m.plan;
+  return '四阶段合计投入 '+dur(m.used)+'，'+(diff===0?'与预估一致':(diff>0?'比预估多 ':'比预估少 ')+dur(Math.abs(diff)))+'。含间隔的总历时为 '+dur(m.span)+'，其中等待及休息 '+dur(m.span-m.used)+'。建议下份相似试卷参考本次分项实测。';
+ }
+ if(m.exhausted)return BASE[m.run.i][0]+'已用完预计时间。当前完工预测假设本阶段现在结束，实际时间可能更晚，请按剩余工作量调整预计值。';
+ if(m.start==null)return '按已有天梯和旧题可复用估算，另行搜题、补录和等待审核的时间未计入。首卷跑完后，可将各阶段的实测用时作为下一份同类卷的估算依据。';
+ return '已投入 '+dur(m.used)+'，预计剩余 '+dur(m.left)+'。预计总投入 '+dur(m.used+m.left)+'。'+(m.run?'当前阶段为'+BASE[m.run.i][0]+'。':'下一阶段为'+BASE[m.next.i][0]+'。');
+}
+function render(){
+ const m=calc(data),done=m.done===4,openIds=Array.from(view.querySelectorAll('details[open]'),el=>el.id);
+ const count=m.days<0?'已过 '+(-m.days)+' 天':m.days===0?'今天交付':'距交付 '+m.days+' 天';
+ if(jump){badge.textContent=m.done+'/4';jump.innerHTML=icon('p1',25)+'<span><b>2027 中考 · 浙江首卷</b><small>已完成 '+m.done+' / 4 阶段　预计 '+dur(m.plan)+'　交付 2027/01/15</small></span><i>查看进度 →</i>'}
+ const start=data.start?time(when(data.start)):'现在起算';
+ const best=m.slow;
+ const q=(t,v,s,c='')=>'<div><span>'+t+'</span><b class="'+c+'">'+v+'</b><small>'+s+'</small></div>';
+ view.innerHTML=`
+ <div class="panelbox">
+  <div class="cover row spread">${lake}<div><div class="kicker"><b>浙江省</b>首卷试跑　/　2027 中考</div>
+  <h2>2026 年浙江省中考数学试卷</h2><p>24 道大题　·　120 分　·　考情到课表</p></div>
+  <div class="deadline"><span>${icon('p3',14)}　最终交付</span><b>2027.01.15</b><span>${done?m.margin:count}</span></div></div>
+  <div class="numbers">
+  ${q('阶段进度',m.done+' <em>/ 4</em>',done?'首卷已跑通':BASE[m.next.i][0]+' · '+m.status,'blue')}
+  ${q('首卷预计用时',dur(m.plan),m.rows.every((r,i)=>r.budget===BASE[i][2])?'按首卷工作量试算':'按自定义时间估算')}
+  ${q('实际投入',m.start==null?'—':dur(m.used),m.start==null?'尚无计时记录':'总历时 '+dur(m.span))}
+  ${q(done?'实际完工':'预计完工',time(m.end),m.margin+(m.exhausted?' · 待调整':''),m.after||m.exhausted?'bad':'good')}
+  </div>
+ </div>
+ <div class="panelbox">
+  <div class="title row spread"><div class="row"><h3>四阶段进度</h3><span class="tag">${done?'实测已齐':'首卷预估'}</span></div>
+  ${action('export',icon('export')+'导出分析')}</div>
+  <div class="strip" role="img" aria-label="各阶段预计用时占比">${m.rows.map(r=>'<span title="'+BASE[r.i][0]+' '+dur(r.budget)+'" class="'+(r.done?'done':'')+'" style="--col:var(--'+palette[r.i]+');flex:'+r.budget+'"></span>').join('')}</div>
+  <div class="axis"><span>工时分配</span><span>共 ${dur(m.plan)}</span></div>
+  <div class="stage head"><div>阶段 / 工作内容</div><div>预计用时</div><div>实际用时</div><div>状态</div><div>计时 / 编辑</div></div>
+  ${m.rows.map(r=>stage(r,m)).join('')}
+  <div class="meta small">点击「开始」按北京时间计时，结束时可扣除休息。点铅笔可补录起止时间、调整预估并写备注。</div>
+  <details class="baseline" id="zj-base"><summary>查看首卷预估依据与各阶段交付物</summary>
+  ${BASE.map(b=>'<div><b>'+b[0]+' · '+dur(b[2])+'</b>　'+b[3]+'<br>交付物　'+b[4]+'</div>').join('')}
+  <p>以上是假设工作量与处理速度，未经实测。调整分项预计用时后，看板以填写值为准。仅对本卷计时，不代表全省交付进度。</p></details>
+ </div>
+ <div class="analysis">
+ <section class="panelbox"><div class="row spread"><h3>交付倒排</h3>${action('plan',icon('clock',14)+'设置开工','bare')}</div>
+ <div class="metric ${m.after?'bad':'good'}">${done?'实际':'预计'}${m.margin}</div>
+ <div class="row spread pair"><span>${m.start==null?'计划开工':'首次开工'}</span><b>${m.start==null?start:long(m.start)}</b></div>
+ <div class="row spread pair"><span>${done?'实际完工':m.start==null?'最迟开工':'余下工作最迟启动'}</span><b>${long(done?m.end:m.latest)}</b></div>
+ <p>${m.after?'已超出 1 月 15 日交付目标，请核对排期。':done?'以课表阶段的实际结束时间对标。':'按周一至周五 09:00–12:00、13:00–18:00 顺排，跳过元旦，其他调休未计。截止日按北京时间计至当日结束。'}</p>
+ <details id="zj-slots" style="margin-top:10px"><summary>各阶段起止时间</summary>${m.rows.map(r=>'<p>'+BASE[r.i][0]+(r.done?' · 实际':r.active?' · 计时中':' · 预计')+'<br>'+long(r.a??r.etaStart)+' 至 '+long(r.b??r.etaEnd)+(r.rest?'，扣除 '+dur(r.rest):'')+'</p>').join('')}</details></section>
+ <section class="panelbox"><div class="row spread"><h3>单卷耗时分析</h3><span class="small">${m.done} / 4 阶段实测</span></div>
+ <div class="metric">${BASE[best.i][0]}${done?'用时最长':'预计用时最长'} · ${dur(done?best.used:best.budget)}</div>
+ <p>${review(m)}</p><p>${done?'仅有一份样本，其他考区按卷量和复用情况调整。':'可在每个阶段结束后核对预计与实际的差值。最终分析按净投入统计，并分列阶段间隔与休息。'}</p></section>
+ </div>
+ <div class="backup row spread"><span class="small ${storageWarning?'bad':''}" role="status">${storageWarning||'进度仅保存在当前浏览器，换设备或页面前请导出备份。'}</span>
+ <div class="row">${action('backup','导出备份')}${action('import','导入进度')}</div></div>`;
+ openIds.forEach(id=>{const t=view.querySelector('#'+id);if(t)t.open=true});
+}
+function modal(title,body,submit,fn){
+ dialog.innerHTML='<form><div class="row spread"><h3 id="zj-modtitle">'+title+'</h3>'+action('cancel',icon('close'),'bare','关闭')+'</div>'+body+'<p class="error" role="alert"></p><div class="modfoot row">'+action('cancel','取消','bare')+'<button class="primary" type="submit">'+submit+'</button></div></form>';
+ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const err=fn(new FormData(e.currentTarget));if(err)dialog.querySelector('.error').textContent=err;else dialog.close()};
+ dialog.showModal();
+}
+function editor(i,stop=false){
+ const r=data.stages[i],name=BASE[i][0],end=stop?stamp(minute()):r.end;
+ modal((stop?'结束':'编辑')+' · '+name,`
+ <div class="notice">${BASE[i][4]}<br>初始预估　${BASE[i][3]}</div>
+ <div class="fields"><label>预计用时（分钟）<input name="budget" type="number" min="1" max="60000" value="${r.budget}" required></label><label>扣除休息 / 等待（分钟）<input type="number" name="rest" value="${r.rest}" min="0" required></label></div>
+ <label>实际开始时间 · 北京时间<input type="datetime-local" name="begin" value="${r.begin}"></label>
+ <label>实际结束时间 · 北京时间<input type="datetime-local" name="end" value="${end}" ${stop?'required':''}></label>
+ <p class="small">仅填写开始时间会持续计时。清空两项并把扣除时间设为 0，可撤销该阶段计时。</p>
+ <label>备注（可选）<textarea name="note" rows="2" maxlength="500" placeholder="记录异常、返工或待核问题">${escape(r.note)}</textarea></label>`,stop?'完成阶段':'保存',f=>{
+  const next=structuredClone(data);
+  next.stages[i]={budget:Number(f.get('budget')),begin:f.get('begin'),end:f.get('end'),rest:Number(f.get('rest')),note:f.get('note').trim()};
+  return commit(next);
+ });
+}
+function report(){
+ const m=calc(data);
+ return ['2027 中考进度分析 · 浙江首卷',PAPER+'　24 道大题 / 120 分','生成时间　'+long(minute())+'（北京时间）','交付目标　2027-01-15 当日结束','计划开工　'+(data.start?long(when(data.start)):'未指定，按当前时间起算'),'阶段进度　'+m.done+' / 4','预计总工时　'+dur(m.plan),'已经投入　'+(m.start==null?'尚未开始':dur(m.used)),'总历时（含间隔）　'+dur(m.span),
+  (m.done===4?'实际':'预计')+'完工　'+long(m.end)+'　'+m.margin,
+  m.done===4?'实测与预计差额　'+(m.used-m.plan)+' 分钟':'余下工作最迟启动　'+long(m.latest),
+  '','各阶段明细',...m.rows.flatMap((r,i)=>['', (i+1)+'．'+BASE[i][0]+'　'+(r.done?'已完成':r.active?'计时中':'未开始'),
+  '预计 '+dur(r.budget)+'　实测 '+dur(r.used)+'　'+delta(r),
+  '实际开始 '+(r.begin?long(r.a):'—')+'　实际结束 '+(r.end?long(r.b):'—')+'　扣除 '+dur(r.rest),
+  !r.done?'预测时段 '+long(r.a??r.etaStart)+' 至 '+long(r.etaEnd):'本阶段已结束',
+  '交付物　'+BASE[i][4], '初始试算　'+BASE[i][2]+' 分钟。'+BASE[i][3],
+  '备注　'+(r.note||'无')]),'','单卷结论',review(m),BASE[m.slow.i][0]+(m.done===4?'实测耗时最长':'预计耗时最长')+'。','初始数值为工作量假设。预测按周一至周五 09:00–12:00、13:00–18:00，跳过元旦，不含其他调休。','实测工时为每段起止差减手工扣除时间。只用于首卷试跑，不代表全省或所有考区进度。'].join('\n');
+}
+function download(name,text,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+}
+root.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-zj]');if(!btn)return;
+ const a=btn.dataset.zj,i=Number(a.slice(-1)),today=stamp(minute()).slice(0,10);
+ if(a==='cancel')dialog.close();
+ if(a==='plan')modal('设置首卷开工时间','<label>计划开始 · 北京时间<input type="datetime-local" name="start" value="'+data.start+'"></label><p class="small">留空按现在起算。已到计划时间且仍未开工时，从当前时间预测。开始计时后以实际进度为准。按工作日每天 8 小时计算，不自动扣除实测中的休息。</p>','保存计划',f=>commit({...data,start:f.get('start')}));
+ if(a.startsWith('edit')||a.startsWith('stop'))editor(i,a.startsWith('stop'));
+ if(a.startsWith('go')){
+  const v=structuredClone(data);v.stages[i].begin=stamp(minute());const err=commit(v);if(err)alert(err);
+ }
+ if(a==='export')download('浙江首卷耗时分析_'+today+'.txt','\uFEFF'+report(),'text/plain;charset=utf-8');
+ if(a==='backup')download('浙江首卷进度_'+today+'.json',JSON.stringify(data,null,2),'application/json');
+ if(a==='import')file.click();
+});
+file.onchange=async()=>{
+ const f=file.files?.[0];file.value='';if(!f)return;
+ try{
+  if(f.size>150000)throw Error('文件过大，请使用本看板导出的进度文件。');
+  let v=JSON.parse(await f.text()); v=v?.zj2027??v;
+  const err=validate(v);if(err)throw Error(err);
+  const m=calc(v);modal('恢复浙江首卷进度','<p class="notice">备份中已完成 '+m.done+' 个阶段，预计 '+dur(m.plan)+'。恢复后将替换当前看板的进度，不影响其他工作台记录。</p>','确认恢复',()=>commit(v,true));
+ }catch(err){alert(err instanceof SyntaxError?'备份格式不正确，现有数据未更改。':err.message)}
+};
+window.addEventListener('storage',e=>{if(e.key===KEY){read();if(dialog.open)dialog.close();render()}});
+let last=minute();
+setInterval(()=>{if(minute()!==last&&!document.hidden&&!dialog.open&&(!integrated||root.classList.contains('on'))){last=minute();render()}},5000);
+render();
+if(integrated&&location.hash==='#zj2027')document.querySelector('[data-tab="zj"]').click();
+})();
+</script>
+<!-- MATHOPS-ZJ27:END -->
 </body>
 </html>
