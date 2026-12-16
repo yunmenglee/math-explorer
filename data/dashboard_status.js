@@ -1,11 +1,11 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:14:50",
+  "generated_at": "2026-12-16 11:19:28",
   "git": {
-    "local_head": "f6995a9",
-    "local_head_full": "f6995a996ac4a1f9b18f7774005213c77c8f28d4",
+    "local_head": "8734842",
+    "local_head_full": "8734842de735a152c18c212281852b32235fb2c1",
     "origin_head": "f6995a9",
     "origin_head_full": "f6995a996ac4a1f9b18f7774005213c77c8f28d4",
-    "ahead_count": 0,
+    "ahead_count": 1,
     "last_push_status": "success",
     "last_push_note": "第 6 批 5 个初中几何模型推送成功"
   },
@@ -1713,6 +1713,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "8734842",
+      "date": "2026-12-16 11:14:50 +0800",
+      "message": "fix: align parallel_pencil diagram and labels (A,B,C,D,E,M) with reference",
+      "pushed": false
+    },
+    {
       "hash": "f6995a9",
       "date": "2026-12-16 11:09:14 +0800",
       "message": "chore: sync dashboard status after batch 6 push",
@@ -1794,12 +1800,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "6e9406a",
       "date": "2026-12-15 18:47:45 +0800",
       "message": "data: 菱形中的将军饮马 换白底配图(image265_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "3b0df5a",
-      "date": "2026-12-15 18:44:55 +0800",
-      "message": "data: 菱形中将军饮马+垂线段最短求最值 换白底配图(image264_v2)",
       "pushed": true
     }
   ],

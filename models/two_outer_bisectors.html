@@ -30,26 +30,30 @@
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="title">两外角平分线模型：∠P = 90° - ½∠A</div>
-    <div class="hint">拖动顶点 A，观察外角平分线交角 ∠P 与 ∠A 的定量关系</div>
+    <div class="title">两外角平分线模型：BD 平分 ∠EBC，CD 平分 ∠FCB ⇒ ∠D = 90° - ½∠A</div>
+    <div class="hint">拖动顶点 A，观察 ∠1=∠2、∠3=∠4 与 ∠D 的定量关系</div>
   </div>
   <div class="stage">
     <svg id="svg" viewBox="0 0 640 360">
-      <line id="extAB" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
-      <line id="extAC" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line id="extBE" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="extCF" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
       <polygon id="triABC" fill="rgba(99,102,241,0.06)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
-      <line id="bp" stroke="#0284c7" stroke-width="2.2"/>
-      <line id="cp" stroke="#0284c7" stroke-width="2.2"/>
+      <line id="bd" stroke="#0284c7" stroke-width="2.2"/>
+      <line id="cd" stroke="#0284c7" stroke-width="2.2"/>
       <path id="arcA" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
-      <path id="arcP" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+      <path id="arcD" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+      <text id="lbl1" font-size="11.5" font-weight="700" fill="#0284c7">1</text>
+      <text id="lbl2" font-size="11.5" font-weight="700" fill="#0284c7">2</text>
+      <text id="lbl3" font-size="11.5" font-weight="700" fill="#0284c7">3</text>
+      <text id="lbl4" font-size="11.5" font-weight="700" fill="#0284c7">4</text>
       <g id="pts"></g>
     </svg>
   </div>
   <div class="stats">
     <div class="stat"><div class="k">∠A</div><div class="v" id="vA">60.0°</div></div>
     <div class="stat"><div class="k">90° - ½∠A</div><div class="v" id="vFormula">60.0°</div></div>
-    <div class="stat ok"><div class="k">实测 ∠P</div><div class="v" id="vP">60.0°</div></div>
-    <div class="stat"><div class="k">∠P + ½∠A</div><div class="v" id="vCheck">90.0°</div></div>
+    <div class="stat ok"><div class="k">实测 ∠D</div><div class="v" id="vD">60.0°</div></div>
+    <div class="stat"><div class="k">∠D + ½∠A</div><div class="v" id="vCheck">90.0°</div></div>
   </div>
   <div class="btns">
     <button id="btnAnim" onclick="toggleAnim()">▶ 自动演示</button>
@@ -87,47 +91,62 @@ function arcPath(cx, cy, r, u, v){
 function render(){
   const uAB = norm({x: B.x - A.x, y: B.y - A.y});
   const uAC = norm({x: C.x - A.x, y: C.y - A.y});
-  const extB = {x: B.x + uAB.x * 160, y: B.y + uAB.y * 160};
-  const extC = {x: C.x + uAC.x * 160, y: C.y + uAC.y * 160};
+  const E = {x: B.x + uAB.x * 130, y: B.y + uAB.y * 130};
+  const F = {x: C.x + uAC.x * 130, y: C.y + uAC.y * 130};
 
-  // Outer bisector directions at B (bisects extAB and BC) and C (bisects extAC and CB)
   const dirBC = norm({x: C.x - B.x, y: C.y - B.y});
   const dirCB = {x: -dirBC.x, y: -dirBC.y};
   const bisB = norm({x: uAB.x + dirBC.x, y: uAB.y + dirBC.y});
   const bisC = norm({x: uAC.x + dirCB.x, y: uAC.y + dirCB.y});
-  const P = intersectLines(B, bisB, C, bisC);
+  const D = intersectLines(B, bisB, C, bisC);
 
   document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
-  const e1 = document.getElementById('extAB');
-  e1.setAttribute('x1', B.x); e1.setAttribute('y1', B.y); e1.setAttribute('x2', extB.x); e1.setAttribute('y2', extB.y);
-  const e2 = document.getElementById('extAC');
-  e2.setAttribute('x1', C.x); e2.setAttribute('y1', C.y); e2.setAttribute('x2', extC.x); e2.setAttribute('y2', extC.y);
+  const e1 = document.getElementById('extBE');
+  e1.setAttribute('x1', B.x); e1.setAttribute('y1', B.y); e1.setAttribute('x2', E.x); e1.setAttribute('y2', E.y);
+  const e2 = document.getElementById('extCF');
+  e2.setAttribute('x1', C.x); e2.setAttribute('y1', C.y); e2.setAttribute('x2', F.x); e2.setAttribute('y2', F.y);
 
-  const lbp = document.getElementById('bp');
-  lbp.setAttribute('x1', B.x); lbp.setAttribute('y1', B.y); lbp.setAttribute('x2', P.x); lbp.setAttribute('y2', P.y);
-  const lcp = document.getElementById('cp');
-  lcp.setAttribute('x1', C.x); lcp.setAttribute('y1', C.y); lcp.setAttribute('x2', P.x); lcp.setAttribute('y2', P.y);
+  const lbd = document.getElementById('bd');
+  lbd.setAttribute('x1', B.x); lbd.setAttribute('y1', B.y); lbd.setAttribute('x2', D.x); lbd.setAttribute('y2', D.y);
+  const lcd = document.getElementById('cd');
+  lcd.setAttribute('x1', C.x); lcd.setAttribute('y1', C.y); lcd.setAttribute('x2', D.x); lcd.setAttribute('y2', D.y);
 
   const angA = angleBetween({x: B.x - A.x, y: B.y - A.y}, {x: C.x - A.x, y: C.y - A.y});
-  const angP = angleBetween({x: B.x - P.x, y: B.y - P.y}, {x: C.x - P.x, y: C.y - P.y});
+  const angD = angleBetween({x: B.x - D.x, y: B.y - D.y}, {x: C.x - D.x, y: C.y - D.y});
   document.getElementById('arcA').setAttribute('d', arcPath(A.x, A.y, 24, {x:B.x-A.x,y:B.y-A.y}, {x:C.x-A.x,y:C.y-A.y}));
-  document.getElementById('arcP').setAttribute('d', arcPath(P.x, P.y, 24, {x:B.x-P.x,y:B.y-P.y}, {x:C.x-P.x,y:C.y-P.y}));
+  document.getElementById('arcD').setAttribute('d', arcPath(D.x, D.y, 24, {x:B.x-D.x,y:B.y-D.y}, {x:C.x-D.x,y:C.y-D.y}));
+
+  // 标注 ∠1, ∠2, ∠3, ∠4
+  const d1 = norm({x: uAB.x + bisB.x, y: uAB.y + bisB.y});
+  const d2 = norm({x: dirBC.x + bisB.x, y: dirBC.y + bisB.y});
+  const d3 = norm({x: dirCB.x + bisC.x, y: dirCB.y + bisC.y});
+  const d4 = norm({x: uAC.x + bisC.x, y: uAC.y + bisC.y});
+  document.getElementById('lbl1').setAttribute('x', B.x + d1.x * 26 - 3);
+  document.getElementById('lbl1').setAttribute('y', B.y + d1.y * 26 + 4);
+  document.getElementById('lbl2').setAttribute('x', B.x + d2.x * 28 - 3);
+  document.getElementById('lbl2').setAttribute('y', B.y + d2.y * 28 + 4);
+  document.getElementById('lbl3').setAttribute('x', C.x + d3.x * 28 - 3);
+  document.getElementById('lbl3').setAttribute('y', C.y + d3.y * 28 + 4);
+  document.getElementById('lbl4').setAttribute('x', C.x + d4.x * 26 - 3);
+  document.getElementById('lbl4').setAttribute('y', C.y + d4.y * 26 + 4);
 
   document.getElementById('vA').textContent = angA.toFixed(1) + '°';
   document.getElementById('vFormula').textContent = (90 - angA/2).toFixed(1) + '°';
-  document.getElementById('vP').textContent = angP.toFixed(1) + '°';
-  document.getElementById('vCheck').textContent = (angP + angA/2).toFixed(1) + '°';
+  document.getElementById('vD').textContent = angD.toFixed(1) + '°';
+  document.getElementById('vCheck').textContent = (angD + angA/2).toFixed(1) + '°';
 
   const nodes = [
     {k:'A', p:A, c:'#4f46e5', dx:0, dy:-14, drag:true},
     {k:'B', p:B, c:'#1e293b', dx:-16, dy:4, drag:false},
     {k:'C', p:C, c:'#1e293b', dx:16, dy:4, drag:false},
-    {k:'P', p:P, c:'#ef4444', dx:0, dy:18, drag:false}
+    {k:'D', p:D, c:'#ef4444', dx:0, dy:18, drag:false},
+    {k:'E', p:E, c:'#64748b', dx:-14, dy:6, drag:false},
+    {k:'F', p:F, c:'#64748b', dx:14, dy:6, drag:false}
   ];
   document.getElementById('pts').innerHTML = nodes.map(n => `
     <g class="${n.drag?'pt':''}" data-k="${n.k}">
       ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
-      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
       <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
     </g>
   `).join('');

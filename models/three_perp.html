@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>三垂直模型（K字全等）· 动态交互模型</title>
+<title>三垂直模型 · 动态交互模型</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
@@ -30,26 +30,26 @@
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="title">三垂直模型：AC = BC，∠ACB = 90° ⇒ △ADC ≌ △CEB</div>
-    <div class="hint">拖动点 A 改变直角三角形大小和朝向，观察三垂直对应边相等</div>
+    <div class="title">三垂直模型：AB = AC，∠BAC = 90°，BD ⊥ DE，CE ⊥ DE ⇒ △ADB ≌ △CEA</div>
+    <div class="hint">拖动点 B 改变直角边长与倾角，观察三垂直全等对应边实时相等</div>
   </div>
   <div class="stage">
     <svg id="svg" viewBox="0 0 640 350">
-      <line x1="60" y1="270" x2="580" y2="270" stroke="#1e293b" stroke-width="2.4"/>
+      <line x1="60" y1="90" x2="580" y2="90" stroke="#1e293b" stroke-width="2.4"/>
       <polygon id="tri1" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2"/>
       <polygon id="tri2" fill="rgba(14,165,233,0.14)" stroke="#0284c7" stroke-width="2"/>
       <polygon id="triC" fill="rgba(245,158,11,0.08)" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>
-      <path id="rtD" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
-      <path id="rtE" fill="none" stroke="#0284c7" stroke-width="1.6"/>
-      <path id="rtC" fill="none" stroke="#d97706" stroke-width="1.6"/>
+      <path id="rtD" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <path id="rtE" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <path id="rtA" fill="none" stroke="#ef4444" stroke-width="1.8"/>
       <g id="pts"></g>
     </svg>
   </div>
   <div class="stats">
     <div class="stat ok"><div class="k">AD = CE</div><div class="v" id="v1">120 / 120</div></div>
-    <div class="stat ok"><div class="k">CD = BE</div><div class="v" id="v2">90 / 90</div></div>
-    <div class="stat"><div class="k">AC = BC</div><div class="v" id="v3">150 / 150</div></div>
-    <div class="stat"><div class="k">DE = AD + BE</div><div class="v" id="v4">210</div></div>
+    <div class="stat ok"><div class="k">BD = AE</div><div class="v" id="v2">130 / 130</div></div>
+    <div class="stat"><div class="k">AB = AC</div><div class="v" id="v3">177 / 177</div></div>
+    <div class="stat"><div class="k">DE = AD + AE</div><div class="v" id="v4">250</div></div>
   </div>
   <div class="btns">
     <button id="btnAnim" onclick="toggleAnim()">▶ 自动旋转</button>
@@ -58,42 +58,42 @@
 </div>
 <script>
 const svg = document.getElementById('svg');
-const C = {x: 310, y: 270};
-let A = {x: 190, y: 140};
+const A = {x: 310, y: 90};
+let B = {x: 190, y: 230};
 let drag = false, animId = null;
 
 function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
 function render(){
-  const dx = A.x - C.x, dy = A.y - C.y; // dy < 0
-  // Rotate CA clockwise 90 deg: (dx, dy) -> (-dy, dx) if dy<0, wait: (1, -1) -> (1, 1) no! we want B above line (y < 270)
-  // Clockwise 90 in screen coords (y down): (x, y) -> (-y, x). For dx=-120, dy=-130 -> (130, -120) -> y = 270-120 = 150!
-  const B = {x: C.x - dy, y: C.y + dx};
-  const D = {x: A.x, y: C.y};
-  const E = {x: B.x, y: C.y};
+  const dx = B.x - A.x, dy = B.y - A.y; // dy > 0 (below line DE)
+  // Rotate AB counter-clockwise 90 deg in screen coords (y down): (dx, dy) -> (dy, -dx)
+  // For dx=-120, dy=140 -> (140, 120) -> C is at (310+140, 90+120), also below line DE!
+  const C = {x: A.x + dy, y: A.y - dx};
+  const D = {x: B.x, y: A.y};
+  const E = {x: C.x, y: A.y};
 
-  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}`);
-  document.getElementById('tri2').setAttribute('points', `${C.x},${C.y} ${E.x},${E.y} ${B.x},${B.y}`);
-  document.getElementById('triC').setAttribute('points', `${A.x},${A.y} ${C.x},${C.y} ${B.x},${B.y}`);
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${B.x},${B.y}`);
+  document.getElementById('tri2').setAttribute('points', `${A.x},${A.y} ${E.x},${E.y} ${C.x},${C.y}`);
+  document.getElementById('triC').setAttribute('points', `${B.x},${B.y} ${A.x},${A.y} ${C.x},${C.y}`);
 
   const s = 12;
-  document.getElementById('rtD').setAttribute('d', `M ${D.x} ${D.y-s} L ${D.x+s} ${D.y-s} L ${D.x+s} ${D.y}`);
-  document.getElementById('rtE').setAttribute('d', `M ${E.x} ${E.y-s} L ${E.x-s} ${E.y-s} L ${E.x-s} ${E.y}`);
-  const uCA = {x: dx/dist(A,C)*14, y: dy/dist(A,C)*14};
-  const uCB = {x: (B.x-C.x)/dist(B,C)*14, y: (B.y-C.y)/dist(B,C)*14};
-  document.getElementById('rtC').setAttribute('d', `M ${C.x+uCA.x} ${C.y+uCA.y} L ${C.x+uCA.x+uCB.x} ${C.y+uCA.y+uCB.y} L ${C.x+uCB.x} ${C.y+uCB.y}`);
+  document.getElementById('rtD').setAttribute('d', `M ${D.x} ${D.y+s} L ${D.x+s} ${D.y+s} L ${D.x+s} ${D.y}`);
+  document.getElementById('rtE').setAttribute('d', `M ${E.x} ${E.y+s} L ${E.x-s} ${E.y+s} L ${E.x-s} ${E.y}`);
+  const uAB = {x: dx/dist(B,A)*14, y: dy/dist(B,A)*14};
+  const uAC = {x: (C.x-A.x)/dist(C,A)*14, y: (C.y-A.y)/dist(C,A)*14};
+  document.getElementById('rtA').setAttribute('d', `M ${A.x+uAB.x} ${A.y+uAB.y} L ${A.x+uAB.x+uAC.x} ${A.y+uAB.y+uAC.y} L ${A.x+uAC.x} ${A.y+uAC.y}`);
 
-  const ad = dist(A,D), ce = dist(C,E), cd = dist(C,D), be = dist(B,E), ac = dist(A,C), bc = dist(B,C);
+  const ad = dist(A,D), ce = dist(C,E), bd = dist(B,D), ae = dist(A,E), ab = dist(A,B), ac = dist(A,C);
   document.getElementById('v1').textContent = `${Math.round(ad)} / ${Math.round(ce)}`;
-  document.getElementById('v2').textContent = `${Math.round(cd)} / ${Math.round(be)}`;
-  document.getElementById('v3').textContent = `${Math.round(ac)} / ${Math.round(bc)}`;
+  document.getElementById('v2').textContent = `${Math.round(bd)} / ${Math.round(ae)}`;
+  document.getElementById('v3').textContent = `${Math.round(ab)} / ${Math.round(ac)}`;
   document.getElementById('v4').textContent = Math.round(dist(D,E));
 
   const nodes = [
-    {k:'A', p:A, c:'#4f46e5', dy:-14, drag:true},
-    {k:'B', p:B, c:'#0284c7', dy:-14, drag:false},
-    {k:'C', p:C, c:'#d97706', dy:18, drag:false},
-    {k:'D', p:D, c:'#4f46e5', dy:18, drag:false},
-    {k:'E', p:E, c:'#0284c7', dy:18, drag:false}
+    {k:'A', p:A, c:'#d97706', dy:-14, drag:false},
+    {k:'B', p:B, c:'#4f46e5', dy:18, drag:true},
+    {k:'C', p:C, c:'#0284c7', dy:18, drag:false},
+    {k:'D', p:D, c:'#4f46e5', dy:-14, drag:false},
+    {k:'E', p:E, c:'#0284c7', dy:-14, drag:false}
   ];
   document.getElementById('pts').innerHTML = nodes.map(n => `
     <g class="${n.drag?'pt':''}" data-k="${n.k}">
@@ -111,25 +111,25 @@ function toggleAnim(){
   let ang = Math.PI * 0.72, dir = 1;
   const step = () => {
     ang += dir * 0.012;
-    if(ang > Math.PI * 0.92) dir = -1;
-    if(ang < Math.PI * 0.56) dir = 1;
-    A.x = C.x + 170 * Math.cos(ang);
-    A.y = C.y - 170 * Math.sin(ang);
+    if(ang > Math.PI * 0.90) dir = -1;
+    if(ang < Math.PI * 0.58) dir = 1;
+    B.x = A.x + 175 * Math.cos(ang);
+    B.y = A.y + 175 * Math.sin(ang);
     render();
     animId = requestAnimationFrame(step);
   };
   animId = requestAnimationFrame(step);
 }
-function resetState(){ if(animId) toggleAnim(); A = {x: 190, y: 140}; render(); }
+function resetState(){ if(animId) toggleAnim(); B = {x: 190, y: 230}; render(); }
 
 svg.addEventListener('pointerdown', e => {
-  if(e.target.closest('[data-k="A"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); }
+  if(e.target.closest('[data-k="B"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); }
 });
 svg.addEventListener('pointermove', e => {
   if(!drag) return;
   const r = svg.getBoundingClientRect();
-  A.x = Math.max(90, Math.min(C.x - 30, (e.clientX - r.left) * 640 / r.width));
-  A.y = Math.max(55, Math.min(C.y - 35, (e.clientY - r.top) * 350 / r.height));
+  B.x = Math.max(90, Math.min(A.x - 30, (e.clientX - r.left) * 640 / r.width));
+  B.y = Math.max(A.y + 35, Math.min(310, (e.clientY - r.top) * 350 / r.height));
   render();
 });
 svg.addEventListener('pointerup', () => drag = false);
