@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>旋转对称中心的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">旋转对称中心的定义：绕定点 O 旋转一定角度（0° &lt; α &lt; 360°）后能与自身重合</div>
+    <div class="hint">切换不同对称图形并拖动旋转角，观察在最小旋转角倍数处与初始图形完美重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+      <polygon id="poly1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="320" cy="175" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+      <text x="320" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">O (旋转对称中心)</text>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转角度：<strong id="angLbl">0°</strong></span>
+    <input id="angSlider" type="range" min="0" max="360" value="0" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前图形</div><div class="v" id="vName">正三角形</div></div>
+    <div class="stat"><div class="k">最小旋转角</div><div class="v" id="vMin">120°</div></div>
+    <div class="stat"><div class="k">当前旋转角</div><div class="v" id="vAng">0°</div></div>
+    <div class="stat" id="stBox"><div class="k">重合状态</div><div class="v" id="vState">初始位置</div></div>
+  </div>
+  <div class="btns">
+    <button id="b3" class="on" onclick="setShape(3)">正三角形 (120°)</button>
+    <button id="b4" onclick="setShape(4)">正方形 (90°)</button>
+    <button id="b6" onclick="setShape(6)">正六边形 (60°)</button>
+    <button onclick="snapNext()">✨ 转到下一个重合角</button>
+    <button onclick="setAng(0)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x:320, y:175}, R = 108;
+let sides = 3, ang = 0;
+
+function ptsFor(n, offsetDeg){
+  const res = [];
+  for(let i=0; i<n; i++){
+    const a = (-90 + offsetDeg + i*360/n) * Math.PI / 180;
+    res.push(`${O.x + R*Math.cos(a)},${O.y + R*Math.sin(a)}`);
+  }
+  return res.join(' ');
+}
+
+function render(){
+  const minAng = 360 / sides;
+  const rem = ang % minAng;
+  const aligned = (rem <= 2 || Math.abs(rem - minAng) <= 2);
+  const effectiveAng = aligned ? Math.round(ang / minAng) * minAng : ang;
+
+  document.getElementById('poly0').setAttribute('points', ptsFor(sides, 0));
+  const p1 = document.getElementById('poly1');
+  p1.setAttribute('points', ptsFor(sides, effectiveAng));
+  p1.setAttribute('stroke', aligned ? '#059669' : '#4f46e5');
+  p1.setAttribute('fill', aligned ? 'rgba(16,185,129,0.22)' : 'rgba(79,70,229,0.16)');
+
+  const names = {3:'正三角形', 4:'正方形', 6:'正六边形'};
+  document.getElementById('vName').textContent = names[sides];
+  document.getElementById('vMin').textContent = minAng + '°';
+  document.getElementById('angLbl').textContent = effectiveAng + '°';
+  document.getElementById('vAng').textContent = effectiveAng + '°';
+
+  const isInnerMatch = aligned && effectiveAng > 0 && effectiveAng < 360;
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (aligned ? 'ok' : '');
+  document.getElementById('vState').textContent = effectiveAng === 0 ? '初始位置' : (isInnerMatch ? '旋转后完全重合 ✓' : (effectiveAng === 360 ? '旋转一周归位' : '未重合'));
+
+  const badge = document.getElementById('badge');
+  badge.textContent = isInnerMatch
+    ? `✓ 绕中心 O 旋转 ${effectiveAng}° 后与原图形完全重合！`
+    : (effectiveAng === 0 ? `拖动滑块或点击「转到下一个重合角」（最小旋转角 ${minAng}°）` : `旋转 ${effectiveAng}° 时尚未与原图形重合`);
+  badge.setAttribute('fill', isInnerMatch ? '#059669' : '#64748b');
+}
+
+function setAng(v){ ang = Number(v); document.getElementById('angSlider').value = ang; render(); }
+function setShape(n){
+  sides = n;
+  [3,4,6].forEach(k => document.getElementById('b'+k).classList.toggle('on', k===n));
+  setAng(0);
+}
+function snapNext(){
+  const minAng = 360 / sides;
+  let next = (Math.floor(ang / minAng) + 1) * minAng;
+  if(next >= 360) next = minAng;
+  setAng(next);
+}
+render();
+</script>
+</body>
+</html>

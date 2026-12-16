@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>旋转的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">旋转的定义：绕定点 O（旋转中心）沿某个方向旋转一个角度（旋转角）</div>
+    <div class="hint">拖动旋转角滑块或切换方向，观察每一点绕 O 转过的角度完全相同且到 O 距离不变</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <circle id="cA" cx="320" cy="185" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <circle id="cB" cx="320" cy="185" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <polygon id="poly0" fill="rgba(148,163,184,0.12)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="segOA" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4,4"/>
+      <line id="segOAp" stroke="#ef4444" stroke-width="1.8"/>
+      <path id="arcO" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.5"/>
+      <polygon id="poly1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="320" cy="185" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+      <text x="320" y="204" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">O (旋转中心)</text>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转角 θ：<strong id="angLbl">75°</strong></span>
+    <input id="angSlider" type="range" min="0" max="360" value="75" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">旋转中心</div><div class="v">定点 O</div></div>
+    <div class="stat"><div class="k">旋转方向</div><div class="v" id="vDir">逆时针</div></div>
+    <div class="stat"><div class="k">旋转角 ∠AOA'</div><div class="v" id="vAng">75°</div></div>
+    <div class="stat ok"><div class="k">半径关系</div><div class="v">OA = OA' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="toggleDir()">⇄ 切换顺/逆时针</button>
+    <button onclick="animateRot()">▶ 动画旋转</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x:320, y:185};
+const base = [{k:'A',x:430,y:120},{k:'B',x:475,y:210},{k:'C',x:390,y:225}];
+let ang = 75, ccw = true, animId = null;
+
+function rotPt(p, deg){
+  const th = (ccw ? -deg : deg) * Math.PI / 180;
+  return {
+    k: p.k + "'",
+    x: O.x + (p.x-O.x)*Math.cos(th) - (p.y-O.y)*Math.sin(th),
+    y: O.y + (p.x-O.x)*Math.sin(th) + (p.y-O.y)*Math.cos(th)
+  };
+}
+
+function render(){
+  const moved = base.map(p => rotPt(p, ang));
+  document.getElementById('cA').setAttribute('r', Math.hypot(base[0].x-O.x, base[0].y-O.y));
+  document.getElementById('cB').setAttribute('r', Math.hypot(base[1].x-O.x, base[1].y-O.y));
+
+  document.getElementById('poly0').setAttribute('points', base.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('poly1').setAttribute('points', moved.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const setL = (id,p,q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('segOA', O, base[0]); setL('segOAp', O, moved[0]);
+
+  const arc = document.getElementById('arcO');
+  if(ang > 0 && ang < 360){
+    const r = 34;
+    const a1 = Math.atan2(base[0].y-O.y, base[0].x-O.x);
+    const a2 = Math.atan2(moved[0].y-O.y, moved[0].x-O.x);
+    const p1 = {x:O.x+r*Math.cos(a1), y:O.y+r*Math.sin(a1)};
+    const p2 = {x:O.x+r*Math.cos(a2), y:O.y+r*Math.sin(a2)};
+    const la = ang > 180 ? 1 : 0;
+    const sw = ccw ? 0 : 1;
+    arc.style.display = '';
+    arc.setAttribute('d', `M ${O.x} ${O.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${la} ${sw} ${p2.x} ${p2.y} Z`);
+  }else{
+    arc.style.display = 'none';
+  }
+
+  document.getElementById('pts').innerHTML =
+    base.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#64748b"/><text x="${p.x+10}" y="${p.y-6}" font-size="12" font-weight="700" fill="#64748b">${p.k}</text>`).join('') +
+    moved.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#4f46e5" stroke="#fff" stroke-width="2"/><text x="${p.x+10}" y="${p.y-6}" font-size="13" font-weight="700" fill="#4f46e5">${p.k}</text>`).join('');
+
+  document.getElementById('angLbl').textContent = ang + '°';
+  document.getElementById('vAng').textContent = ang + '°';
+  document.getElementById('vDir').textContent = ccw ? '逆时针' : '顺时针';
+  document.getElementById('badge').textContent = `✓ △ABC 绕旋转中心 O ${ccw?'逆':'顺'}时针旋转 ${ang}° 得到 △A'B'C'，OA = OA'`;
+}
+
+function setAng(v){ ang = Number(v); document.getElementById('angSlider').value = ang; render(); }
+function toggleDir(){ ccw = !ccw; render(); }
+function animateRot(){
+  if(animId) cancelAnimationFrame(animId);
+  const target = ang > 15 ? ang : 90;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.02);
+    setAng(Math.round(target * t));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId){cancelAnimationFrame(animId);animId=null;} ccw=true; setAng(75); }
+render();
+</script>
+</body>
+</html>

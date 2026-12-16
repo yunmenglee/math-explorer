@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移的特征：对应角相等且两边分别平行同向 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移的特征：对应角相等，且对应角的两边分别平行（或共线）、方向相同</div>
+    <div class="hint">拖动 A、B、C 改变角大小，或拖动 B' 改变平移位置，观察两边平行同向且 ∠ABC = ∠A'B'C'</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <defs>
+        <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#ef4444"/></marker>
+        <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#0ea5e9"/></marker>
+      </defs>
+      <path id="arc0" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="1.6"/>
+      <path id="arc1" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="1.6"/>
+      <line id="rBA" stroke="#ef4444" stroke-width="2.6" marker-end="url(#arrR)"/>
+      <line id="rBC" stroke="#0ea5e9" stroke-width="2.6" marker-end="url(#arrB)"/>
+      <line id="rBpAp" stroke="#ef4444" stroke-width="2.6" marker-end="url(#arrR)"/>
+      <line id="rBpCp" stroke="#0ea5e9" stroke-width="2.6" marker-end="url(#arrB)"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠ABC</div><div class="v" id="vAng0">0°</div></div>
+    <div class="stat"><div class="k">∠A'B'C'</div><div class="v" id="vAng1">0°</div></div>
+    <div class="stat"><div class="k">对应边关系</div><div class="v" id="vRel">平行且同向</div></div>
+    <div class="stat ok"><div class="k">结论验证</div><div class="v">对应角相等 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setCollinear()">✨ 同一直线情形（BC 与 B'C' 共线）</button>
+    <button onclick="resetAng()">↺ 复位（一般平行情形）</button>
+  </div>
+</div>
+<script>
+let B = {x:115,y:245}, A = {x:210,y:105}, C = {x:275,y:245};
+let shift = {dx:225, dy:-35}, dragKey = null;
+
+function angAt(V, P, Q){
+  const u = {x:P.x-V.x, y:P.y-V.y}, v = {x:Q.x-V.x, y:Q.y-V.y};
+  const cos = Math.max(-1, Math.min(1, (u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+function arcPath(V, P, Q, r){
+  const a1 = Math.atan2(P.y-V.y, P.x-V.x), a2 = Math.atan2(Q.y-V.y, Q.x-V.x);
+  const p1 = {x: V.x+r*Math.cos(a1), y: V.y+r*Math.sin(a1)};
+  const p2 = {x: V.x+r*Math.cos(a2), y: V.y+r*Math.sin(a2)};
+  const cross = (P.x-V.x)*(Q.y-V.y) - (P.y-V.y)*(Q.x-V.x);
+  const sweep = cross >= 0 ? 1 : 0;
+  return `M ${V.x} ${V.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sweep} ${p2.x} ${p2.y} Z`;
+}
+
+function render(){
+  const Ap = {x:A.x+shift.dx, y:A.y+shift.dy};
+  const Bp = {x:B.x+shift.dx, y:B.y+shift.dy};
+  const Cp = {x:C.x+shift.dx, y:C.y+shift.dy};
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('rBA', B, A); setL('rBC', B, C); setL('rBpAp', Bp, Ap); setL('rBpCp', Bp, Cp);
+
+  document.getElementById('arc0').setAttribute('d', arcPath(B, A, C, 30));
+  document.getElementById('arc1').setAttribute('d', arcPath(Bp, Ap, Cp, 30));
+
+  const nodes = [
+    {k:'A', p:A, c:'#ef4444', drag:'A', dx:0, dy:-14},
+    {k:'B', p:B, c:'#4f46e5', drag:'B', dx:-14, dy:16},
+    {k:'C', p:C, c:'#0ea5e9', drag:'C', dx:14, dy:16},
+    {k:"A'", p:Ap, c:'#ef4444', drag:'', dx:0, dy:-14},
+    {k:"B'", p:Bp, c:'#059669', drag:'Bp', dx:-14, dy:16},
+    {k:"C'", p:Cp, c:'#0ea5e9', drag:'', dx:14, dy:16}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  const deg = angAt(B, A, C).toFixed(1) + '°';
+  document.getElementById('vAng0').textContent = deg;
+  document.getElementById('vAng1').textContent = deg;
+  const col = Math.abs((C.x-B.x)*shift.dy - (C.y-B.y)*shift.dx) < 80;
+  document.getElementById('vRel').textContent = col ? '共线/平行同向' : '平行且同向';
+  document.getElementById('badge').textContent = `✓ BA∥B'A' 且 BC${col?' 与 B\'C\' 共线':'∥B\'C\''}，方向相同 ⇒ ∠ABC = ∠A'B'C' = ${deg}`;
+}
+
+function setCollinear(){ B={x:100,y:245}; A={x:185,y:105}; C={x:250,y:245}; shift={dx:235, dy:0}; render(); }
+function resetAng(){ B={x:115,y:245}; A={x:210,y:105}; C={x:275,y:245}; shift={dx:225, dy:-35}; render(); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(30, Math.min(610, p.x)), y: Math.max(40, Math.min(310, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p;
+  else if(dragKey==='B') B=p;
+  else if(dragKey==='C') C=p;
+  else if(dragKey==='Bp') shift={dx:p.x-B.x, dy:p.y-B.y};
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

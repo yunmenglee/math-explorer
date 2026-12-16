@@ -100,6 +100,11 @@ BATCH_MAP = {
     'models/translation_def.html': '第 16 批',
     'models/translation_prop_segments.html': '第 16 批',
     'models/translation_prop_pt_links.html': '第 16 批',
+    'models/translation_prop_angles.html': '第 17 批',
+    'models/translation_prop_congruence.html': '第 17 批',
+    'models/central_sym_fig_prop.html': '第 17 批',
+    'models/rotation_def.html': '第 17 批',
+    'models/rotational_sym_center_def.html': '第 17 批',
 }
 
 MODEL_KEYWORDS = (

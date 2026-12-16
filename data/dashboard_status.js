@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 17:03:19",
+  "generated_at": "2026-12-16 17:09:55",
   "git": {
-    "local_head": "bb7e7d6",
-    "local_head_full": "bb7e7d60295b5b62868f07386a4c714ba530e183",
-    "origin_head": "bb7e7d6",
-    "origin_head_full": "bb7e7d60295b5b62868f07386a4c714ba530e183",
+    "local_head": "57c2bbd",
+    "local_head_full": "57c2bbd42f57f103cb178b013620a5df3da04d53",
+    "origin_head": "57c2bbd",
+    "origin_head_full": "57c2bbd42f57f103cb178b013620a5df3da04d53",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 85,
-    "pushed_models": 79,
-    "pending_push_models": 6,
-    "candidate_models": 55,
+    "generated_models": 90,
+    "pushed_models": 85,
+    "pending_push_models": 5,
+    "candidate_models": 50,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -41,7 +41,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/translation_def.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "如果一个图形上的所有点都按照某个直线方向做相同距离的移动，那么这样的图形运动就叫做图形的平移运动"
     },
     {
@@ -449,7 +449,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/axial_sym_intersect_axis.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "3.成轴对称的两个图形，它们的对应线段或其延长线若相交，则交点在对称轴上"
     },
     {
@@ -461,7 +461,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/fig_translation_def.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "定义：在平面内，将某个图形沿某个方向移动一定的距离，这样的图形运动成为平移"
     },
     {
@@ -473,7 +473,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/translation_def.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平移，是指在同一平面内，将一个图形上的所有点都按照某个直线方向做相同距离的移动，这样的图形运动叫做图形的平移运动，简称平移"
     },
     {
@@ -485,7 +485,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/translation_prop_segments.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平移后，对应线段相等且平行"
     },
     {
@@ -497,8 +497,68 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/translation_prop_pt_links.html",
       "batch": "第 16 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平移后，对应点所连的线段平行（或在同一直线上）且相等"
+    },
+    {
+      "title": "平移的特征：对应角相等且对应角的两边分别平行（或在同一直线上），方向相同",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/translation_prop_angles.html",
+      "batch": "第 17 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平移后，对应角相等且对应角的两边分别平行（或在同一直线上），方向相同"
+    },
+    {
+      "title": "平移的特征：全等性",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/translation_prop_congruence.html",
+      "batch": "第 17 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平移不改变图形的形状和大小，只改变图形的位置，平移后两个新旧图形全等"
+    },
+    {
+      "title": "中心对称图形的性质",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/central_sym_fig_prop.html",
+      "batch": "第 17 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "①关于中心对称的两个图形是全等形。\n\n②关于中心对称的两个图形，对称点连线都经过对称中心，并且被对称中心平分。\n\n③关于中心对称的两个图形，对应线段平行（或者在同一直线上）且相等。\n\n④如果两个图形的对应点连线都经过某一点，并且被这一点平分"
+    },
+    {
+      "title": "旋转的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/rotation_def.html",
+      "batch": "第 17 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "定义：在平面内，将一个图形绕一个定点沿某个方向旋转一个角度，这样的图形运动称为旋转。这个定点成为旋转中心，转动的角度成为旋转角"
+    },
+    {
+      "title": "旋转对称中心的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/rotational_sym_center_def.html",
+      "batch": "第 17 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "把一个图形绕着一个定点旋转一个角度后，与初始图形重合，这种图形叫做旋转对称图形，这个定点叫做旋转对称中心，旋转的角度叫做旋转角（旋转角小于0°，大于360°）"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -1042,66 +1102,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "平移的特征：对应角相等且对应角的两边分别平行（或在同一直线上），方向相同",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平移后，对应角相等且对应角的两边分别平行（或在同一直线上），方向相同"
-    },
-    {
-      "title": "平移的特征：全等性",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平移不改变图形的形状和大小，只改变图形的位置，平移后两个新旧图形全等"
-    },
-    {
-      "title": "中心对称图形的性质",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "①关于中心对称的两个图形是全等形。\n\n②关于中心对称的两个图形，对称点连线都经过对称中心，并且被对称中心平分。\n\n③关于中心对称的两个图形，对应线段平行（或者在同一直线上）且相等。\n\n④如果两个图形的对应点连线都经过某一点，并且被这一点平分"
-    },
-    {
-      "title": "旋转的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "定义：在平面内，将一个图形绕一个定点沿某个方向旋转一个角度，这样的图形运动称为旋转。这个定点成为旋转中心，转动的角度成为旋转角"
-    },
-    {
-      "title": "旋转对称中心的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "把一个图形绕着一个定点旋转一个角度后，与初始图形重合，这种图形叫做旋转对称图形，这个定点叫做旋转对称中心，旋转的角度叫做旋转角（旋转角小于0°，大于360°）"
-    },
     {
       "title": "旋转角的定义",
       "stage": "初中",
@@ -1743,6 +1743,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "57c2bbd",
+      "date": "2026-12-16 17:06:19 +0800",
+      "message": "feat: add batch 16 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "bb7e7d6",
       "date": "2026-12-16 16:56:02 +0800",
       "message": "feat: add batch 15 geometry models",
@@ -1824,12 +1830,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "81aa7fa",
       "date": "2026-12-16 12:07:33 +0800",
       "message": "feat: add batch 9 geometry models (1:1 aligned with reference diagrams)",
-      "pushed": true
-    },
-    {
-      "hash": "e620370",
-      "date": "2026-12-16 12:04:59 +0800",
-      "message": "chore: sync dashboard status after batch 7-8 push",
       "pushed": true
     }
   ],

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>中心对称图形的性质 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">中心对称的性质：全等、对称点连线被中心 O 平分、对应线段平行且相等</div>
+    <div class="hint">拖动左侧顶点 A、B、C，或点击旋转 180° 验证两图形全等重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <line id="lA" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <line id="lB" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <line id="lC" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+      <polygon id="polyL" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="polyR" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="polySpin" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="2" stroke-dasharray="4,3" style="display:none"/>
+      <circle cx="320" cy="170" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+      <text x="320" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">O (对称中心)</text>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">✓ △ABC ≌ △A'B'C'，AA'、BB'、CC' 均过 O 且被 O 平分，AB ∥ A'B' 且 AB = A'B'</text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">OA = OA'</div><div class="v" id="vOA">0</div></div>
+    <div class="stat"><div class="k">OB = OB'</div><div class="v" id="vOB">0</div></div>
+    <div class="stat"><div class="k">AB = A'B'</div><div class="v" id="vAB">0</div></div>
+    <div class="stat ok"><div class="k">对称性质</div><div class="v">全等 · 平分 · 平行 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="spin180()">↻ 绕 O 旋转 180° 验证重合</button>
+    <button onclick="resetTri()">↺ 复位图形</button>
+  </div>
+</div>
+<script>
+const O = {x:320, y:170};
+let A = {x:150,y:85}, B = {x:105,y:215}, C = {x:235,y:190};
+let dragKey = null, animId = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function sym(p){ return {x: 2*O.x-p.x, y: 2*O.y-p.y}; }
+
+function render(){
+  const Ap=sym(A), Bp=sym(B), Cp=sym(C);
+  document.getElementById('polyL').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('polyR').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const setL = (id,p,q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('lA', A, Ap); setL('lB', B, Bp); setL('lC', C, Cp);
+
+  const nodes = [
+    {k:'A',p:A,c:'#4f46e5',drag:'A',dx:-14,dy:-10},
+    {k:'B',p:B,c:'#4f46e5',drag:'B',dx:-14,dy:16},
+    {k:'C',p:C,c:'#4f46e5',drag:'C',dx:10,dy:18},
+    {k:"A'",p:Ap,c:'#059669',drag:'',dx:14,dy:16},
+    {k:"B'",p:Bp,c:'#059669',drag:'',dx:14,dy:-10},
+    {k:"C'",p:Cp,c:'#059669',drag:'',dx:-10,dy:-12}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  document.getElementById('vOA').textContent = dist(O,A).toFixed(1);
+  document.getElementById('vOB').textContent = dist(O,B).toFixed(1);
+  document.getElementById('vAB').textContent = dist(A,B).toFixed(1);
+}
+
+function spin180(){
+  if(animId) cancelAnimationFrame(animId);
+  const sp = document.getElementById('polySpin');
+  sp.style.display = '';
+  let t = 0;
+  const rot = (p, th) => ({
+    x: O.x + (p.x-O.x)*Math.cos(th) - (p.y-O.y)*Math.sin(th),
+    y: O.y + (p.x-O.x)*Math.sin(th) + (p.y-O.y)*Math.cos(th)
+  });
+  const step = () => {
+    t = Math.min(1, t + 0.02);
+    const th = Math.PI * t;
+    const p1=rot(A,th), p2=rot(B,th), p3=rot(C,th);
+    sp.setAttribute('points', `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`);
+    if(t < 1) animId = requestAnimationFrame(step);
+    else { animId = null; setTimeout(()=>{ sp.style.display='none'; }, 700); }
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetTri(){ if(animId){cancelAnimationFrame(animId);animId=null;} document.getElementById('polySpin').style.display='none'; A={x:150,y:85}; B={x:105,y:215}; C={x:235,y:190}; render(); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(35, Math.min(295, p.x)), y: Math.max(40, Math.min(300, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

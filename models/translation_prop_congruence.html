@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移的特征：全等性 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移的特征：平移不改变图形的形状和大小，新旧图形全等 (△ABC ≌ △A'B'C')</div>
+    <div class="hint">拖动原三角形顶点 A、B、C，或滑动平移位置，验证平移前后边长、内角与面积完全相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="poly1" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>平移距离：<strong id="distLbl">250</strong></span>
+    <input id="distSlider" type="range" min="0" max="280" value="250" oninput="setDist(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">三边 (AB, BC, CA)</div><div class="v" id="vSides">0</div></div>
+    <div class="stat"><div class="k">三角 (∠A, ∠B, ∠C)</div><div class="v" id="vAngs">0°</div></div>
+    <div class="stat"><div class="k">面积 S = S'</div><div class="v" id="vArea">0</div></div>
+    <div class="stat ok"><div class="k">全等判定</div><div class="v" id="vCong">△ABC ≌ △A'B'C' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animateOverlap()">▶ 归位重合验证全等</button>
+    <button onclick="resetTri()">↺ 复位</button>
+  </div>
+</div>
+<script>
+let A = {x:145,y:90}, B = {x:90,y:245}, C = {x:235,y:235};
+let distVal = 250, dragKey = null, animId = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function angAt(V,P,Q){
+  const u={x:P.x-V.x,y:P.y-V.y}, v={x:Q.x-V.x,y:Q.y-V.y};
+  return Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)))))*180/Math.PI;
+}
+
+function render(){
+  const Ap={x:A.x+distVal,y:A.y}, Bp={x:B.x+distVal,y:B.y}, Cp={x:C.x+distVal,y:C.y};
+  document.getElementById('poly0').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('poly1').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const nodes = [
+    {k:'A',p:A,c:'#4f46e5',drag:'A',dx:-14,dy:-10},
+    {k:'B',p:B,c:'#4f46e5',drag:'B',dx:-14,dy:16},
+    {k:'C',p:C,c:'#4f46e5',drag:'C',dx:12,dy:18},
+    {k:"A'",p:Ap,c:'#059669',drag:'',dx:12,dy:-10},
+    {k:"B'",p:Bp,c:'#059669',drag:'',dx:-14,dy:16},
+    {k:"C'",p:Cp,c:'#059669',drag:'',dx:12,dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  const s1=dist(A,B).toFixed(0), s2=dist(B,C).toFixed(0), s3=dist(C,A).toFixed(0);
+  const a1=angAt(A,B,C).toFixed(0), a2=angAt(B,A,C).toFixed(0), a3=angAt(C,A,B).toFixed(0);
+  const area = Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
+
+  document.getElementById('distLbl').textContent = distVal;
+  document.getElementById('vSides').textContent = `${s1}, ${s2}, ${s3}`;
+  document.getElementById('vAngs').textContent = `${a1}°, ${a2}°, ${a3}°`;
+  document.getElementById('vArea').textContent = area.toFixed(0);
+  document.getElementById('badge').textContent = distVal === 0
+    ? '✓ 两图形完全重合！证明平移前后形状与大小完全相同（全等）'
+    : '✓ 三边对应相等 (SSS)、三角对应相等、面积相等 ⇒ △ABC ≌ △A\'B\'C\'';
+}
+
+function setDist(v){ distVal=Number(v); document.getElementById('distSlider').value=distVal; render(); }
+function animateOverlap(){
+  if(animId) cancelAnimationFrame(animId);
+  const start = distVal;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.025);
+    setDist(Math.round(start * (1 - t)));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetTri(){ if(animId){cancelAnimationFrame(animId);animId=null;} A={x:145,y:90}; B={x:90,y:245}; C={x:235,y:235}; setDist(250); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(30, Math.min(320, p.x)), y: Math.max(40, Math.min(305, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>
