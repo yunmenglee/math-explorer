@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>两外角平分线模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">两外角平分线模型：∠P = 90° - ½∠A</div>
+    <div class="hint">拖动顶点 A，观察外角平分线交角 ∠P 与 ∠A 的定量关系</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <line id="extAB" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line id="extAC" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <polygon id="triABC" fill="rgba(99,102,241,0.06)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="bp" stroke="#0284c7" stroke-width="2.2"/>
+      <line id="cp" stroke="#0284c7" stroke-width="2.2"/>
+      <path id="arcA" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
+      <path id="arcP" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠A</div><div class="v" id="vA">60.0°</div></div>
+    <div class="stat"><div class="k">90° - ½∠A</div><div class="v" id="vFormula">60.0°</div></div>
+    <div class="stat ok"><div class="k">实测 ∠P</div><div class="v" id="vP">60.0°</div></div>
+    <div class="stat"><div class="k">∠P + ½∠A</div><div class="v" id="vCheck">90.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 320, y: 45};
+const B = {x: 210, y: 185}, C = {x: 430, y: 185};
+let drag = false, animId = null;
+
+function norm(v){ const l = Math.hypot(v.x, v.y) || 1; return {x:v.x/l, y:v.y/l}; }
+function intersectLines(p1, d1, p2, d2){
+  const det = d1.x * d2.y - d1.y * d2.x;
+  if(Math.abs(det) < 1e-6) return {x:320, y:310};
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const t = (dx * d2.y - dy * d2.x) / det;
+  return {x: p1.x + t * d1.x, y: p1.y + t * d1.y};
+}
+function angleBetween(u, v){
+  const nu = norm(u), nv = norm(v);
+  return Math.acos(Math.max(-1, Math.min(1, nu.x*nv.x + nu.y*nv.y))) * 180 / Math.PI;
+}
+function arcPath(cx, cy, r, u, v){
+  let a1 = Math.atan2(u.y, u.x) * 180 / Math.PI;
+  let a2 = Math.atan2(v.y, v.x) * 180 / Math.PI;
+  let d = a2 - a1;
+  while(d < 0) d += 360;
+  if(d > 180){ [a1, a2] = [a2, a1]; d = 360 - d; }
+  const r1 = a1 * Math.PI / 180, r2 = (a1 + d) * Math.PI / 180;
+  return `M ${cx} ${cy} L ${cx + r*Math.cos(r1)} ${cy + r*Math.sin(r1)} A ${r} ${r} 0 0 1 ${cx + r*Math.cos(r2)} ${cy + r*Math.sin(r2)} Z`;
+}
+
+function render(){
+  const uAB = norm({x: B.x - A.x, y: B.y - A.y});
+  const uAC = norm({x: C.x - A.x, y: C.y - A.y});
+  const extB = {x: B.x + uAB.x * 160, y: B.y + uAB.y * 160};
+  const extC = {x: C.x + uAC.x * 160, y: C.y + uAC.y * 160};
+
+  // Outer bisector directions at B (bisects extAB and BC) and C (bisects extAC and CB)
+  const dirBC = norm({x: C.x - B.x, y: C.y - B.y});
+  const dirCB = {x: -dirBC.x, y: -dirBC.y};
+  const bisB = norm({x: uAB.x + dirBC.x, y: uAB.y + dirBC.y});
+  const bisC = norm({x: uAC.x + dirCB.x, y: uAC.y + dirCB.y});
+  const P = intersectLines(B, bisB, C, bisC);
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const e1 = document.getElementById('extAB');
+  e1.setAttribute('x1', B.x); e1.setAttribute('y1', B.y); e1.setAttribute('x2', extB.x); e1.setAttribute('y2', extB.y);
+  const e2 = document.getElementById('extAC');
+  e2.setAttribute('x1', C.x); e2.setAttribute('y1', C.y); e2.setAttribute('x2', extC.x); e2.setAttribute('y2', extC.y);
+
+  const lbp = document.getElementById('bp');
+  lbp.setAttribute('x1', B.x); lbp.setAttribute('y1', B.y); lbp.setAttribute('x2', P.x); lbp.setAttribute('y2', P.y);
+  const lcp = document.getElementById('cp');
+  lcp.setAttribute('x1', C.x); lcp.setAttribute('y1', C.y); lcp.setAttribute('x2', P.x); lcp.setAttribute('y2', P.y);
+
+  const angA = angleBetween({x: B.x - A.x, y: B.y - A.y}, {x: C.x - A.x, y: C.y - A.y});
+  const angP = angleBetween({x: B.x - P.x, y: B.y - P.y}, {x: C.x - P.x, y: C.y - P.y});
+  document.getElementById('arcA').setAttribute('d', arcPath(A.x, A.y, 24, {x:B.x-A.x,y:B.y-A.y}, {x:C.x-A.x,y:C.y-A.y}));
+  document.getElementById('arcP').setAttribute('d', arcPath(P.x, P.y, 24, {x:B.x-P.x,y:B.y-P.y}, {x:C.x-P.x,y:C.y-P.y}));
+
+  document.getElementById('vA').textContent = angA.toFixed(1) + '°';
+  document.getElementById('vFormula').textContent = (90 - angA/2).toFixed(1) + '°';
+  document.getElementById('vP').textContent = angP.toFixed(1) + '°';
+  document.getElementById('vCheck').textContent = (angP + angA/2).toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dx:0, dy:-14, drag:true},
+    {k:'B', p:B, c:'#1e293b', dx:-16, dy:4, drag:false},
+    {k:'C', p:C, c:'#1e293b', dx:16, dy:4, drag:false},
+    {k:'P', p:P, c:'#ef4444', dx:0, dy:18, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动演示'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => {
+    t += 0.03;
+    A.x = 320 + Math.sin(t) * 85;
+    A.y = 55 + Math.cos(t * 0.7) * 28;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); A = {x: 320, y: 45}; render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k="A"]');
+  if(g){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  A.x = Math.max(140, Math.min(500, (e.clientX - r.left) * 640 / r.width));
+  A.y = Math.max(25, Math.min(125, (e.clientY - r.top) * 360 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

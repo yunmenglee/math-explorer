@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>三角形等高模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">三角形等高模型：高相等 ⇒ S<sub>△ABD</sub> / S<sub>△ACD</sub> = BD / CD</div>
+    <div class="hint">拖动顶点 A（拉高或拉斜）和分点 D，面积比永远等于底边比</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line x1="70" y1="280" x2="570" y2="280" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+      <polygon id="tri1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+      <polygon id="tri2" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="2" stroke-linejoin="round"/>
+      <line id="altLine" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <text id="altLbl" font-size="12" font-weight="700" fill="#d97706">高 h</text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">底边比 BD : CD</div><div class="v" id="vBase">0.67</div></div>
+    <div class="stat ok"><div class="k">面积比 S₁ : S₂</div><div class="v" id="vArea">0.67</div></div>
+    <div class="stat"><div class="k">S<sub>△ABD</sub> / S<sub>△ABC</sub></div><div class="v" id="vPart">40.0%</div></div>
+    <div class="stat"><div class="k">共同高 h</div><div class="v" id="vH">210 px</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setMid()">🎯 中线平分面积 (D为中点)</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 等高拉斜演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 270, y: 70};
+const B = {x: 110, y: 280}, C = {x: 530, y: 280};
+let D = {x: 278, y: 280};
+let dragKey = null, animId = null;
+
+function render(){
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}`);
+  document.getElementById('tri2').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}`);
+
+  const h = B.y - A.y;
+  const al = document.getElementById('altLine'), alb = document.getElementById('altLbl');
+  al.setAttribute('x1', A.x); al.setAttribute('y1', A.y);
+  al.setAttribute('x2', A.x); al.setAttribute('y2', B.y);
+  alb.setAttribute('x', A.x + 8); alb.setAttribute('y', (A.y + B.y)/2);
+
+  const bd = D.x - B.x, cd = C.x - D.x, bc = C.x - B.x;
+  const s1 = 0.5 * bd * h, s2 = 0.5 * cd * h;
+  document.getElementById('vBase').textContent = (bd / cd).toFixed(2);
+  document.getElementById('vArea').textContent = (s1 / s2).toFixed(2);
+  document.getElementById('vPart').textContent = (bd / bc * 100).toFixed(1) + '%';
+  document.getElementById('vH').textContent = Math.round(h) + ' px';
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dy:-14, drag:true},
+    {k:'B', p:B, c:'#1e293b', dy:18, drag:false},
+    {k:'C', p:C, c:'#1e293b', dy:18, drag:false},
+    {k:'D', p:D, c:'#ef4444', dy:18, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function setMid(){ D.x = (B.x + C.x) / 2; render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 等高拉斜演示'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => {
+    t += 0.03;
+    A.x = 320 + Math.sin(t) * 190;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); A={x:270,y:70}; D={x:278,y:280}; render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','D'].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    if(animId && dragKey === 'A') toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 340 / r.height;
+  if(dragKey === 'A'){ A.x = Math.max(80, Math.min(560, x)); A.y = Math.max(40, Math.min(220, y)); }
+  else if(dragKey === 'D'){ D.x = Math.max(B.x + 40, Math.min(C.x - 40, x)); }
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

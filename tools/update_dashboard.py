@@ -45,6 +45,11 @@ BATCH_MAP = {
     'models/two_inner_bisectors.html': '第 5 批',
     'models/inner_outer_bisector.html': '第 5 批',
     'models/eight_similarity.html': '第 5 批',
+    'models/parallel_pencil.html': '第 6 批',
+    'models/parallel_pigfoot.html': '第 6 批',
+    'models/two_outer_bisectors.html': '第 6 批',
+    'models/three_perp.html': '第 6 批',
+    'models/same_height_tri.html': '第 6 批',
 }
 
 MODEL_KEYWORDS = (

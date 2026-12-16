@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:05:02",
+  "generated_at": "2026-12-16 11:09:09",
   "git": {
-    "local_head": "d1ff933",
-    "local_head_full": "d1ff9338012bb49364f781d211010c3705f54d2b",
-    "origin_head": "d1ff933",
-    "origin_head_full": "d1ff9338012bb49364f781d211010c3705f54d2b",
+    "local_head": "f8f66ef",
+    "local_head_full": "f8f66ef20c39efc8be4e5b1f29dbe335c086a756",
+    "origin_head": "f8f66ef",
+    "origin_head_full": "f8f66ef20c39efc8be4e5b1f29dbe335c086a756",
     "ahead_count": 0,
     "last_push_status": "failed",
     "last_push_note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 28,
+    "generated_models": 33,
     "pushed_models": 28,
-    "pending_push_models": 0,
-    "candidate_models": 110,
+    "pending_push_models": 5,
+    "candidate_models": 105,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 760
@@ -31,6 +31,42 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "给定两定点、一动点、一定线的组合，动点在定线上，求两定点跟动点的距离之和最小"
+    },
+    {
+      "title": "平行线模型-铅笔型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_pencil.html",
+      "batch": "第 6 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两平行线与平行线间的两直线相交形成铅笔模型，∠B+∠C+∠D=360度"
+    },
+    {
+      "title": "平行线模型-猪蹄型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_pigfoot.html",
+      "batch": "第 6 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两平行线与平行线间的两直线相交形成猪蹄模型，∠C=∠B+∠D"
+    },
+    {
+      "title": "两外角平分线模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "认识三角形",
+      "model": "models/two_outer_bisectors.html",
+      "batch": "第 6 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三角形两外角平分线相交构成的角与另一个内角的关系为∠D=90°-1/2∠A"
     },
     {
       "title": "两内角平分线模型",
@@ -91,6 +127,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "当两个等腰/等边/等腰直角三角形有公共顶点时，构成的两个三角形全等"
+    },
+    {
+      "title": "三垂直模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/three_perp.html",
+      "batch": "第 6 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "等两个三角形有三组边互相垂直且有一组等边时，构成的两个三角形全等"
     },
     {
       "title": "一线三等角模型",
@@ -343,6 +391,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "矩形或正方形内出现互相垂直的边长是，构成的两个三角形相似"
+    },
+    {
+      "title": "三角形等高模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "",
+      "model": "models/same_height_tri.html",
+      "batch": "第 6 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": ""
     },
     {
       "title": "塞瓦定理",
@@ -1103,30 +1163,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "平行线内两同旁内角的角平分线互相垂直（所成角度为90度）"
     },
     {
-      "title": "平行线模型-铅笔型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两平行线与平行线间的两直线相交形成铅笔模型，∠B+∠C+∠D=360度"
-    },
-    {
-      "title": "平行线模型-猪蹄型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两平行线与平行线间的两直线相交形成猪蹄模型，∠C=∠B+∠D"
-    },
-    {
       "title": "平行线模型-臭脚型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1173,30 +1209,6 @@ window.__DASHBOARD_STATUS__ = {
       "generated": false,
       "push_state": "todo",
       "desc": "两平行线间你个角之和等于（n-1）×180°"
-    },
-    {
-      "title": "两外角平分线模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "认识三角形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三角形两外角平分线相交构成的角与另一个内角的关系为∠D=90°-1/2∠A"
-    },
-    {
-      "title": "三垂直模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "等两个三角形有三组边互相垂直且有一组等边时，构成的两个三角形全等"
     },
     {
       "title": "平行+中点8字型全等",
@@ -1665,18 +1677,6 @@ window.__DASHBOARD_STATUS__ = {
       "generated": false,
       "push_state": "todo",
       "desc": "给出两个直角三角形，当斜边与其中一个直角边的比等于另一个直角三角形的的斜边与直角边的比即可得到两个直角三角形的相似"
-    },
-    {
-      "title": "三角形等高模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": ""
     }
   ],
   "push_history": [
@@ -1706,6 +1706,12 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "recent_commits": [
+    {
+      "hash": "f8f66ef",
+      "date": "2026-12-16 11:05:30 +0800",
+      "message": "chore: update dashboard status snapshot",
+      "pushed": true
+    },
     {
       "hash": "d1ff933",
       "date": "2026-12-16 10:36:05 +0800",
@@ -1788,12 +1794,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "f44d210",
       "date": "2026-12-15 18:38:49 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 3)",
-      "pushed": true
-    },
-    {
-      "hash": "91636da",
-      "date": "2026-12-15 18:38:49 +0800",
-      "message": "feat: add 5 more interactive junior high geometry models (batch 2)",
       "pushed": true
     }
   ],

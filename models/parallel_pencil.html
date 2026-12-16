@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行线模型-铅笔型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">铅笔型模型：AB ∥ CD ⇒ ∠A + ∠P + ∠C = 360°</div>
+    <div class="hint">拖动点 P、A 或 C，观察“铅笔头”三内角之和恒为 360°</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="lineAB" x1="80" y1="80" x2="540" y2="80" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="lineCD" x1="80" y1="260" x2="540" y2="260" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="auxLine" x1="120" y1="170" x2="560" y2="170" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,5"/>
+      <text id="auxLbl" x="550" y="162" font-size="12" font-weight="700" fill="#0284c7">PE ∥ AB ∥ CD</text>
+      <path id="arcA" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
+      <path id="arcP" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+      <path id="arcC" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="1.6"/>
+      <polyline id="zig" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠BAP (∠A)</div><div class="v" id="vA">130.0°</div></div>
+    <div class="stat"><div class="k">∠APC (∠P)</div><div class="v" id="vP">100.0°</div></div>
+    <div class="stat"><div class="k">∠DCP (∠C)</div><div class="v" id="vC">130.0°</div></div>
+    <div class="stat ok"><div class="k">∠A + ∠P + ∠C</div><div class="v" id="vSum">360.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助线 PE ∥ AB</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 200, y: 80}, C = {x: 200, y: 260}, P = {x: 370, y: 170};
+let showAux = true, dragKey = null, animId = null;
+
+function angDeg(v){ return Math.atan2(v.y, v.x) * 180 / Math.PI; }
+function arcPath(cx, cy, r, a1, a2){
+  let d = a2 - a1;
+  while(d < 0) d += 360;
+  while(d >= 360) d -= 360;
+  const rad1 = a1 * Math.PI / 180, rad2 = (a1 + d) * Math.PI / 180;
+  const x1 = cx + r * Math.cos(rad1), y1 = cy + r * Math.sin(rad1);
+  const x2 = cx + r * Math.cos(rad2), y2 = cy + r * Math.sin(rad2);
+  const large = d > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+}
+function render(){
+  document.getElementById('zig').setAttribute('points', `${A.x},${A.y} ${P.x},${P.y} ${C.x},${C.y}`);
+  const aux = document.getElementById('auxLine'), albl = document.getElementById('auxLbl');
+  aux.style.display = showAux ? '' : 'none';
+  albl.style.display = showAux ? '' : 'none';
+  aux.setAttribute('y1', P.y); aux.setAttribute('y2', P.y);
+  aux.setAttribute('x1', Math.min(A.x, C.x, P.x) - 50);
+  aux.setAttribute('x2', Math.max(P.x + 120, 540));
+  albl.setAttribute('y', P.y - 8);
+
+  const vAP = {x: P.x - A.x, y: P.y - A.y};
+  const vCP = {x: P.x - C.x, y: P.y - C.y};
+  const angA = angDeg(vAP); // from +x (0 deg) clockwise to AP
+  const angC = (360 - angDeg(vCP)) % 360; // from +x (0 deg) counter-clockwise to CP
+  const angPA = angDeg({x: A.x - P.x, y: A.y - P.y});
+  const angPC = angDeg({x: C.x - P.x, y: C.y - P.y});
+  let angP = angPC - angPA;
+  while(angP < 0) angP += 360;
+
+  document.getElementById('arcA').setAttribute('d', arcPath(A.x, A.y, 26, 0, angA));
+  document.getElementById('arcC').setAttribute('d', arcPath(C.x, C.y, 26, angDeg(vCP), 0));
+  document.getElementById('arcP').setAttribute('d', arcPath(P.x, P.y, 28, angPA, angPC));
+
+  document.getElementById('vA').textContent = angA.toFixed(1) + '°';
+  document.getElementById('vP').textContent = angP.toFixed(1) + '°';
+  document.getElementById('vC').textContent = angC.toFixed(1) + '°';
+  document.getElementById('vSum').textContent = (angA + angP + angC).toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dy:-14, drag:true},
+    {k:'B', p:{x:530,y:80}, c:'#1e293b', dy:-14, drag:false},
+    {k:'C', p:C, c:'#0284c7', dy:18, drag:true},
+    {k:'D', p:{x:530,y:260}, c:'#1e293b', dy:18, drag:false},
+    {k:'P', p:P, c:'#ef4444', dy:-16, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function toggleAux(){ showAux = !showAux; document.getElementById('btnAux').classList.toggle('on', showAux); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动演示'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => {
+    t += 0.03;
+    P.x = 370 + Math.sin(t) * 80;
+    P.y = 170 + Math.cos(t * 0.8) * 45;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); A={x:200,y:80}; C={x:200,y:260}; P={x:370,y:170}; render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','C','P'].includes(g.dataset.k)){
+    dragKey = g.dataset.k;
+    if(animId) toggleAnim();
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 340 / r.height;
+  if(dragKey === 'A') A.x = Math.max(100, Math.min(360, x));
+  else if(dragKey === 'C') C.x = Math.max(100, Math.min(360, x));
+  else if(dragKey === 'P'){ P.x = Math.max(Math.max(A.x, C.x) + 30, Math.min(520, x)); P.y = Math.max(110, Math.min(230, y)); }
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>
