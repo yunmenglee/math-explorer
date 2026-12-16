@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行线模型-橡皮擦型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">橡皮擦模型：E₁A ∥ EₙB ⇒ ∠E₁ + ∠E₂ + … + ∠Eₙ = (n - 1) × 180°</div>
+    <div class="hint">拖动折点 Eᵢ 或切换角数 n，过折点作平行线可把所有角拆成 n-1 对同旁内角</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="rayA" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      <line id="rayB" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      <g id="auxG"></g>
+      <polyline id="poly" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <g id="arcs"></g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前角数 n</div><div class="v" id="vN">4</div></div>
+    <div class="stat"><div class="k">公式 (n - 1) × 180°</div><div class="v" id="vFormula">540.0°</div></div>
+    <div class="stat ok"><div class="k">实测内角总和</div><div class="v" id="vSum">540.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="b3" onclick="setN(3)">n = 3 (铅笔)</button>
+    <button id="b4" class="on" onclick="setN(4)">n = 4 (540°)</button>
+    <button id="b5" onclick="setN(5)">n = 5 (720°)</button>
+    <button id="b6" onclick="setN(6)">n = 6 (900°)</button>
+    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助平行线</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let N = 4, showAux = true, dragIdx = null, pts = [];
+
+function initPts(n){
+  N = n;
+  pts = [];
+  const topY = 65, botY = 275;
+  for(let i = 0; i < n; i++){
+    const t = i / (n - 1);
+    const y = topY + (botY - topY) * t;
+    const bulge = Math.sin(t * Math.PI);
+    const x = 285 - bulge * 135;
+    pts.push({x, y});
+  }
+}
+function interiorAngle(u, v){
+  const a1 = Math.atan2(u.y, u.x), a2 = Math.atan2(v.y, v.x);
+  let d = (a1 - a2) * 180 / Math.PI;
+  while(d < 0) d += 360;
+  return d;
+}
+function render(){
+  const A = {x: 530, y: pts[0].y}, B = {x: 530, y: pts[N-1].y};
+  const ra = document.getElementById('rayA');
+  ra.setAttribute('x1', pts[0].x); ra.setAttribute('y1', pts[0].y); ra.setAttribute('x2', A.x); ra.setAttribute('y2', A.y);
+  const rb = document.getElementById('rayB');
+  rb.setAttribute('x1', pts[N-1].x); rb.setAttribute('y1', pts[N-1].y); rb.setAttribute('x2', B.x); rb.setAttribute('y2', B.y);
+
+  document.getElementById('poly').setAttribute('points', pts.map(p => `${p.x},${p.y}`).join(' '));
+  document.getElementById('auxG').innerHTML = showAux ? pts.slice(1, -1).map(p =>
+    `<line x1="${p.x}" y1="${p.y}" x2="510" y2="${p.y}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,4"/>`
+  ).join('') : '';
+
+  let sum = 0;
+  const arcs = [];
+  for(let i = 0; i < N; i++){
+    const p = pts[i];
+    const prev = i === 0 ? A : pts[i-1];
+    const next = i === N - 1 ? B : pts[i+1];
+    const u = {x: prev.x - p.x, y: prev.y - p.y};
+    const v = {x: next.x - p.x, y: next.y - p.y};
+    const aPrev = Math.atan2(u.y, u.x) * 180 / Math.PI;
+    const aNext = Math.atan2(v.y, v.x) * 180 / Math.PI;
+    let d = aPrev - aNext; while(d < 0) d += 360;
+    sum += d;
+    const r = 20;
+    const nu = {x: u.x/Math.hypot(u.x,u.y), y: u.y/Math.hypot(u.x,u.y)};
+    const nv = {x: v.x/Math.hypot(v.x,v.y), y: v.y/Math.hypot(v.x,v.y)};
+    const large = d > 180 ? 1 : 0;
+    arcs.push(`<path d="M ${p.x} ${p.y} L ${p.x+r*nv.x} ${p.y+r*nv.y} A ${r} ${r} 0 ${large} 1 ${p.x+r*nu.x} ${p.y+r*nu.y} Z" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="1.5"/>`);
+  }
+  document.getElementById('arcs').innerHTML = arcs.join('');
+  document.getElementById('vN').textContent = N;
+  document.getElementById('vFormula').textContent = ((N - 1) * 180).toFixed(1) + '°';
+  document.getElementById('vSum').textContent = sum.toFixed(1) + '°';
+
+  let nodesHtml = `<circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#1e293b"/><text x="${A.x+14}" y="${A.y+4}" font-size="13" font-weight="700" fill="#1e293b">A</text>`;
+  nodesHtml += `<circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#1e293b"/><text x="${B.x+14}" y="${B.y+4}" font-size="13" font-weight="700" fill="#1e293b">B</text>`;
+  pts.forEach((p, i) => {
+    const canDrag = i > 0 && i < N - 1;
+    nodesHtml += `<g class="${canDrag?'pt':''}" data-i="${i}">
+      ${canDrag?`<circle cx="${p.x}" cy="${p.y}" r="16" fill="transparent" stroke="#d97706" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${p.x}" cy="${p.y}" r="${canDrag?6.5:5}" fill="#d97706" stroke="#fff" stroke-width="2"/>
+      <text x="${p.x-18}" y="${p.y+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">E${i+1}</text>
+    </g>`;
+  });
+  document.getElementById('pts').innerHTML = nodesHtml;
+}
+
+function setN(n){
+  [3,4,5,6].forEach(k => document.getElementById('b'+k).classList.toggle('on', k===n));
+  initPts(n); render();
+}
+function toggleAux(){ showAux = !showAux; document.getElementById('btnAux').classList.toggle('on', showAux); render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-i]');
+  if(g){
+    const idx = Number(g.dataset.i);
+    if(idx > 0 && idx < N - 1){ dragIdx = idx; svg.setPointerCapture(e.pointerId); }
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(dragIdx === null) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  pts[dragIdx].x = Math.max(95, Math.min(275, x));
+  render();
+});
+svg.addEventListener('pointerup', () => dragIdx = null);
+svg.addEventListener('pointercancel', () => dragIdx = null);
+
+initPts(4);
+render();
+</script>
+</body>
+</html>

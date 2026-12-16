@@ -50,6 +50,11 @@ BATCH_MAP = {
     'models/two_outer_bisectors.html': '第 6 批',
     'models/three_perp.html': '第 6 批',
     'models/same_height_tri.html': '第 6 批',
+    'models/parallel_stinky_foot.html': '第 7 批',
+    'models/parallel_fracture.html': '第 7 批',
+    'models/parallel_sawtooth.html': '第 7 批',
+    'models/parallel_eraser.html': '第 7 批',
+    'models/three_parallel.html': '第 7 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:35:46",
+  "generated_at": "2026-12-16 11:39:20",
   "git": {
-    "local_head": "c5a263b",
-    "local_head_full": "c5a263b7e8a3233edc65c5eed525243f768d5200",
-    "origin_head": "c5a263b",
-    "origin_head_full": "c5a263b7e8a3233edc65c5eed525243f768d5200",
+    "local_head": "e665dd2",
+    "local_head_full": "e665dd2acc976b006bd4f28212b50d14730bab24",
+    "origin_head": "e665dd2",
+    "origin_head_full": "e665dd2acc976b006bd4f28212b50d14730bab24",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 6 批 5 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 33,
+    "generated_models": 38,
     "pushed_models": 33,
-    "pending_push_models": 0,
-    "candidate_models": 105,
+    "pending_push_models": 5,
+    "candidate_models": 100,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -55,6 +55,54 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "两平行线与平行线间的两直线相交形成猪蹄模型，∠C=∠B+∠D"
+    },
+    {
+      "title": "平行线模型-臭脚型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_stinky_foot.html",
+      "batch": "第 7 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两平行线与平行线间的两直线相交形成臭脚模型，∠B=∠C+∠D"
+    },
+    {
+      "title": "平行线模型-骨折型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_fracture.html",
+      "batch": "第 7 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两平行线与平行线间的两直线相交形成骨折模型，∠D=∠C+∠B"
+    },
+    {
+      "title": "平行线模型-锯齿型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_sawtooth.html",
+      "batch": "第 7 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "左角和=右角和"
+    },
+    {
+      "title": "平行线模型-橡皮擦型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行模型",
+      "model": "models/parallel_eraser.html",
+      "batch": "第 7 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两平行线间你个角之和等于（n-1）×180°"
     },
     {
       "title": "两外角平分线模型",
@@ -379,6 +427,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "等腰三角形的顶角内部一角等于底角，形成非一 线三等角 ，得到三组相似"
+    },
+    {
+      "title": "三平行模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/three_parallel.html",
+      "batch": "第 7 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三条平行线交叉构成三个三角形相似"
     },
     {
       "title": "矩形/正方形十字模型",
@@ -1163,54 +1223,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "平行线内两同旁内角的角平分线互相垂直（所成角度为90度）"
     },
     {
-      "title": "平行线模型-臭脚型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两平行线与平行线间的两直线相交形成臭脚模型，∠B=∠C+∠D"
-    },
-    {
-      "title": "平行线模型-骨折型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两平行线与平行线间的两直线相交形成骨折模型，∠D=∠C+∠B"
-    },
-    {
-      "title": "平行线模型-锯齿型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "左角和=右角和"
-    },
-    {
-      "title": "平行线模型-橡皮擦型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行模型",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两平行线间你个角之和等于（n-1）×180°"
-    },
-    {
       "title": "平行+中点8字型全等",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1607,18 +1619,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "一条直线上有三个相等的角，两个等角的两边与第三个角构成的两个三角形相似"
     },
     {
-      "title": "三平行模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三条平行线交叉构成三个三角形相似"
-    },
-    {
       "title": "共顶点相似",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1713,6 +1713,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "e665dd2",
+      "date": "2026-12-16 11:35:46 +0800",
+      "message": "chore: sync dashboard status after batch 6 review push",
+      "pushed": true
+    },
+    {
       "hash": "c5a263b",
       "date": "2026-12-16 11:35:42 +0800",
       "message": "fix: align remaining batch 6 models 1:1 with reference diagrams and labels",
@@ -1794,12 +1800,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "5315987",
       "date": "2026-12-15 19:08:04 +0800",
       "message": "fix: track pushed baseline and newest-first push history in dashboard",
-      "pushed": true
-    },
-    {
-      "hash": "1c8e8da",
-      "date": "2026-12-15 19:03:50 +0800",
-      "message": "feat: add online project dashboard, adjudication center, and personal workbench",
       "pushed": true
     }
   ],

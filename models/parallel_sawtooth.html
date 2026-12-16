@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行线模型-锯齿型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">锯齿型模型：∠A₁ + ∠A₂ + … + ∠Aₙ = ∠B₁ + ∠B₂ + … + ∠Bₙ₋₁（左角和 = 右角和）</div>
+    <div class="hint">拖动任意锯齿顶点 Aᵢ 或 Bᵢ，或切换齿数 n，观察左右尖角和恒相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 350">
+      <line id="topRay" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+      <line id="botRay" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+      <g id="auxG"></g>
+      <polyline id="zig" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="arcs"></g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">朝左尖角和（∑∠Aᵢ）</div><div class="v" id="vL">0°</div></div>
+    <div class="stat"><div class="k">朝右尖角和（∑∠Bᵢ）</div><div class="v" id="vR">0°</div></div>
+    <div class="stat ok"><div class="k">差值 |∑∠A - ∑∠B|</div><div class="v" id="vDiff">0.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="n3" class="on" onclick="setN(3)">3 个 A 角 (n=3)</button>
+    <button id="n4" onclick="setN(4)">4 个 A 角 (n=4)</button>
+    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助平行线</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let N = 3, showAux = true, dragIdx = null;
+let pts = []; // [A1, B1, A2, B2, ..., An]
+
+function initPts(n){
+  N = n;
+  const topY = 55, botY = 295;
+  const total = 2 * n - 1;
+  pts = [];
+  for(let i = 0; i < total; i++){
+    const y = topY + (botY - topY) * (i / (total - 1));
+    const isA = (i % 2 === 0);
+    pts.push({x: isA ? 450 : 280, y, isA, label: isA ? `A${i/2 + 1}` : `B${(i+1)/2}`});
+  }
+}
+function angBetween(u, v){
+  const lu = Math.hypot(u.x, u.y) || 1, lv = Math.hypot(v.x, v.y) || 1;
+  return Math.acos(Math.max(-1, Math.min(1, (u.x*v.x + u.y*v.y)/(lu*lv)))) * 180 / Math.PI;
+}
+function render(){
+  const A1 = pts[0], An = pts[pts.length - 1];
+  const tr = document.getElementById('topRay');
+  tr.setAttribute('x1', 110); tr.setAttribute('y1', A1.y);
+  tr.setAttribute('x2', A1.x); tr.setAttribute('y2', A1.y);
+
+  const br = document.getElementById('botRay');
+  br.setAttribute('x1', 110); br.setAttribute('y1', An.y);
+  br.setAttribute('x2', An.x); br.setAttribute('y2', An.y);
+
+  document.getElementById('zig').setAttribute('points', pts.map(p => `${p.x},${p.y}`).join(' '));
+
+  const auxG = document.getElementById('auxG');
+  auxG.innerHTML = showAux ? pts.slice(1, -1).map(p =>
+    `<line x1="120" y1="${p.y}" x2="540" y2="${p.y}" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="5,4"/>`
+  ).join('') : '';
+
+  let sumL = 0, sumR = 0;
+  const arcs = [];
+  for(let i = 0; i < pts.length; i++){
+    const p = pts[i];
+    let u, v;
+    if(i === 0){
+      u = {x: -1, y: 0};
+      v = {x: pts[1].x - p.x, y: pts[1].y - p.y};
+    } else if(i === pts.length - 1){
+      u = {x: pts[i-1].x - p.x, y: pts[i-1].y - p.y};
+      v = {x: -1, y: 0};
+    } else {
+      u = {x: pts[i-1].x - p.x, y: pts[i-1].y - p.y};
+      v = {x: pts[i+1].x - p.x, y: pts[i+1].y - p.y};
+    }
+    const deg = angBetween(u, v);
+    if(p.isA) sumL += deg; else sumR += deg;
+    const r = 20;
+    const nu = {x: u.x/Math.hypot(u.x,u.y), y: u.y/Math.hypot(u.x,u.y)};
+    const nv = {x: v.x/Math.hypot(v.x,v.y), y: v.y/Math.hypot(v.x,v.y)};
+    const a1 = Math.atan2(nu.y, nu.x) * 180 / Math.PI;
+    const a2 = Math.atan2(nv.y, nv.x) * 180 / Math.PI;
+    let d = a2 - a1; while(d < 0) d += 360; if(d > 180){ d = 360 - d; }
+    const sweep = ((nu.x*nv.y - nu.y*nv.x) > 0) ? 1 : 0;
+    const col = p.isA ? '#4f46e5' : '#0284c7';
+    const fill = p.isA ? 'rgba(79,70,229,0.16)' : 'rgba(14,165,233,0.16)';
+    arcs.push(`<path d="M ${p.x} ${p.y} L ${p.x+r*nu.x} ${p.y+r*nu.y} A ${r} ${r} 0 0 ${sweep} ${p.x+r*nv.x} ${p.y+r*nv.y} Z" fill="${fill}" stroke="${col}" stroke-width="1.4"/>`);
+  }
+  document.getElementById('arcs').innerHTML = arcs.join('');
+
+  document.getElementById('vL').textContent = sumL.toFixed(1) + '°';
+  document.getElementById('vR').textContent = sumR.toFixed(1) + '°';
+  document.getElementById('vDiff').textContent = Math.abs(sumL - sumR).toFixed(1) + '°';
+
+  document.getElementById('pts').innerHTML = pts.map((p, i) => {
+    const col = p.isA ? '#4f46e5' : '#0284c7';
+    const dx = p.isA ? 18 : -18;
+    return `<g class="pt" data-i="${i}">
+      <circle cx="${p.x}" cy="${p.y}" r="16" fill="transparent" stroke="${col}" stroke-opacity="0.25" stroke-dasharray="3,3"/>
+      <circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${col}" stroke="#fff" stroke-width="2"/>
+      <text x="${p.x+dx}" y="${p.y+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${col}">${p.label}</text>
+    </g>`;
+  }).join('');
+}
+
+function setN(n){
+  document.getElementById('n3').classList.toggle('on', n===3);
+  document.getElementById('n4').classList.toggle('on', n===4);
+  initPts(n); render();
+}
+function toggleAux(){ showAux = !showAux; document.getElementById('btnAux').classList.toggle('on', showAux); render(); }
+function resetState(){ initPts(N); render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-i]');
+  if(g){ dragIdx = Number(g.dataset.i); svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(dragIdx === null) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const p = pts[dragIdx];
+  if(p.isA) p.x = Math.max(360, Math.min(540, x));
+  else p.x = Math.max(170, Math.min(340, x));
+  render();
+});
+svg.addEventListener('pointerup', () => dragIdx = null);
+svg.addEventListener('pointercancel', () => dragIdx = null);
+
+initPts(3);
+render();
+</script>
+</body>
+</html>
