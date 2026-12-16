@@ -55,6 +55,11 @@ BATCH_MAP = {
     'models/parallel_sawtooth.html': '第 7 批',
     'models/parallel_eraser.html': '第 7 批',
     'models/three_parallel.html': '第 7 批',
+    'models/translation_congruence.html': '第 8 批',
+    'models/double_pythagoras.html': '第 8 批',
+    'models/square_shared_vertex.html': '第 8 批',
+    'models/back_to_back.html': '第 8 批',
+    'models/pythagoras_theorem.html': '第 8 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-16 11:39:20",
+  "generated_at": "2026-12-16 11:59:18",
   "git": {
-    "local_head": "e665dd2",
-    "local_head_full": "e665dd2acc976b006bd4f28212b50d14730bab24",
+    "local_head": "4bf8f33",
+    "local_head_full": "4bf8f33f549131a9c211c34d93c7124af209a1de",
     "origin_head": "e665dd2",
     "origin_head_full": "e665dd2acc976b006bd4f28212b50d14730bab24",
-    "ahead_count": 0,
+    "ahead_count": 1,
     "last_push_status": "success",
     "last_push_note": "第 6 批 5 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 38,
+    "generated_models": 43,
     "pushed_models": 33,
-    "pending_push_models": 5,
-    "candidate_models": 100,
+    "pending_push_models": 10,
+    "candidate_models": 95,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -31,6 +31,18 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "给定两定点、一动点、一定线的组合，动点在定线上，求两定点跟动点的距离之和最小"
+    },
+    {
+      "title": "勾股定理",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "直角三角形",
+      "c3": "",
+      "model": "models/pythagoras_theorem.html",
+      "batch": "第 8 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "勾股定理：在直角三角形中，两条直角边a,b的平方和等于斜边c的平方，即a²+b²=c²"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -65,7 +77,7 @@
       "model": "models/parallel_stinky_foot.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "两平行线与平行线间的两直线相交形成臭脚模型，∠B=∠C+∠D"
     },
     {
@@ -77,7 +89,7 @@
       "model": "models/parallel_fracture.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "两平行线与平行线间的两直线相交形成骨折模型，∠D=∠C+∠B"
     },
     {
@@ -89,7 +101,7 @@
       "model": "models/parallel_sawtooth.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "左角和=右角和"
     },
     {
@@ -101,7 +113,7 @@
       "model": "models/parallel_eraser.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "两平行线间你个角之和等于（n-1）×180°"
     },
     {
@@ -225,6 +237,18 @@
       "desc": "三角形中延长一倍的中线，连接中线端点和一个顶点，则\n对顶的两个三角形成8字全等，\nAB=EC"
     },
     {
+      "title": "平移模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/translation_congruence.html",
+      "batch": "第 8 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个三角形的边互相平行且有公共边时，两个三角形全等"
+    },
+    {
       "title": "同侧线段和最小值（将军饮马）模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -283,6 +307,18 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "有一个定点P在角的内部和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
+    },
+    {
+      "title": "双勾股求线段",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "直角三角形",
+      "c3": "勾股定理及其运用",
+      "model": "models/double_pythagoras.html",
+      "batch": "第 8 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个直角三角形有公共边，或有一组边相等，即可用双勾股列方程求线段"
     },
     {
       "title": "等腰直角三角形中的半角模型",
@@ -381,6 +417,18 @@
       "desc": "正方形中出现三垂直k型图形时，构成的三角形相似"
     },
     {
+      "title": "正方形的共顶点模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/square_shared_vertex.html",
+      "batch": "第 8 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "正方形共顶点模型（手拉手模型），必出现两个三角形全等，且手拉手后两个条线段的夹角=90°"
+    },
+    {
       "title": "定点定长求最值",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -437,7 +485,7 @@
       "model": "models/three_parallel.html",
       "batch": "第 7 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "三条平行线交叉构成三个三角形相似"
     },
     {
@@ -451,6 +499,18 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "矩形或正方形内出现互相垂直的边长是，构成的两个三角形相似"
+    },
+    {
+      "title": "背靠背模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "锐角三角函数",
+      "model": "models/back_to_back.html",
+      "batch": "第 8 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "一个三角形作一边上的高，得到两个直角三角形且有公共边，则两个三角形为背靠背模型\n分两类\n1.三角形高线类\n2.题型类"
     },
     {
       "title": "三角形等高模型",
@@ -609,18 +669,6 @@
       "generated": false,
       "push_state": "todo",
       "desc": "线段的垂直平分线：线段垂直平分线上的点到这条线段两个端点的距离相等；到一条线段两个端点距离相等的点在这条线段的垂直平分线上"
-    },
-    {
-      "title": "勾股定理",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "直角三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "勾股定理：在直角三角形中，两条直角边a,b的平方和等于斜边c的平方，即a²+b²=c²"
     },
     {
       "title": "勾股定理逆定理",
@@ -1235,18 +1283,6 @@
       "desc": "给出一组平行线，平行线间给出一条线段和一个中点，必存在8字型全等"
     },
     {
-      "title": "平移模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个三角形的边互相平行且有公共边时，两个三角形全等"
-    },
-    {
       "title": "角平分线性质全等",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1341,18 +1377,6 @@
       "generated": false,
       "push_state": "todo",
       "desc": "角平分线+等腰三角形可推出平行线"
-    },
-    {
-      "title": "双勾股求线段",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "直角三角形",
-      "c3": "勾股定理及其运用",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个直角三角形有公共边，或有一组边相等，即可用双勾股列方程求线段"
     },
     {
       "title": "等腰直角三角形旋转平方式",
@@ -1499,18 +1523,6 @@
       "desc": "正方形对角线上一点与两侧的邻边围成的两个三角形全等"
     },
     {
-      "title": "正方形的共顶点模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "正方形共顶点模型（手拉手模型），必出现两个三角形全等，且手拉手后两个条线段的夹角=90°"
-    },
-    {
       "title": "过正方形对称中心的重叠面积",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1643,18 +1655,6 @@
       "desc": "过分点作平行构造相似\n1.过分点作平行不能破坏原已知条件（已知线段）；\n2.在待求线段上不能出现新交点；"
     },
     {
-      "title": "背靠背模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "锐角三角函数",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "一个三角形作一边上的高，得到两个直角三角形且有公共边，则两个三角形为背靠背模型\n分两类\n1.三角形高线类\n2.题型类"
-    },
-    {
       "title": "网格中利用全等作垂线",
       "stage": "初中",
       "c1": "图形的变化",
@@ -1712,6 +1712,12 @@
     }
   ],
   "recent_commits": [
+    {
+      "hash": "4bf8f33",
+      "date": "2026-12-16 11:39:20 +0800",
+      "message": "feat: add batch 7 geometry models (1:1 aligned with reference diagrams)",
+      "pushed": false
+    },
     {
       "hash": "e665dd2",
       "date": "2026-12-16 11:35:46 +0800",
@@ -1794,12 +1800,6 @@
       "hash": "dacb093",
       "date": "2026-12-15 19:16:58 +0800",
       "message": "data: 菱形中的对称模型 换白底配图(image263_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "5315987",
-      "date": "2026-12-15 19:08:04 +0800",
-      "message": "fix: track pushed baseline and newest-first push history in dashboard",
       "pushed": true
     }
   ],

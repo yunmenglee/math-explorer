@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>勾股定理 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">勾股定理：∠C = 90° ⇒ a² + b² = c²（三边正方形面积关系）</div>
+    <div class="hint">拖动点 A 或点 B 改变两条直角边长 a、b，实时验证 a² + b² = c²</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="sqA" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="1.8"/>
+      <polygon id="sqB" fill="rgba(14,165,233,0.14)" stroke="#0284c7" stroke-width="1.8"/>
+      <polygon id="sqC" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="1.8"/>
+      <polygon id="tri" fill="rgba(245,158,11,0.12)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <path id="rtC" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <text id="lblA" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5"></text>
+      <text id="lblB" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7"></text>
+      <text id="lblC" text-anchor="middle" font-size="12" font-weight="700" fill="#059669"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">a² (BC²)</div><div class="v" id="va2">9.0</div></div>
+    <div class="stat"><div class="k">b² (AC²)</div><div class="v" id="vb2">16.0</div></div>
+    <div class="stat ok"><div class="k">a² + b²</div><div class="v" id="vsum">25.0</div></div>
+    <div class="stat ok"><div class="k">c² (AB²)</div><div class="v" id="vc2">25.0</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setTriple(3,4)">🎯 勾三股四弦五 (3-4-5)</button>
+    <button onclick="setTriple(5,12)">🎯 5-12-13</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const C = {x: 240, y: 230};
+const unit = 22;
+let lenA = 4 * unit, lenB = 3 * unit, dragKey = null;
+
+function render(){
+  const A = {x: C.x, y: C.y - lenB};
+  const B = {x: C.x + lenA, y: C.y};
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('rtC').setAttribute('d', `M ${C.x} ${C.y-12} L ${C.x+12} ${C.y-12} L ${C.x+12} ${C.y}`);
+
+  // Square on BC (downwards)
+  document.getElementById('sqA').setAttribute('points', `${C.x},${C.y} ${B.x},${B.y} ${B.x},${B.y+lenA} ${C.x},${C.y+lenA}`);
+  // Square on AC (leftwards)
+  document.getElementById('sqB').setAttribute('points', `${C.x},${C.y} ${A.x},${A.y} ${A.x-lenB},${A.y} ${C.x-lenB},${C.y}`);
+  // Square on AB (outwards: AB = (lenA, lenB), outward normal = (lenB, -lenA))
+  const Ax = B.x - A.x, Ay = B.y - A.y; // (lenA, lenB)
+  const nx = Ay, ny = -Ax; // (lenB, -lenA)
+  const A2 = {x: A.x + nx, y: A.y + ny};
+  const B2 = {x: B.x + nx, y: B.y + ny};
+  document.getElementById('sqC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${B2.x},${B2.y} ${A2.x},${A2.y}`);
+
+  const a = lenA / unit, b = lenB / unit, c = Math.hypot(a, b);
+  const la = document.getElementById('lblA'), lb = document.getElementById('lblB'), lc = document.getElementById('lblC');
+  la.setAttribute('x', C.x + lenA/2); la.setAttribute('y', C.y + lenA/2 + 4); la.textContent = `a²=${(a*a).toFixed(1)}`;
+  lb.setAttribute('x', C.x - lenB/2); lb.setAttribute('y', C.y - lenB/2 + 4); lb.textContent = `b²=${(b*b).toFixed(1)}`;
+  lc.setAttribute('x', (A.x+B2.x)/2); lc.setAttribute('y', (A.y+B2.y)/2 + 4); lc.textContent = `c²=${(c*c).toFixed(1)}`;
+
+  document.getElementById('va2').textContent = (a*a).toFixed(1);
+  document.getElementById('vb2').textContent = (b*b).toFixed(1);
+  document.getElementById('vsum').textContent = (a*a + b*b).toFixed(1);
+  document.getElementById('vc2').textContent = (c*c).toFixed(1);
+
+  const nodes = [
+    {k:'A', p:A, c:'#0284c7', dx:14, dy:-4, drag:true},
+    {k:'B', p:B, c:'#4f46e5', dx:14, dy:12, drag:true},
+    {k:'C', p:C, c:'#ef4444', dx:-14, dy:14, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function setTriple(b, a){
+  const scale = a > 6 ? 10 : unit;
+  lenA = a * scale * (unit/scale === 1 ? 1 : 1);
+  if(a === 12){ lenA = 12 * 10; lenB = 5 * 10; }
+  else { lenA = a * unit; lenB = b * unit; }
+  render();
+}
+function resetState(){ setTriple(3, 4); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B'].includes(g.dataset.k)){ dragKey = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 360 / r.height;
+  if(dragKey === 'A') lenB = Math.max(40, Math.min(125, C.y - y));
+  else if(dragKey === 'B') lenA = Math.max(40, Math.min(130, x - C.x));
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

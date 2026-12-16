@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移模型：AB ∥ DF，AC ∥ FE，BD = CE ⇒ △ABC ≌ △FDE</div>
+    <div class="hint">拖动点 A 或滑动平移距离 BD=CE，观察两三角形全等与对应边平行</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line x1="50" y1="270" x2="590" y2="270" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+      <polygon id="tri1" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.3" stroke-linejoin="round"/>
+      <polygon id="tri2" fill="rgba(14,165,233,0.14)" stroke="#0284c7" stroke-width="2.3" stroke-linejoin="round"/>
+      <line id="vecAF" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>平移距离 BD = CE：<strong id="dxLbl">150</strong> px</span>
+    <input id="dxSlider" type="range" min="40" max="240" value="150" oninput="setDx(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">BD = CE</div><div class="v" id="v1">150 / 150</div></div>
+    <div class="stat ok"><div class="k">BC = DE</div><div class="v" id="v2">220 / 220</div></div>
+    <div class="stat"><div class="k">AB = FD</div><div class="v" id="v3">195 / 195</div></div>
+    <div class="stat"><div class="k">AC = FE</div><div class="v" id="v4">190 / 190</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动平移</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 195, y: 75};
+const B = {x: 80, y: 270}, C = {x: 300, y: 270};
+let dx = 150, dragA = false, animId = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function render(){
+  const F = {x: A.x + dx, y: A.y};
+  const D = {x: B.x + dx, y: B.y};
+  const E = {x: C.x + dx, y: C.y};
+
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('tri2').setAttribute('points', `${F.x},${F.y} ${D.x},${D.y} ${E.x},${E.y}`);
+  const vf = document.getElementById('vecAF');
+  vf.setAttribute('x1', A.x); vf.setAttribute('y1', A.y); vf.setAttribute('x2', F.x); vf.setAttribute('y2', F.y);
+
+  document.getElementById('dxLbl').textContent = Math.round(dx);
+  document.getElementById('v1').textContent = `${Math.round(dist(B,D))} / ${Math.round(dist(C,E))}`;
+  document.getElementById('v2').textContent = `${Math.round(dist(B,C))} / ${Math.round(dist(D,E))}`;
+  document.getElementById('v3').textContent = `${Math.round(dist(A,B))} / ${Math.round(dist(F,D))}`;
+  document.getElementById('v4').textContent = `${Math.round(dist(A,C))} / ${Math.round(dist(F,E))}`;
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dy:-14, drag:true},
+    {k:'B', p:B, c:'#4f46e5', dy:18, drag:false},
+    {k:'C', p:C, c:'#4f46e5', dy:18, drag:false},
+    {k:'F', p:F, c:'#0284c7', dy:-14, drag:false},
+    {k:'D', p:D, c:'#0284c7', dy:18, drag:false},
+    {k:'E', p:E, c:'#0284c7', dy:18, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function setDx(v){ dx = Number(v); document.getElementById('dxSlider').value = dx; render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动平移'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let dir = 1;
+  const step = () => {
+    dx += dir * 1.4;
+    if(dx >= 235) dir = -1;
+    if(dx <= 45) dir = 1;
+    document.getElementById('dxSlider').value = Math.round(dx);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); A={x:195,y:75}; setDx(150); }
+
+svg.addEventListener('pointerdown', e => {
+  if(e.target.closest('[data-k="A"]')){ dragA = true; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragA) return;
+  const r = svg.getBoundingClientRect();
+  A.x = Math.max(90, Math.min(290, (e.clientX - r.left) * 640 / r.width));
+  A.y = Math.max(40, Math.min(200, (e.clientY - r.top) * 340 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => dragA = false);
+svg.addEventListener('pointercancel', () => dragA = false);
+render();
+</script>
+</body>
+</html>

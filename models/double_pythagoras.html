@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>双勾股求线段 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">双勾股求线段：AD ⊥ BC ⇒ AB² - BD² = AC² - CD² = AD²</div>
+    <div class="hint">拖动顶点 A（可向右拖过 C 点切换钝角三角形），观察公共高 AD 的双勾股恒等式</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line x1="80" y1="265" x2="560" y2="265" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <polygon id="triABD" fill="rgba(79,70,229,0.10)"/>
+      <polygon id="triACD" fill="rgba(14,165,233,0.12)"/>
+      <polygon id="triABC" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="segAD" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="5,4"/>
+      <path id="rtD" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AB² - BD²</div><div class="v" id="v1">0</div></div>
+    <div class="stat"><div class="k">AC² - CD²</div><div class="v" id="v2">0</div></div>
+    <div class="stat ok"><div class="k">公共高 AD²</div><div class="v" id="v3">0</div></div>
+    <div class="stat"><div class="k">高 AD / △ABC 面积</div><div class="v" id="v4">0</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setCase(300,75)">🔺 锐角三角形</button>
+    <button onclick="setCase(475,85)">📐 钝角三角形（高在外部）</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 300, y: 75};
+const B = {x: 150, y: 265}, C = {x: 410, y: 265};
+let drag = false;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function render(){
+  const D = {x: A.x, y: B.y};
+  document.getElementById('triABD').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}`);
+  document.getElementById('triACD').setAttribute('points', `${A.x},${A.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+
+  const ad = document.getElementById('segAD');
+  ad.setAttribute('x1', A.x); ad.setAttribute('y1', A.y); ad.setAttribute('x2', D.x); ad.setAttribute('y2', D.y);
+  const s = 12;
+  document.getElementById('rtD').setAttribute('d', `M ${D.x-s} ${D.y} L ${D.x-s} ${D.y-s} L ${D.x} ${D.y-s}`);
+
+  const scale = 20; // 20px = 1 unit
+  const ab = dist(A,B)/scale, ac = dist(A,C)/scale, bd = dist(B,D)/scale, cd = dist(C,D)/scale, h = dist(A,D)/scale, bc = dist(B,C)/scale;
+  const v1 = ab*ab - bd*bd, v2 = ac*ac - cd*cd, v3 = h*h;
+  document.getElementById('v1').textContent = v1.toFixed(1);
+  document.getElementById('v2').textContent = v2.toFixed(1);
+  document.getElementById('v3').textContent = v3.toFixed(1);
+  document.getElementById('v4').textContent = `${h.toFixed(2)} / ${(0.5*bc*h).toFixed(1)}`;
+
+  const nodes = [
+    {k:'A', p:A, c:'#ef4444', dy:-14, drag:true},
+    {k:'B', p:B, c:'#1e293b', dy:18, drag:false},
+    {k:'C', p:C, c:'#1e293b', dy:18, drag:false},
+    {k:'D', p:D, c:'#4f46e5', dy:18, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function setCase(x, y){ A = {x, y}; render(); }
+function resetState(){ setCase(300, 75); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="A"]')){ drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  A.x = Math.max(100, Math.min(540, (e.clientX - r.left) * 640 / r.width));
+  A.y = Math.max(40, Math.min(210, (e.clientY - r.top) * 340 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>背靠背模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title" id="mTitle">背靠背模型：作高 CD ⊥ AB ⇒ Rt△ACD 与 Rt△BCD 共直角边 CD</div>
+    <div class="hint">拖动顶点 C（或切换平移演变梯形模式），观察公共高与底边分段关系</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="polyL" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2"/>
+      <polygon id="polyM" fill="rgba(245,158,11,0.10)" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,4"/>
+      <polygon id="polyR" fill="rgba(14,165,233,0.14)" stroke="#0284c7" stroke-width="2"/>
+      <line id="segAB" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="segCD" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="5,4"/>
+      <line id="segEF" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="5,4"/>
+      <path id="rtD" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <path id="rtF" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">公共高 CD</div><div class="v" id="v1">190</div></div>
+    <div class="stat"><div class="k" id="k2">AD 长度</div><div class="v" id="v2">170</div></div>
+    <div class="stat"><div class="k" id="k3">BD / BF 长度</div><div class="v" id="v3">210</div></div>
+    <div class="stat ok"><div class="k" id="k4">AD + BD = AB</div><div class="v" id="v4">380 / 380</div></div>
+  </div>
+  <div class="btns">
+    <button id="mTri" class="on" onclick="setMode('tri')">🔺 经典背靠背 (CD ⊥ AB)</button>
+    <button id="mTrap" onclick="setMode('trap')">📐 平移演变（梯形 CDFE）</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const A = {x: 130, y: 270}, B = {x: 510, y: 270};
+let C = {x: 300, y: 80}, gap = 90, mode = 'tri', drag = false;
+
+function render(){
+  const D = {x: C.x, y: A.y};
+  const h = A.y - C.y;
+  const cd = document.getElementById('segCD'), ef = document.getElementById('segEF');
+  const pm = document.getElementById('polyM'), rtf = document.getElementById('rtF');
+  const ab = document.getElementById('segAB');
+  ab.setAttribute('x1', A.x); ab.setAttribute('y1', A.y); ab.setAttribute('x2', B.x); ab.setAttribute('y2', B.y);
+
+  const s = 12;
+  document.getElementById('rtD').setAttribute('d', `M ${D.x-s} ${D.y} L ${D.x-s} ${D.y-s} L ${D.x} ${D.y-s}`);
+
+  let nodes = [];
+  if(mode === 'tri'){
+    document.getElementById('mTitle').textContent = '背靠背模型：作高 CD ⊥ AB ⇒ Rt△ACD 与 Rt△BCD 共直角边 CD';
+    document.getElementById('polyL').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}`);
+    document.getElementById('polyR').setAttribute('points', `${D.x},${D.y} ${B.x},${B.y} ${C.x},${C.y}`);
+    pm.style.display = 'none'; ef.style.display = 'none'; rtf.style.display = 'none';
+    cd.setAttribute('x1', C.x); cd.setAttribute('y1', C.y); cd.setAttribute('x2', D.x); cd.setAttribute('y2', D.y);
+
+    document.getElementById('v1').textContent = Math.round(h);
+    document.getElementById('k2').textContent = 'AD 长度';
+    document.getElementById('v2').textContent = Math.round(D.x - A.x);
+    document.getElementById('k3').textContent = 'BD 长度';
+    document.getElementById('v3').textContent = Math.round(B.x - D.x);
+    document.getElementById('k4').textContent = 'AD + BD = AB';
+    document.getElementById('v4').textContent = `${Math.round((D.x-A.x)+(B.x-D.x))} / ${B.x-A.x}`;
+
+    nodes = [
+      {k:'A', p:A, c:'#1e293b', dy:18, drag:false},
+      {k:'B', p:B, c:'#1e293b', dy:18, drag:false},
+      {k:'C', p:C, c:'#ef4444', dy:-14, drag:true},
+      {k:'D', p:D, c:'#4f46e5', dy:18, drag:false}
+    ];
+  } else {
+    document.getElementById('mTitle').textContent = '平移演变：梯形 ABEC 中矩形 CDFE，AD + CE + BF = AB';
+    const E = {x: Math.min(B.x - 40, C.x + gap), y: C.y};
+    const F = {x: E.x, y: A.y};
+    document.getElementById('polyL').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}`);
+    pm.style.display = ''; ef.style.display = ''; rtf.style.display = '';
+    pm.setAttribute('points', `${C.x},${C.y} ${E.x},${E.y} ${F.x},${F.y} ${D.x},${D.y}`);
+    document.getElementById('polyR').setAttribute('points', `${F.x},${F.y} ${B.x},${B.y} ${E.x},${E.y}`);
+    cd.setAttribute('x1', C.x); cd.setAttribute('y1', C.y); cd.setAttribute('x2', D.x); cd.setAttribute('y2', D.y);
+    ef.setAttribute('x1', E.x); ef.setAttribute('y1', E.y); ef.setAttribute('x2', F.x); ef.setAttribute('y2', F.y);
+    rtf.setAttribute('d', `M ${F.x+s} ${F.y} L ${F.x+s} ${F.y-s} L ${F.x} ${F.y-s}`);
+
+    const ad = D.x - A.x, ce = E.x - C.x, bf = B.x - F.x;
+    document.getElementById('v1').textContent = Math.round(h);
+    document.getElementById('k2').textContent = 'AD / CE';
+    document.getElementById('v2').textContent = `${Math.round(ad)} / ${Math.round(ce)}`;
+    document.getElementById('k3').textContent = 'BF 长度';
+    document.getElementById('v3').textContent = Math.round(bf);
+    document.getElementById('k4').textContent = 'AD+CE+BF = AB';
+    document.getElementById('v4').textContent = `${Math.round(ad+ce+bf)} / ${B.x-A.x}`;
+
+    nodes = [
+      {k:'A', p:A, c:'#1e293b', dy:18, drag:false},
+      {k:'B', p:B, c:'#1e293b', dy:18, drag:false},
+      {k:'C', p:C, c:'#ef4444', dy:-14, drag:true},
+      {k:'D', p:D, c:'#4f46e5', dy:18, drag:false},
+      {k:'E', p:E, c:'#0284c7', dy:-14, drag:false},
+      {k:'F', p:F, c:'#0284c7', dy:18, drag:false}
+    ];
+  }
+
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById('mTri').classList.toggle('on', m === 'tri');
+  document.getElementById('mTrap').classList.toggle('on', m === 'trap');
+  if(m === 'trap' && C.x > 330) C.x = 270;
+  render();
+}
+function resetState(){ C = {x: mode==='trap'?265:300, y: 80}; render(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="C"]')){ drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const maxX = mode === 'trap' ? B.x - gap - 45 : B.x - 45;
+  C.x = Math.max(A.x + 45, Math.min(maxX, (e.clientX - r.left) * 640 / r.width));
+  C.y = Math.max(40, Math.min(210, (e.clientY - r.top) * 340 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

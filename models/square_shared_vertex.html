@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>正方形的共顶点模型（手拉手）· 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形共顶点模型：△BCG ≌ △DCE ⇒ BG = DE 且 BG ⊥ DE</div>
+    <div class="hint">拖动点 E 旋转或缩放正方形 CEFG，观察手拉手全等与 90° 夹角</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 360">
+      <polygon id="sq1" fill="rgba(79,70,229,0.08)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="sq2" fill="rgba(14,165,233,0.08)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="triBCG" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2"/>
+      <polygon id="triDCE" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="2"/>
+      <line id="segBG" stroke="#ef4444" stroke-width="2.5"/>
+      <line id="segDE" stroke="#ef4444" stroke-width="2.5"/>
+      <path id="rtP" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">BG 长度</div><div class="v" id="vBG">235.0</div></div>
+    <div class="stat ok"><div class="k">DE 长度</div><div class="v" id="vDE">235.0</div></div>
+    <div class="stat ok"><div class="k">BG 与 DE 夹角</div><div class="v" id="vAng">90.0°</div></div>
+    <div class="stat"><div class="k">旋转角度 θ</div><div class="v" id="vRot">24.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动旋转</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const s1 = 96;
+const C = {x: 240, y: 205};
+const A = {x: C.x - s1, y: C.y - s1}, B = {x: C.x - s1, y: C.y}, D = {x: C.x, y: C.y - s1};
+let E = {x: 410, y: 280};
+let drag = false, animId = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function intersect(p1, p2, p3, p4){
+  const a1 = p2.y-p1.y, b1 = p1.x-p2.x, c1 = a1*p1.x + b1*p1.y;
+  const a2 = p4.y-p3.y, b2 = p3.x-p4.x, c2 = a2*p3.x + b2*p3.y;
+  const det = a1*b2 - a2*b1;
+  return Math.abs(det) < 1e-6 ? null : {x:(b2*c1-b1*c2)/det, y:(a1*c2-a2*c1)/det};
+}
+
+function render(){
+  // CEFG counter-clockwise from C->E: G is C rotated -90° from CE!
+  // Vector CE = (dx, dy); rotate -90° in screen coords (y down): (dy, -dx)
+  const dx = E.x - C.x, dy = E.y - C.y;
+  const G = {x: C.x + dy, y: C.y - dx};
+  const F = {x: E.x + dy, y: E.y - dx};
+
+  document.getElementById('sq1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('sq2').setAttribute('points', `${C.x},${C.y} ${E.x},${E.y} ${F.x},${F.y} ${G.x},${G.y}`);
+  document.getElementById('triBCG').setAttribute('points', `${B.x},${B.y} ${C.x},${C.y} ${G.x},${G.y}`);
+  document.getElementById('triDCE').setAttribute('points', `${D.x},${D.y} ${C.x},${C.y} ${E.x},${E.y}`);
+
+  const bg = document.getElementById('segBG');
+  bg.setAttribute('x1', B.x); bg.setAttribute('y1', B.y); bg.setAttribute('x2', G.x); bg.setAttribute('y2', G.y);
+  const de = document.getElementById('segDE');
+  de.setAttribute('x1', D.x); de.setAttribute('y1', D.y); de.setAttribute('x2', E.x); de.setAttribute('y2', E.y);
+
+  const P = intersect(B, G, D, E);
+  if(P){
+    const u1 = {x:(G.x-B.x)/dist(B,G)*12, y:(G.y-B.y)/dist(B,G)*12};
+    const u2 = {x:(E.x-D.x)/dist(D,E)*12, y:(E.y-D.y)/dist(D,E)*12};
+    document.getElementById('rtP').setAttribute('d', `M ${P.x+u1.x} ${P.y+u1.y} L ${P.x+u1.x+u2.x} ${P.y+u1.y+u2.y} L ${P.x+u2.x} ${P.y+u2.y}`);
+  }
+
+  const lBG = dist(B, G), lDE = dist(D, E);
+  const dot = (G.x-B.x)*(E.x-D.x) + (G.y-B.y)*(E.y-D.y);
+  const ang = Math.acos(Math.max(-1, Math.min(1, dot/(lBG*lDE)))) * 180 / Math.PI;
+  const rot = Math.atan2(dy, dx) * 180 / Math.PI;
+
+  document.getElementById('vBG').textContent = lBG.toFixed(1);
+  document.getElementById('vDE').textContent = lDE.toFixed(1);
+  document.getElementById('vAng').textContent = ang.toFixed(1) + '°';
+  document.getElementById('vRot').textContent = rot.toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:-6, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:-14, dy:14, drag:false},
+    {k:'C', p:C, c:'#d97706', dx:-10, dy:18, drag:false},
+    {k:'D', p:D, c:'#1e293b', dx:0, dy:-14, drag:false},
+    {k:'E', p:E, c:'#ef4444', dx:14, dy:14, drag:true},
+    {k:'F', p:F, c:'#1e293b', dx:14, dy:-6, drag:false},
+    {k:'G', p:G, c:'#0284c7', dx:0, dy:-14, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动旋转'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let a = 0.4;
+  const step = () => {
+    a += 0.015;
+    const rad = 0.4 + Math.sin(a) * 0.45;
+    E.x = C.x + 175 * Math.cos(rad);
+    E.y = C.y + 175 * Math.sin(rad);
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); E = {x: 410, y: 280}; render(); }
+
+svg.addEventListener('pointerdown', e => {
+  if(e.target.closest('[data-k="E"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  E.x = Math.max(C.x + 50, Math.min(540, (e.clientX - r.left) * 640 / r.width));
+  E.y = Math.max(170, Math.min(330, (e.clientY - r.top) * 360 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>
