@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>角平分线的判定 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">角平分线的判定：角的内部到两边距离相等的点（PD = PE）在角平分线上</div>
+    <div class="hint">在 ∠AOB 内部自由拖动点 P，观察当 PD = PE 时，射线 OP 与角平分线重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="rayOA" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+      <line id="rayOB" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+      <line id="rayBis" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="rayOP" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,3"/>
+      <line id="segPD" stroke="#ef4444" stroke-width="2.2"/>
+      <line id="segPE" stroke="#0ea5e9" stroke-width="2.2"/>
+      <path id="rtD" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+      <path id="rtE" fill="none" stroke="#0ea5e9" stroke-width="1.6"/>
+      <text id="badge" x="340" y="34" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">PD 距离</div><div class="v" id="vPD">0</div></div>
+    <div class="stat"><div class="k">PE 距离</div><div class="v" id="vPE">0</div></div>
+    <div class="stat"><div class="k">∠AOP / ∠BOP</div><div class="v" id="vAngs">0° / 0°</div></div>
+    <div class="stat" id="stBox"><div class="k">判定结果</div><div class="v" id="vState">未在平分线上</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapEqual()">✨ 移至等距位置 (PD = PE)</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const O = {x: 110, y: 170}, halfDeg = 30, rad = halfDeg * Math.PI / 180;
+let P = {x: 340, y: 135}, drag = false;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function projOnRay(P, dir){
+  const t = (P.x - O.x)*dir.x + (P.y - O.y)*dir.y;
+  return {x: O.x + t*dir.x, y: O.y + t*dir.y};
+}
+function render(){
+  const uA = {x: Math.cos(rad), y: -Math.sin(rad)};
+  const uB = {x: Math.cos(rad), y: Math.sin(rad)};
+  const A = {x: O.x + 420*uA.x, y: O.y + 420*uA.y};
+  const B = {x: O.x + 420*uB.x, y: O.y + 420*uB.y};
+  const C = {x: O.x + 440, y: O.y};
+
+  const D = projOnRay(P, uA), E = projOnRay(P, uB);
+  const dPD = dist(P, D), dPE = dist(P, E);
+  const onBis = Math.abs(dPD - dPE) < 2.5;
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('rayOA', O, A); setL('rayOB', O, B); setL('rayBis', O, C);
+  const dOP = dist(O, P);
+  const Pext = {x: O.x + (P.x-O.x)/dOP*420, y: O.y + (P.y-O.y)/dOP*420};
+  setL('rayOP', O, Pext);
+  setL('segPD', P, D); setL('segPE', P, E);
+
+  const rayOP = document.getElementById('rayOP');
+  rayOP.setAttribute('stroke', onBis ? '#059669' : '#f97316');
+
+  const s = 9;
+  const uDP = {x:(P.x-D.x)/dPD*s, y:(P.y-D.y)/dPD*s};
+  const uEP = {x:(P.x-E.x)/dPE*s, y:(P.y-E.y)/dPE*s};
+  document.getElementById('rtD').setAttribute('d', `M ${D.x-uA.x*s} ${D.y-uA.y*s} L ${D.x-uA.x*s+uDP.x} ${D.y-uA.y*s+uDP.y} L ${D.x+uDP.x} ${D.y+uDP.y}`);
+  document.getElementById('rtE').setAttribute('d', `M ${E.x-uB.x*s} ${E.y-uB.y*s} L ${E.x-uB.x*s+uEP.x} ${E.y-uB.y*s+uEP.y} L ${E.x+uEP.x} ${E.y+uEP.y}`);
+
+  const angP = Math.atan2(O.y - P.y, P.x - O.x) * 180 / Math.PI;
+  const aAOP = halfDeg - angP, aBOP = halfDeg + angP;
+
+  document.getElementById('vPD').textContent = dPD.toFixed(1);
+  document.getElementById('vPE').textContent = dPE.toFixed(1);
+  document.getElementById('vAngs').textContent = `${aAOP.toFixed(1)}° / ${aBOP.toFixed(1)}°`;
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (onBis ? 'ok' : 'warn');
+  document.getElementById('vState').textContent = onBis ? 'P 在角平分线上 ✓' : 'PD ≠ PE';
+
+  const badge = document.getElementById('badge');
+  badge.textContent = onBis ? '✓ PD = PE，点 P 落在 ∠AOB 的角平分线上！' : '拖动点 P，观察 PD 与 PE 相等时 P 的位置';
+  badge.setAttribute('fill', onBis ? '#059669' : '#64748b');
+
+  const nodes = [
+    {k:'O', p:O, c:'#1e293b', dx:-16, dy:4, drag:false},
+    {k:'A', p:A, c:'#1e293b', dx:12, dy:0, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:12, dy:6, drag:false},
+    {k:'D', p:D, c:'#ef4444', dx:-6, dy:-14, drag:false},
+    {k:'E', p:E, c:'#0ea5e9', dx:-6, dy:18, drag:false},
+    {k:'P', p:P, c:onBis?'#059669':'#4f46e5', dx:14, dy:-12, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function snapEqual(){ P.y = O.y; render(); }
+function resetState(){ P = {x: 340, y: 135}; render(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="P"]')){ drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = Math.max(O.x + 70, Math.min(440, (e.clientX - r.left) * 640 / r.width));
+  const maxDy = (mx - O.x) * Math.tan(rad) - 18;
+  let my = (e.clientY - r.top) * 340 / r.height;
+  my = Math.max(O.y - maxDy, Math.min(O.y + maxDy, my));
+  if(Math.abs(my - O.y) < 4) my = O.y;
+  P = {x: mx, y: my};
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

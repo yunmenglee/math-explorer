@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-16 13:03:59",
+  "generated_at": "2026-12-16 13:47:30",
   "git": {
-    "local_head": "81aa7fa",
-    "local_head_full": "81aa7fad3e4fb5380eb02022bb37774099626d25",
-    "origin_head": "e620370",
-    "origin_head_full": "e620370e2038cf16d80eaa5093d603bbdcfbce92",
-    "ahead_count": 1,
+    "local_head": "a7a28ac",
+    "local_head_full": "a7a28ac42ae6edd0bcca4998556d5305a76974fd",
+    "origin_head": "a7a28ac",
+    "origin_head_full": "a7a28ac42ae6edd0bcca4998556d5305a76974fd",
+    "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 53,
-    "pushed_models": 43,
-    "pending_push_models": 10,
-    "candidate_models": 85,
+    "generated_models": 58,
+    "pushed_models": 53,
+    "pending_push_models": 5,
+    "candidate_models": 80,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -41,7 +41,7 @@
       "model": "models/perp_same_line.html",
       "batch": "第 10 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "在同一平面内，垂直于同一条直线的两条直线互相平行"
     },
     {
@@ -53,7 +53,7 @@
       "model": "models/angle_bisector_def.html",
       "batch": "第 10 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "从一个角的顶点引出的一条射线，把这个角分成两个相等的角，这条\n射线叫做这个角的平分线"
     },
     {
@@ -65,7 +65,7 @@
       "model": "models/triangle_angle_bisector.html",
       "batch": "第 10 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "在三角形中，一个内角的角平分线与它的对边\n相交，这个角的顶点与交点之间的线段叫做三角形\n的角平分线"
     },
     {
@@ -77,7 +77,7 @@
       "model": "models/congruent_figures_def.html",
       "batch": "第 10 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "能够重合的两个图形称为全等图形"
     },
     {
@@ -89,8 +89,20 @@
       "model": "models/congruent_triangles_def.html",
       "batch": "第 10 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "能够重合的两个三角形叫做全等三角形"
+    },
+    {
+      "title": "全等三角形的性质",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/congruent_triangles_prop.html",
+      "batch": "第 11 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三角形全等：全等三角形的对应边、对应角相等"
     },
     {
       "title": "角平分线的性质",
@@ -101,8 +113,56 @@
       "model": "models/angle_bisector_prop.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "角平分线的性质：角的平分线上的点到角的两边的距离相等；"
+    },
+    {
+      "title": "角平分线的判定",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/angle_bisector_judge.html",
+      "batch": "第 11 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "角的内部到角的两边的距离相等的点在角的平分线上"
+    },
+    {
+      "title": "等腰三角形的对称轴",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/isosceles_axis.html",
+      "batch": "第 11 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三线合一的性质：等腰三角形的三线合一所在的直线是一条对称轴"
+    },
+    {
+      "title": "垂直平分线的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/perp_bisector_def.html",
+      "batch": "第 11 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "垂直并且平分一条线段的直线，叫做这条线段的垂直平分线"
+    },
+    {
+      "title": "垂直平分线的性质",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/perp_bisector_prop.html",
+      "batch": "第 11 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "线段的垂直平分线：线段垂直平分线上的点到这条线段两个端点的距离相等；到一条线段两个端点距离相等的点在这条线段的垂直平分线上"
     },
     {
       "title": "勾股定理",
@@ -401,7 +461,7 @@
       "model": "models/iso_right_bisector.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "等腰直角三角形的底角的角平分线分直角边两线段的比为１：√2"
     },
     {
@@ -485,7 +545,7 @@
       "model": "models/rhombus_symmetry.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "菱形对角形上的点与相邻两边构成的两个三角形全等"
     },
     {
@@ -521,7 +581,7 @@
       "model": "models/square_symmetry.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "正方形对角线上一点与两侧的邻边围成的两个三角形全等"
     },
     {
@@ -545,7 +605,7 @@
       "model": "models/center_sym_bisect_area.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "pending_push",
+      "push_state": "pushed",
       "desc": "过平行四边形中心对称点的真线将平行四边形的面积平分"
     },
     {
@@ -658,66 +718,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "全等三角形的性质",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三角形全等：全等三角形的对应边、对应角相等"
-    },
-    {
-      "title": "角平分线的判定",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "角的内部到角的两边的距离相等的点在角的平分线上"
-    },
-    {
-      "title": "等腰三角形的对称轴",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三线合一的性质：等腰三角形的三线合一所在的直线是一条对称轴"
-    },
-    {
-      "title": "垂直平分线的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "垂直并且平分一条线段的直线，叫做这条线段的垂直平分线"
-    },
-    {
-      "title": "垂直平分线的性质",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "线段的垂直平分线：线段垂直平分线上的点到这条线段两个端点的距离相等；到一条线段两个端点距离相等的点在这条线段的垂直平分线上"
-    },
     {
       "title": "勾股定理逆定理",
       "stage": "初中",
@@ -1719,10 +1719,22 @@
   ],
   "recent_commits": [
     {
+      "hash": "a7a28ac",
+      "date": "2026-12-16 13:42:40 +0800",
+      "message": "fix: place right-angle mark at E inside triangle AED",
+      "pushed": true
+    },
+    {
+      "hash": "3db0f80",
+      "date": "2026-12-16 13:03:59 +0800",
+      "message": "feat: add batch 10 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "81aa7fa",
       "date": "2026-12-16 12:07:33 +0800",
       "message": "feat: add batch 9 geometry models (1:1 aligned with reference diagrams)",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "e620370",
@@ -1794,18 +1806,6 @@
       "hash": "815a8b2",
       "date": "2026-12-16 11:35:42 +0800",
       "message": "fix: align parallel_pencil diagram and labels (A,B,C,D,E,M) with reference",
-      "pushed": true
-    },
-    {
-      "hash": "7bebdbe",
-      "date": "2026-12-16 11:29:44 +0800",
-      "message": "data: 补全「三角形等高模型」描述",
-      "pushed": true
-    },
-    {
-      "hash": "3a47533",
-      "date": "2026-12-16 11:28:01 +0800",
-      "message": "data: 三角形等高模型 换白底配图(image108_v2)",
       "pushed": true
     }
   ],

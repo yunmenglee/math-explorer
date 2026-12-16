@@ -70,6 +70,11 @@ BATCH_MAP = {
     'models/triangle_angle_bisector.html': '第 10 批',
     'models/congruent_figures_def.html': '第 10 批',
     'models/congruent_triangles_def.html': '第 10 批',
+    'models/congruent_triangles_prop.html': '第 11 批',
+    'models/angle_bisector_judge.html': '第 11 批',
+    'models/isosceles_axis.html': '第 11 批',
+    'models/perp_bisector_def.html': '第 11 批',
+    'models/perp_bisector_prop.html': '第 11 批',
 }
 
 MODEL_KEYWORDS = (

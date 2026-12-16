@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>垂直平分线的性质 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">垂直平分线的性质：线段垂直平分线上的点到两端点的距离相等（PA = PB）</div>
+    <div class="hint">沿中垂线 MN 上下拖动点 P，或解锁自由拖动以对比偏离中垂线时的情况</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="segAB" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+      <line id="lineMN" x1="320" y1="25" x2="320" y2="315" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6,4"/>
+      <path id="rtM" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
+      <line id="segPA" stroke="#ef4444" stroke-width="2.2"/>
+      <line id="segPB" stroke="#0ea5e9" stroke-width="2.2"/>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">PA 长度</div><div class="v" id="vPA">227.0</div></div>
+    <div class="stat"><div class="k">PB 长度</div><div class="v" id="vPB">227.0</div></div>
+    <div class="stat"><div class="k">AM = MB</div><div class="v">160.0 / 160.0</div></div>
+    <div class="stat ok" id="stBox"><div class="k">距离比较</div><div class="v" id="vEq">PA = PB ✓</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnFree" onclick="toggleFree()">🔓 允许脱离中垂线测试</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动滑动 P</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const A = {x: 160, y: 260}, B = {x: 480, y: 260}, M = {x: 320, y: 260};
+let P = {x: 320, y: 100}, freeMove = false, drag = false, animId = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function render(){
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('segAB', A, B); setL('segPA', P, A); setL('segPB', P, B);
+  document.getElementById('rtM').setAttribute('d', `M ${M.x} ${M.y-11} L ${M.x+11} ${M.y-11} L ${M.x+11} ${M.y}`);
+
+  const pa = dist(P, A), pb = dist(P, B);
+  const eq = Math.abs(pa - pb) < 2;
+  document.getElementById('vPA').textContent = pa.toFixed(1);
+  document.getElementById('vPB').textContent = pb.toFixed(1);
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (eq ? 'ok' : 'warn');
+  document.getElementById('vEq').textContent = eq ? 'PA = PB ✓' : 'PA ≠ PB';
+
+  const badge = document.getElementById('badge');
+  badge.textContent = eq ? '✓ 点 P 在垂直平分线上 ⇒ PA = PB' : '点 P 已偏离垂直平分线 ⇒ PA ≠ PB';
+  badge.setAttribute('fill', eq ? '#059669' : '#ea580c');
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-16, dy:6, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:16, dy:6, drag:false},
+    {k:'M', p:M, c:'#4f46e5', dx:0, dy:20, drag:false},
+    {k:'P', p:P, c:eq?'#059669':'#ea580c', dx:16, dy:-10, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleFree(){
+  freeMove = !freeMove;
+  if(!freeMove) P.x = 320;
+  document.getElementById('btnFree').classList.toggle('on', freeMove);
+  render();
+}
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动滑动 P'; return; }
+  freeMove = false; document.getElementById('btnFree').classList.remove('on');
+  P.x = 320;
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => { t += 0.03; P.y = 145 + Math.sin(t)*90; render(); animId = requestAnimationFrame(step); };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId) toggleAnim();
+  freeMove = false; document.getElementById('btnFree').classList.remove('on');
+  P = {x: 320, y: 100}; render();
+}
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="P"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  let mx = (e.clientX - r.left) * 640 / r.width;
+  let my = (e.clientY - r.top) * 340 / r.height;
+  my = Math.max(45, Math.min(240, my));
+  if(freeMove){
+    mx = Math.max(80, Math.min(560, mx));
+    if(Math.abs(mx - 320) < 5) mx = 320;
+    P = {x: mx, y: my};
+  }else{
+    P = {x: 320, y: my};
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

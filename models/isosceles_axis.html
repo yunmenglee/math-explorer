@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>等腰三角形的对称轴 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">等腰三角形的对称轴：三线合一（顶角平分线 / 底边中线 / 底边高）所在直线</div>
+    <div class="hint">拖动顶点 A 或底角 C 缩放等腰 △ABC，点击「沿对称轴折叠」验证左右完全重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="halfR" fill="rgba(14,165,233,0.12)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="halfL" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="axis" x1="320" y1="20" x2="320" y2="325" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+      <path id="rtD" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+      <text x="332" y="34" font-size="12" font-weight="700" fill="#ef4444">对称轴 l（三线合一）</text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">AB = AC</div><div class="v" id="vSide">246.0</div></div>
+    <div class="stat ok"><div class="k">BD = CD (中线)</div><div class="v" id="vHalf">120.0</div></div>
+    <div class="stat ok"><div class="k">∠BAD = ∠CAD (平分线)</div><div class="v" id="vAng">29.2°</div></div>
+    <div class="stat ok"><div class="k">∠ADB (高)</div><div class="v">90.0°</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnFold" onclick="toggleFold()">▶ 沿对称轴折叠验证</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const cx = 320, baseY = 275;
+let topY = 60, halfW = 120, foldT = 0, folded = false, animId = null, drag = null;
+
+function render(){
+  const A = {x: cx, y: topY};
+  const B = {x: cx - halfW, y: baseY};
+  const C = {x: cx + halfW, y: baseY};
+  const D = {x: cx, y: baseY};
+
+  // Right half ACD (fixed)
+  document.getElementById('halfR').setAttribute('points', `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}`);
+  // Left half ABD folds across x=cx: x' = cx + (x - cx) * cos(pi * foldT)
+  const fx = Math.cos(Math.PI * foldT);
+  const Bf = {x: cx + (B.x - cx)*fx, y: B.y};
+  document.getElementById('halfL').setAttribute('points', `${A.x},${A.y} ${Bf.x},${Bf.y} ${D.x},${D.y}`);
+  document.getElementById('rtD').setAttribute('d', `M ${D.x} ${D.y-11} L ${D.x+11} ${D.y-11} L ${D.x+11} ${D.y}`);
+
+  const side = Math.hypot(halfW, baseY - topY);
+  const halfAng = Math.atan2(halfW, baseY - topY) * 180 / Math.PI;
+  document.getElementById('vSide').textContent = side.toFixed(1);
+  document.getElementById('vHalf').textContent = halfW.toFixed(1);
+  document.getElementById('vAng').textContent = halfAng.toFixed(1) + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:-10, drag:true},
+    {k:'B', p:Bf, c:'#4f46e5', dx:fx>=0?-16:16, dy:16, drag:false},
+    {k:'C', p:C, c:'#0ea5e9', dx:16, dy:16, drag:true},
+    {k:'D', p:D, c:'#ef4444', dx:0, dy:20, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?6.5:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleFold(){
+  if(animId) cancelAnimationFrame(animId);
+  folded = !folded;
+  const btn = document.getElementById('btnFold');
+  btn.classList.toggle('on', folded);
+  btn.textContent = folded ? '◀ 展开还原' : '▶ 沿对称轴折叠验证';
+  const target = folded ? 1 : 0, start = foldT;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.04);
+    const e = 1 - Math.pow(1 - t, 3);
+    foldT = start + (target - start)*e;
+    render();
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  topY = 60; halfW = 120; foldT = 0; folded = false;
+  const btn = document.getElementById('btnFold');
+  btn.classList.remove('on'); btn.textContent = '▶ 沿对称轴折叠验证';
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && (g.dataset.k === 'A' || g.dataset.k === 'C')){ drag = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * 640 / r.width;
+  const my = (e.clientY - r.top) * 340 / r.height;
+  if(drag === 'A') topY = Math.max(40, Math.min(190, my));
+  if(drag === 'C') halfW = Math.max(55, Math.min(230, mx - cx));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>

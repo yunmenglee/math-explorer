@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>垂直平分线的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">垂直平分线的定义：经过线段中点（平分）且垂直于这条线段的直线</div>
+    <div class="hint">拖动交点 M 与旋转直线 l，感受“垂直”和“平分”两个条件缺一不可</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="segAB" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+      <line id="lineL" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round"/>
+      <path id="rtMark" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <text id="badge" x="320" y="34" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>直线 l 与 AB 夹角：<strong id="angLbl">90°</strong></span>
+    <input id="angSlider" type="range" min="55" max="125" value="90" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AM 长度</div><div class="v" id="vAM">170.0</div></div>
+    <div class="stat"><div class="k">MB 长度</div><div class="v" id="vMB">170.0</div></div>
+    <div class="stat"><div class="k">交角</div><div class="v" id="vAng">90°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">定义判定</div><div class="v" id="vState">垂直平分线 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapDef()">✨ 一键垂直平分</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const A = {x: 150, y: 185}, B = {x: 490, y: 185};
+let mx = 320, angDeg = 90, drag = false;
+
+function render(){
+  const M = {x: mx, y: A.y};
+  const rad = angDeg * Math.PI / 180;
+  const dx = Math.cos(rad), dy = -Math.sin(rad);
+  const L1 = {x: M.x - dx*145, y: M.y - dy*145};
+  const L2 = {x: M.x + dx*145, y: M.y + dy*145};
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('segAB', A, B); setL('lineL', L1, L2);
+
+  const isPerp = Math.abs(angDeg - 90) <= 1;
+  const isMid = Math.abs(mx - (A.x+B.x)/2) <= 2;
+  const isBoth = isPerp && isMid;
+
+  document.getElementById('lineL').setAttribute('stroke', isBoth ? '#059669' : '#f97316');
+  const rt = document.getElementById('rtMark');
+  rt.style.display = isPerp ? '' : 'none';
+  rt.setAttribute('d', `M ${M.x} ${M.y-12} L ${M.x+12} ${M.y-12} L ${M.x+12} ${M.y}`);
+
+  const badge = document.getElementById('badge');
+  if(isBoth){
+    badge.textContent = '✓ 既垂直（90°）又平分（AM = MB）⇒ l 是 AB 的垂直平分线';
+    badge.setAttribute('fill', '#059669');
+  }else if(isPerp){
+    badge.textContent = '仅垂直但未平分（AM ≠ MB），不是垂直平分线';
+    badge.setAttribute('fill', '#ea580c');
+  }else if(isMid){
+    badge.textContent = '仅平分但未垂直（夹角 ≠ 90°），不是垂直平分线';
+    badge.setAttribute('fill', '#ea580c');
+  }else{
+    badge.textContent = '既不垂直也不平分，不是垂直平分线';
+    badge.setAttribute('fill', '#ea580c');
+  }
+
+  document.getElementById('angLbl').textContent = angDeg + '°';
+  document.getElementById('vAM').textContent = (mx - A.x).toFixed(1);
+  document.getElementById('vMB').textContent = (B.x - mx).toFixed(1);
+  document.getElementById('vAng').textContent = angDeg + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (isBoth ? 'ok' : 'warn');
+  document.getElementById('vState').textContent = isBoth ? '垂直平分线 ✓' : '不满足定义';
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-16, dy:5, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:16, dy:5, drag:false},
+    {k:'M', p:M, c:isBoth?'#059669':'#f97316', dx:-14, dy:18, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('') + `<text x="${L2.x+10}" y="${L2.y+5}" font-size="14" font-weight="700" font-style="italic" fill="${isBoth?'#059669':'#f97316'}">l</text>`;
+}
+
+function setAng(v){
+  let val = Number(v);
+  if(Math.abs(val - 90) <= 1.5) val = 90;
+  angDeg = val;
+  document.getElementById('angSlider').value = val;
+  render();
+}
+function snapDef(){ mx = (A.x+B.x)/2; setAng(90); }
+function resetState(){ snapDef(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="M"]')){ drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  let x = (e.clientX - r.left) * 640 / r.width;
+  x = Math.max(A.x + 40, Math.min(B.x - 40, x));
+  if(Math.abs(x - (A.x+B.x)/2) < 5) x = (A.x+B.x)/2;
+  mx = x;
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>
