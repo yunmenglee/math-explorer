@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 12:07:28",
+  "generated_at": "2026-12-16 13:03:59",
   "git": {
-    "local_head": "e620370",
-    "local_head_full": "e620370e2038cf16d80eaa5093d603bbdcfbce92",
+    "local_head": "81aa7fa",
+    "local_head_full": "81aa7fad3e4fb5380eb02022bb37774099626d25",
     "origin_head": "e620370",
     "origin_head_full": "e620370e2038cf16d80eaa5093d603bbdcfbce92",
-    "ahead_count": 0,
+    "ahead_count": 1,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 48,
+    "generated_models": 53,
     "pushed_models": 43,
-    "pending_push_models": 5,
-    "candidate_models": 90,
+    "pending_push_models": 10,
+    "candidate_models": 85,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -33,6 +33,66 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "给定两定点、一动点、一定线的组合，动点在定线上，求两定点跟动点的距离之和最小"
     },
     {
+      "title": "垂直同一直线的两直线平行",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "",
+      "model": "models/perp_same_line.html",
+      "batch": "第 10 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "在同一平面内，垂直于同一条直线的两条直线互相平行"
+    },
+    {
+      "title": "角平分线的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "认识几何图形",
+      "c3": "",
+      "model": "models/angle_bisector_def.html",
+      "batch": "第 10 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "从一个角的顶点引出的一条射线，把这个角分成两个相等的角，这条\n射线叫做这个角的平分线"
+    },
+    {
+      "title": "三角形的角平分线",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "",
+      "model": "models/triangle_angle_bisector.html",
+      "batch": "第 10 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "在三角形中，一个内角的角平分线与它的对边\n相交，这个角的顶点与交点之间的线段叫做三角形\n的角平分线"
+    },
+    {
+      "title": "全等图形的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/congruent_figures_def.html",
+      "batch": "第 10 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "能够重合的两个图形称为全等图形"
+    },
+    {
+      "title": "全等三角形的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/congruent_triangles_def.html",
+      "batch": "第 10 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "能够重合的两个三角形叫做全等三角形"
+    },
+    {
       "title": "角平分线的性质",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -41,7 +101,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/angle_bisector_prop.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "角平分线的性质：角的平分线上的点到角的两边的距离相等；"
     },
     {
@@ -341,7 +401,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/iso_right_bisector.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "等腰直角三角形的底角的角平分线分直角边两线段的比为１：√2"
     },
     {
@@ -425,7 +485,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rhombus_symmetry.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "菱形对角形上的点与相邻两边构成的两个三角形全等"
     },
     {
@@ -461,7 +521,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/square_symmetry.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "正方形对角线上一点与两侧的邻边围成的两个三角形全等"
     },
     {
@@ -485,7 +545,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/center_sym_bisect_area.html",
       "batch": "第 9 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pending_push",
       "desc": "过平行四边形中心对称点的真线将平行四边形的面积平分"
     },
     {
@@ -598,66 +658,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "垂直同一直线的两直线平行",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "在同一平面内，垂直于同一条直线的两条直线互相平行"
-    },
-    {
-      "title": "角平分线的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "认识几何图形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "从一个角的顶点引出的一条射线，把这个角分成两个相等的角，这条\n射线叫做这个角的平分线"
-    },
-    {
-      "title": "三角形的角平分线",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "在三角形中，一个内角的角平分线与它的对边\n相交，这个角的顶点与交点之间的线段叫做三角形\n的角平分线"
-    },
-    {
-      "title": "全等图形的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "能够重合的两个图形称为全等图形"
-    },
-    {
-      "title": "全等三角形的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "能够重合的两个三角形叫做全等三角形"
-    },
     {
       "title": "全等三角形的性质",
       "stage": "初中",
@@ -1719,6 +1719,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "81aa7fa",
+      "date": "2026-12-16 12:07:33 +0800",
+      "message": "feat: add batch 9 geometry models (1:1 aligned with reference diagrams)",
+      "pushed": false
+    },
+    {
       "hash": "e620370",
       "date": "2026-12-16 12:04:59 +0800",
       "message": "chore: sync dashboard status after batch 7-8 push",
@@ -1800,12 +1806,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "3a47533",
       "date": "2026-12-16 11:28:01 +0800",
       "message": "data: 三角形等高模型 换白底配图(image108_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "230f04a",
-      "date": "2026-12-16 11:11:24 +0800",
-      "message": "data: 两对称中心连线平分面积 换白底配图(image273_v2)",
       "pushed": true
     }
   ],

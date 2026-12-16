@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>三角形的角平分线 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">三角形的角平分线：线段 AD 平分 ∠BAC，交对边 BC 于点 D</div>
+    <div class="hint">自由拖动顶点 A、B、C 变形三角形，观察角平分线段 AD 与内心交点</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="tri" fill="rgba(79,70,229,0.04)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <path id="arcL" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
+      <path id="arcR" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="1.6"/>
+      <line id="segAD" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+      <g id="extraBis" opacity="0">
+        <line id="segBE" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <line id="segCF" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <circle id="ptI" r="5" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+        <text id="lblI" font-size="12" font-weight="700" fill="#059669">I(内心)</text>
+      </g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">∠BAD = ∠CAD</div><div class="v" id="vHalf">31.5°</div></div>
+    <div class="stat"><div class="k">∠BAC 总角</div><div class="v" id="vA">63.0°</div></div>
+    <div class="stat"><div class="k">AB / AC</div><div class="v" id="vSide">1.15</div></div>
+    <div class="stat"><div class="k">BD / DC</div><div class="v" id="vRatio">1.15</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAll" onclick="toggleAll()">🔺 显示三条角平分线（内心 I）</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let A = {x: 280, y: 55}, B = {x: 130, y: 285}, C = {x: 500, y: 285};
+let showAll = false, drag = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function bisectorFoot(P, Q, R){
+  const pq = dist(P, Q), pr = dist(P, R);
+  const t = pq / (pq + pr);
+  return {x: Q.x + t*(R.x - Q.x), y: Q.y + t*(R.y - Q.y)};
+}
+function angleAt(P, Q, R){
+  const v1 = {x:Q.x-P.x, y:Q.y-P.y}, v2 = {x:R.x-P.x, y:R.y-P.y};
+  const c = (v1.x*v2.x + v1.y*v2.y) / (Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y));
+  return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+}
+
+function render(){
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const D = bisectorFoot(A, B, C);
+  const E = bisectorFoot(B, A, C);
+  const F = bisectorFoot(C, A, B);
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('segAD', A, D); setL('segBE', B, E); setL('segCF', C, F);
+
+  // Incenter I
+  const a = dist(B, C), b = dist(A, C), c = dist(A, B), sum = a + b + c;
+  const I = {x: (a*A.x + b*B.x + c*C.x)/sum, y: (a*A.y + b*B.y + c*C.y)/sum};
+  document.getElementById('extraBis').setAttribute('opacity', showAll ? '1' : '0');
+  document.getElementById('ptI').setAttribute('cx', I.x); document.getElementById('ptI').setAttribute('cy', I.y);
+  document.getElementById('lblI').setAttribute('x', I.x + 8); document.getElementById('lblI').setAttribute('y', I.y - 8);
+
+  // Angle arcs at A
+  const uAB = {x:(B.x-A.x)/c, y:(B.y-A.y)/c};
+  const uAC = {x:(C.x-A.x)/b, y:(C.y-A.y)/b};
+  const dAD = dist(A, D), uAD = {x:(D.x-A.x)/dAD, y:(D.y-A.y)/dAD};
+  const r1 = 34, r2 = 40;
+  const crossAB_AD = uAB.x*uAD.y - uAB.y*uAD.x;
+  const sw1 = crossAB_AD > 0 ? 1 : 0;
+  document.getElementById('arcL').setAttribute('d', `M ${A.x} ${A.y} L ${A.x+uAB.x*r1} ${A.y+uAB.y*r1} A ${r1} ${r1} 0 0 ${sw1} ${A.x+uAD.x*r1} ${A.y+uAD.y*r1} Z`);
+  document.getElementById('arcR').setAttribute('d', `M ${A.x} ${A.y} L ${A.x+uAD.x*r2} ${A.y+uAD.y*r2} A ${r2} ${r2} 0 0 ${sw1} ${A.x+uAC.x*r2} ${A.y+uAC.y*r2} Z`);
+
+  const angA = angleAt(A, B, C);
+  document.getElementById('vA').textContent = angA.toFixed(1) + '°';
+  document.getElementById('vHalf').textContent = (angA/2).toFixed(1) + '°';
+  document.getElementById('vSide').textContent = (c / b).toFixed(2);
+  document.getElementById('vRatio').textContent = (dist(B,D) / dist(D,C)).toFixed(2);
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:0, dy:-16, drag:true},
+    {k:'B', p:B, c:'#1e293b', dx:-16, dy:16, drag:true},
+    {k:'C', p:C, c:'#1e293b', dx:16, dy:16, drag:true},
+    {k:'D', p:D, c:'#ef4444', dx:0, dy:20, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?6.5:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleAll(){ showAll = !showAll; document.getElementById('btnAll').classList.toggle('on', showAll); render(); }
+function resetState(){ A={x:280,y:55}; B={x:130,y:285}; C={x:500,y:285}; showAll=false; document.getElementById('btnAll').classList.remove('on'); render(); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','C'].includes(g.dataset.k)){ drag = g.dataset.k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = Math.max(30, Math.min(610, (e.clientX - r.left) * 640 / r.width));
+  const my = Math.max(30, Math.min(310, (e.clientY - r.top) * 340 / r.height));
+  if(drag === 'A') A = {x:mx, y:my};
+  if(drag === 'B') B = {x:mx, y:my};
+  if(drag === 'C') C = {x:mx, y:my};
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>

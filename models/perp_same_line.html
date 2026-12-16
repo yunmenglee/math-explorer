@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>垂直同一直线的两直线平行 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">在同一平面内：a ⊥ l，b ⊥ l ⇒ a ∥ b</div>
+    <div class="hint">沿直线 l 拖动垂足 A、B，或旋转基准直线 l，观察 a 与 b 始终保持平行</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="lineL" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+      <line id="lineA" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round"/>
+      <line id="lineB" stroke="#0ea5e9" stroke-width="2.4" stroke-linecap="round"/>
+      <path id="rtA" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <path id="rtB" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+      <g id="proofG" opacity="0">
+        <path id="arc1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.5"/>
+        <path id="arc2" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="1.5"/>
+        <text id="lbl1" font-size="12" font-weight="700" fill="#4f46e5">∠1=90°</text>
+        <text id="lbl2" font-size="12" font-weight="700" fill="#0ea5e9">∠2=90°</text>
+      </g>
+      <g id="labels"></g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>基准直线 l 倾角：<strong id="tiltLbl">0°</strong></span>
+    <input id="tiltSlider" type="range" min="-22" max="22" value="0" oninput="setTilt(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠1 (a 与 l)</div><div class="v">90.0°</div></div>
+    <div class="stat"><div class="k">∠2 (b 与 l)</div><div class="v">90.0°</div></div>
+    <div class="stat"><div class="k">垂足间距 AB</div><div class="v" id="vDist">220.0</div></div>
+    <div class="stat ok"><div class="k">a 与 b 位置关系</div><div class="v">a ∥ b（恒平行）</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnProof" onclick="toggleProof()">💡 同位角证明高亮</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const C = {x: 320, y: 245};
+let tiltDeg = 0, sA = -110, sB = 110, drag = null, showProof = false, animId = null;
+
+function ptOnL(s, rad){ return {x: C.x + s*Math.cos(rad), y: C.y + s*Math.sin(rad)}; }
+
+function render(){
+  const rad = tiltDeg * Math.PI / 180;
+  const u = {x: Math.cos(rad), y: Math.sin(rad)};       // along l
+  const n = {x: Math.sin(rad), y: -Math.cos(rad)};      // upward perpendicular
+
+  const L1 = ptOnL(-280, rad), L2 = ptOnL(280, rad);
+  const A = ptOnL(sA, rad), B = ptOnL(sB, rad);
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('lineL', L1, L2);
+  setL('lineA', {x:A.x-n.x*55, y:A.y-n.y*55}, {x:A.x+n.x*205, y:A.y+n.y*205});
+  setL('lineB', {x:B.x-n.x*55, y:B.y-n.y*55}, {x:B.x+n.x*205, y:B.y+n.y*205});
+
+  const sz = 12;
+  document.getElementById('rtA').setAttribute('d', `M ${A.x+u.x*sz} ${A.y+u.y*sz} L ${A.x+u.x*sz+n.x*sz} ${A.y+u.y*sz+n.y*sz} L ${A.x+n.x*sz} ${A.y+n.y*sz}`);
+  document.getElementById('rtB').setAttribute('d', `M ${B.x+u.x*sz} ${B.y+u.y*sz} L ${B.x+u.x*sz+n.x*sz} ${B.y+u.y*sz+n.y*sz} L ${B.x+n.x*sz} ${B.y+n.y*sz}`);
+
+  // Proof arcs (corresponding angles)
+  const pg = document.getElementById('proofG');
+  pg.setAttribute('opacity', showProof ? '1' : '0');
+  const ar = 28;
+  document.getElementById('arc1').setAttribute('d', `M ${A.x} ${A.y} L ${A.x+u.x*ar} ${A.y+u.y*ar} A ${ar} ${ar} 0 0 0 ${A.x+n.x*ar} ${A.y+n.y*ar} Z`);
+  document.getElementById('arc2').setAttribute('d', `M ${B.x} ${B.y} L ${B.x+u.x*ar} ${B.y+u.y*ar} A ${ar} ${ar} 0 0 0 ${B.x+n.x*ar} ${B.y+n.y*ar} Z`);
+  const l1 = document.getElementById('lbl1'), l2 = document.getElementById('lbl2');
+  l1.setAttribute('x', A.x + u.x*32 + n.x*26); l1.setAttribute('y', A.y + u.y*32 + n.y*26);
+  l2.setAttribute('x', B.x + u.x*32 + n.x*26); l2.setAttribute('y', B.y + u.y*32 + n.y*26);
+
+  document.getElementById('labels').innerHTML = `
+    <text x="${L2.x+10}" y="${L2.y+5}" font-size="14" font-weight="700" font-style="italic" fill="#1e293b">l</text>
+    <text x="${A.x+n.x*214-8}" y="${A.y+n.y*214}" font-size="14" font-weight="700" font-style="italic" fill="#4f46e5">a</text>
+    <text x="${B.x+n.x*214+6}" y="${B.y+n.y*214}" font-size="14" font-weight="700" font-style="italic" fill="#0ea5e9">b</text>
+  `;
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dx:-14, dy:18},
+    {k:'B', p:B, c:'#0ea5e9', dx:14, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(nd => `
+    <g class="pt" data-k="${nd.k}">
+      <circle cx="${nd.p.x}" cy="${nd.p.y}" r="18" fill="transparent" stroke="${nd.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>
+      <circle cx="${nd.p.x}" cy="${nd.p.y}" r="6.5" fill="${nd.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${nd.p.x+nd.dx}" y="${nd.p.y+nd.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${nd.c}">${nd.k}</text>
+    </g>
+  `).join('');
+
+  document.getElementById('tiltLbl').textContent = tiltDeg + '°';
+  document.getElementById('vDist').textContent = Math.abs(sB - sA).toFixed(1);
+}
+
+function setTilt(v){ tiltDeg = Number(v); document.getElementById('tiltSlider').value = v; render(); }
+function toggleProof(){ showProof = !showProof; document.getElementById('btnProof').classList.toggle('on', showProof); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动演示'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => {
+    t += 0.025;
+    tiltDeg = Math.round(Math.sin(t) * 18);
+    sB = 100 + Math.cos(t*1.3)*70;
+    document.getElementById('tiltSlider').value = tiltDeg;
+    render();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); sA = -110; sB = 110; showProof = false; document.getElementById('btnProof').classList.remove('on'); setTilt(0); }
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g){ drag = g.dataset.k; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * 640 / r.width;
+  const my = (e.clientY - r.top) * 340 / r.height;
+  const rad = tiltDeg * Math.PI / 180;
+  const proj = (mx - C.x)*Math.cos(rad) + (my - C.y)*Math.sin(rad);
+  if(drag === 'A') sA = Math.max(-230, Math.min(sB - 45, proj));
+  else sB = Math.min(230, Math.max(sA + 45, proj));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>

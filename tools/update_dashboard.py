@@ -65,6 +65,11 @@ BATCH_MAP = {
     'models/square_symmetry.html': '第 9 批',
     'models/center_sym_bisect_area.html': '第 9 批',
     'models/angle_bisector_prop.html': '第 9 批',
+    'models/perp_same_line.html': '第 10 批',
+    'models/angle_bisector_def.html': '第 10 批',
+    'models/triangle_angle_bisector.html': '第 10 批',
+    'models/congruent_figures_def.html': '第 10 批',
+    'models/congruent_triangles_def.html': '第 10 批',
 }
 
 MODEL_KEYWORDS = (

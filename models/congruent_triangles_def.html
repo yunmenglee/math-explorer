@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>全等三角形的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .tri-drag{cursor:grab}.tri-drag:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">全等三角形的定义：能够重合的两个三角形（记作 △ABC ≌ △A'B'C'）</div>
+    <div class="hint">拖动右侧 △A'B'C' 或旋转角度，使对应顶点 A'→A、B'→B、C'→C 完全重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <g id="tri1" transform="translate(175,185)">
+        <polygon points="-25,-90 -90,65 85,65" fill="rgba(79,70,229,0.12)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="-25" cy="-90" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="-90" cy="65" r="5" fill="#3b82f6" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="85" cy="65" r="5" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+        <text x="-25" y="-104" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">A</text>
+        <text x="-106" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#3b82f6">B</text>
+        <text x="100" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#10b981">C</text>
+      </g>
+      <g id="tri2" class="tri-drag">
+        <polygon id="poly2" points="-25,-90 -90,65 85,65" fill="rgba(14,165,233,0.15)" stroke="#0ea5e9" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="-25" cy="-90" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="-90" cy="65" r="5.5" fill="#3b82f6" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="85" cy="65" r="5.5" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+        <text x="-25" y="-104" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">A'</text>
+        <text x="-108" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#3b82f6">B'</text>
+        <text x="102" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#10b981">C'</text>
+      </g>
+      <text id="badge" x="320" y="34" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转 △A'B'C'：<strong id="rotLbl">25°</strong></span>
+    <input id="rotSlider" type="range" min="-180" max="180" value="25" oninput="setRot(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">对应边 AB / A'B'</div><div class="v">168.1 / 168.1</div></div>
+    <div class="stat"><div class="k">对应边 BC / B'C'</div><div class="v">175.0 / 175.0</div></div>
+    <div class="stat"><div class="k">对应边 AC / A'C'</div><div class="v">190.1 / 190.1</div></div>
+    <div class="stat" id="stBox"><div class="k">全等关系</div><div class="v" id="vState">待重合验证</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animateOverlap()">▶ 平移旋转重合</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const P1 = {x: 175, y: 185};
+let p2 = {x: 455, y: 185}, rot = 25, drag = false, dragOff = {x:0,y:0}, animId = null;
+
+function render(){
+  document.getElementById('tri2').setAttribute('transform', `translate(${p2.x},${p2.y}) rotate(${rot})`);
+  const d = Math.hypot(p2.x - P1.x, p2.y - P1.y);
+  const matched = d < 5 && Math.abs(rot) < 4;
+
+  const poly2 = document.getElementById('poly2');
+  poly2.setAttribute('stroke', matched ? '#059669' : '#0ea5e9');
+  poly2.setAttribute('fill', matched ? 'rgba(16,185,129,0.22)' : 'rgba(14,165,233,0.15)');
+
+  const badge = document.getElementById('badge');
+  badge.textContent = matched ? "✓ △ABC 与 △A'B'C' 完全重合 → △ABC ≌ △A'B'C'" : "拖动 △A'B'C' 并调转角度至 0°，验证对应顶点完全重合";
+  badge.setAttribute('fill', matched ? '#059669' : '#64748b');
+
+  document.getElementById('rotLbl').textContent = rot + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (matched ? 'ok' : '');
+  document.getElementById('vState').textContent = matched ? "△ABC ≌ △A'B'C'" : '待重合验证';
+}
+
+function setRot(v){ rot = Number(v); document.getElementById('rotSlider').value = v; render(); }
+function animateOverlap(){
+  if(animId) cancelAnimationFrame(animId);
+  const startP = {...p2}, startR = rot;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.035);
+    const e = 1 - Math.pow(1 - t, 3);
+    p2.x = startP.x + (P1.x - startP.x) * e;
+    p2.y = startP.y + (P1.y - startP.y) * e;
+    rot = Math.round(startR * (1 - e));
+    document.getElementById('rotSlider').value = rot;
+    render();
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  p2 = {x:455, y:185}; setRot(25);
+}
+
+svg.addEventListener('pointerdown', e => {
+  if(e.target.closest('#tri2')){
+    if(animId){ cancelAnimationFrame(animId); animId = null; }
+    drag = true;
+    const r = svg.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * 640 / r.width;
+    const my = (e.clientY - r.top) * 340 / r.height;
+    dragOff = {x: p2.x - mx, y: p2.y - my};
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * 640 / r.width;
+  const my = (e.clientY - r.top) * 340 / r.height;
+  p2.x = Math.max(85, Math.min(555, mx + dragOff.x));
+  p2.y = Math.max(95, Math.min(270, my + dragOff.y));
+  if(Math.hypot(p2.x - P1.x, p2.y - P1.y) < 12 && Math.abs(rot) < 6){
+    p2.x = P1.x; p2.y = P1.y; setRot(0); return;
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

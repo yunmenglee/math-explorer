@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>全等图形的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .shape-drag{cursor:grab}.shape-drag:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">全等图形的定义：能够完全重合的两个图形称为全等图形</div>
+    <div class="hint">拖动右侧图形 F₂ 或旋转角度，尝试让它与左侧图形 F₁ 完全重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <g id="fig1" transform="translate(175,175)">
+        <polygon points="-70,-60 45,-75 85,10 15,80 -80,45" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="0" cy="0" r="3.5" fill="#4f46e5"/>
+        <text x="0" y="-88" text-anchor="middle" font-size="13" font-weight="700" fill="#4f46e5">图形 F₁（基准）</text>
+      </g>
+      <g id="fig2" class="shape-drag">
+        <polygon id="poly2" points="-70,-60 45,-75 85,10 15,80 -80,45" fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="0" cy="0" r="4" fill="#0ea5e9"/>
+        <text id="lbl2" x="0" y="-88" text-anchor="middle" font-size="13" font-weight="700" fill="#0ea5e9">图形 F₂（可拖动）</text>
+      </g>
+      <text id="badge" x="320" y="34" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转 F₂：<strong id="rotLbl">35°</strong></span>
+    <input id="rotSlider" type="range" min="-180" max="180" value="35" oninput="setRot(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">大小比例</div><div class="v" id="vScale">1 : 1</div></div>
+    <div class="stat"><div class="k">相对转角</div><div class="v" id="vRot">35°</div></div>
+    <div class="stat"><div class="k">中心间距</div><div class="v" id="vDist">280.0</div></div>
+    <div class="stat warn" id="stBox"><div class="k">重合验证</div><div class="v" id="vMatch">尚未重合</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnOverlap" onclick="animateOverlap()">▶ 一键重合演示</button>
+    <button id="btnDiff" onclick="toggleDiff()">🔍 对比非全等（缩放 0.78×）</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const P1 = {x: 175, y: 175};
+let p2 = {x: 455, y: 175}, rot = 35, scale2 = 1, drag = false, dragOff = {x:0,y:0}, animId = null;
+
+function render(){
+  const g2 = document.getElementById('fig2');
+  g2.setAttribute('transform', `translate(${p2.x},${p2.y}) rotate(${rot}) scale(${scale2})`);
+  const d = Math.hypot(p2.x - P1.x, p2.y - P1.y);
+  const rDiff = Math.abs(((rot % 360) + 540) % 360 - 180);
+  const matched = scale2 === 1 && d < 5 && rDiff < 4;
+
+  const poly2 = document.getElementById('poly2');
+  poly2.setAttribute('stroke', matched ? '#059669' : (scale2 === 1 ? '#0ea5e9' : '#f97316'));
+  poly2.setAttribute('fill', matched ? 'rgba(16,185,129,0.22)' : (scale2 === 1 ? 'rgba(14,165,233,0.18)' : 'rgba(249,115,22,0.16)'));
+
+  const badge = document.getElementById('badge');
+  if(scale2 !== 1){
+    badge.textContent = '形状相同但大小不同，无法完全重合 → 不是全等图形';
+    badge.setAttribute('fill', '#ea580c');
+  }else if(matched){
+    badge.textContent = '✓ F₂ 与 F₁ 完全重合 → 全等图形！';
+    badge.setAttribute('fill', '#059669');
+  }else{
+    badge.textContent = '拖动 F₂ 并调转角度至 0°，即可与 F₁ 完全重合';
+    badge.setAttribute('fill', '#64748b');
+  }
+
+  document.getElementById('rotLbl').textContent = rot + '°';
+  document.getElementById('vScale').textContent = scale2 === 1 ? '1 : 1' : '1 : 0.78';
+  document.getElementById('vRot').textContent = rot + '°';
+  document.getElementById('vDist').textContent = d.toFixed(1);
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (matched ? 'ok' : (scale2 !== 1 ? 'warn' : ''));
+  document.getElementById('vMatch').textContent = matched ? '完全重合 ✓' : (scale2 !== 1 ? '大小不等' : '尚未重合');
+}
+
+function setRot(v){ rot = Number(v); document.getElementById('rotSlider').value = v; render(); }
+function toggleDiff(){
+  scale2 = scale2 === 1 ? 0.78 : 1;
+  document.getElementById('btnDiff').classList.toggle('on', scale2 !== 1);
+  render();
+}
+function animateOverlap(){
+  if(animId) cancelAnimationFrame(animId);
+  const startP = {...p2}, startR = rot;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.035);
+    const e = 1 - Math.pow(1 - t, 3);
+    p2.x = startP.x + (P1.x - startP.x) * e;
+    p2.y = startP.y + (P1.y - startP.y) * e;
+    rot = Math.round(startR * (1 - e));
+    document.getElementById('rotSlider').value = rot;
+    render();
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  p2 = {x:455, y:175}; scale2 = 1;
+  document.getElementById('btnDiff').classList.remove('on');
+  setRot(35);
+}
+
+svg.addEventListener('pointerdown', e => {
+  if(e.target.closest('#fig2')){
+    if(animId){ cancelAnimationFrame(animId); animId = null; }
+    drag = true;
+    const r = svg.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * 640 / r.width;
+    const my = (e.clientY - r.top) * 340 / r.height;
+    dragOff = {x: p2.x - mx, y: p2.y - my};
+    svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * 640 / r.width;
+  const my = (e.clientY - r.top) * 340 / r.height;
+  p2.x = Math.max(70, Math.min(570, mx + dragOff.x));
+  p2.y = Math.max(70, Math.min(280, my + dragOff.y));
+  if(scale2 === 1 && Math.hypot(p2.x - P1.x, p2.y - P1.y) < 12 && Math.abs(rot) < 6){
+    p2.x = P1.x; p2.y = P1.y; setRot(0); return;
+  }
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>
