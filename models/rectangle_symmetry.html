@@ -45,7 +45,7 @@
     </svg>
   </div>
   <div class="stats">
-    <div class="stat"><div class="k">矩形宽 × 高</div><div class="v" id="vDim">280 × 170</div></div>
+    <div class="stat"><div class="k">矩形宽 × 高</div><div class="v" id="vDim">390 × 150</div></div>
     <div class="stat ok"><div class="k">轴对称</div><div class="v">2 条对称轴 (l₁, l₂)</div></div>
     <div class="stat ok"><div class="k">中心对称</div><div class="v">中心 O（对角线交点）</div></div>
     <div class="stat"><div class="k">当前演示</div><div class="v" id="vMode">静止展示</div></div>
@@ -60,7 +60,7 @@
 <script>
 const svg = document.getElementById('svg');
 const O = {x: 320, y: 175};
-let hw = 140, hh = 85, drag = false, animId = null, demoMode = null, prog = 0;
+let hw = 195, hh = 75, drag = false, animId = null, demoMode = null, prog = 0;
 
 function render(){
   const A = {x: O.x - hw, y: O.y - hh}, B = {x: O.x + hw, y: O.y - hh};
@@ -136,7 +136,7 @@ function runDemo(m){
 }
 function resetState(){
   if(animId){ cancelAnimationFrame(animId); animId = null; }
-  hw = 140; hh = 85; demoMode = null; prog = 0;
+  hw = 195; hh = 75; demoMode = null; prog = 0;
   document.getElementById('vMode').textContent = '静止展示';
   document.getElementById('badge').textContent = '对边中点连线 l₁、l₂ 为对称轴，对角线交点 O 为对称中心';
   document.getElementById('badge').setAttribute('fill', '#64748b');
