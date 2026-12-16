@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>菱形的性质：对称性 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">菱形的对称性：既是轴对称图形（两条对角线），又是中心对称图形（中心 O）</div>
+    <div class="hint">拖动顶点 A 或 B 改变菱形比例，点击按钮分别演示沿对角线对折与旋转 180°</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="ghost" fill="rgba(148,163,184,0.08)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <polygon id="animPoly" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="diagAC" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="6,4"/>
+      <line id="diagBD" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="6,4"/>
+      <path id="rtO" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">两条对角线 AC、BD 为对称轴，交点 O 为对称中心</text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">四边长 AB=BC=CD=DA</div><div class="v" id="vSide">0</div></div>
+    <div class="stat ok"><div class="k">对称轴</div><div class="v">对角线 AC, BD</div></div>
+    <div class="stat ok"><div class="k">对称中心</div><div class="v">交点 O</div></div>
+    <div class="stat"><div class="k">对角线夹角</div><div class="v">90.0° (AC ⊥ BD)</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="runDemo('ac')">📐 沿对角线 AC 对折</button>
+    <button onclick="runDemo('bd')">📐 沿对角线 BD 对折</button>
+    <button onclick="runDemo('rot')">🔄 绕中心 O 旋转 180°</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const O = {x: 320, y: 175};
+let rx = 165, ry = 105, drag = null, animId = null, demoMode = null, prog = 0;
+
+function render(){
+  const A = {x: O.x, y: O.y - ry}, B = {x: O.x - rx, y: O.y};
+  const C = {x: O.x, y: O.y + ry}, D = {x: O.x + rx, y: O.y};
+
+  document.getElementById('ghost').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diagAC', {x:O.x, y:A.y-22}, {x:O.x, y:C.y+22});
+  setL('diagBD', {x:B.x-28, y:O.y}, {x:D.x+28, y:O.y});
+  document.getElementById('rtO').setAttribute('d', `M ${O.x} ${O.y-10} L ${O.x+10} ${O.y-10} L ${O.x+10} ${O.y}`);
+
+  let pts = [A, B, C, D];
+  if(demoMode === 'ac'){
+    const fx = Math.cos(Math.PI * prog);
+    pts = [A, {x: O.x - rx*fx, y: O.y}, C];
+  }else if(demoMode === 'bd'){
+    const fy = Math.cos(Math.PI * prog);
+    pts = [B, {x: O.x, y: O.y - ry*fy}, D];
+  }else if(demoMode === 'rot'){
+    const r = Math.PI * prog;
+    pts = [A, B, C, D].map(p => {
+      const dx = p.x - O.x, dy = p.y - O.y;
+      return {x: O.x + dx*Math.cos(r) - dy*Math.sin(r), y: O.y + dx*Math.sin(r) + dy*Math.cos(r)};
+    });
+  }
+  const ap = document.getElementById('animPoly');
+  ap.setAttribute('points', pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+  const done = demoMode && prog === 1;
+  ap.setAttribute('stroke', done ? '#059669' : '#4f46e5');
+  ap.setAttribute('fill', done ? 'rgba(16,185,129,0.22)' : 'rgba(79,70,229,0.16)');
+
+  document.getElementById('vSide').textContent = Math.hypot(rx, ry).toFixed(1);
+
+  const nodes = [
+    {k:'A', p:A, c:'#ef4444', dx:-14, dy:-8, drag:true},
+    {k:'B', p:B, c:'#0ea5e9', dx:-16, dy:16, drag:true},
+    {k:'C', p:C, c:'#1e293b', dx:14, dy:12, drag:false},
+    {k:'D', p:D, c:'#1e293b', dx:16, dy:16, drag:false},
+    {k:'O', p:O, c:'#4f46e5', dx:14, dy:-12, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function runDemo(m){
+  if(animId) cancelAnimationFrame(animId);
+  demoMode = m; prog = 0;
+  const names = {ac:'沿对角线 AC 对折', bd:'沿对角线 BD 对折', rot:'绕中心 O 旋转 180°'};
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.028);
+    prog = 1 - Math.pow(1 - t, 3);
+    render();
+    if(t < 1) animId = requestAnimationFrame(step);
+    else { animId = null; document.getElementById('badge').textContent = `✓ ${names[m]}后完全重合！`; document.getElementById('badge').setAttribute('fill','#059669'); }
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  rx = 165; ry = 105; demoMode = null; prog = 0;
+  document.getElementById('badge').textContent = '两条对角线 AC、BD 为对称轴，交点 O 为对称中心';
+  document.getElementById('badge').setAttribute('fill', '#64748b');
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && (g.dataset.k === 'A' || g.dataset.k === 'B')){
+    if(animId){cancelAnimationFrame(animId);animId=null;} demoMode=null; drag = g.dataset.k; svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * 640 / r.width;
+  const my = (e.clientY - r.top) * 340 / r.height;
+  if(drag === 'A') ry = Math.max(45, Math.min(125, O.y - my));
+  if(drag === 'B') rx = Math.max(60, Math.min(235, O.x - mx));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>

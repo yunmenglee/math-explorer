@@ -80,6 +80,11 @@ BATCH_MAP = {
     'models/central_symmetry.html': '第 12 批',
     'models/symmetry_axis_def.html': '第 12 批',
     'models/axial_symmetry_def.html': '第 12 批',
+    'models/axial_symmetry_prop.html': '第 13 批',
+    'models/congruent_figures_prop.html': '第 13 批',
+    'models/parallelogram_symmetry.html': '第 13 批',
+    'models/rectangle_symmetry.html': '第 13 批',
+    'models/rhombus_symmetry_prop.html': '第 13 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>图形全等的性质 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">图形全等的性质：全等图形的对应边相等，对应角相等</div>
+    <div class="hint">拖动左侧四边形顶点 A、B、C、D 变形，观察全等图形 EFGH 同步保持对应边与对应角相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="poly1" fill="rgba(79,70,229,0.06)" stroke="none"/>
+      <polygon id="poly2" fill="rgba(14,165,233,0.06)" stroke="none"/>
+      <g id="arcs"></g>
+      <g id="edges"></g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>旋转右侧图形 EFGH：<strong id="rotLbl">20°</strong></span>
+    <input id="rotSlider" type="range" min="-60" max="60" value="20" oninput="setRot(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">AB = EF</div><div class="v" id="vAB">0</div></div>
+    <div class="stat ok"><div class="k">BC = FG</div><div class="v" id="vBC">0</div></div>
+    <div class="stat ok"><div class="k">CD = GH</div><div class="v" id="vCD">0</div></div>
+    <div class="stat ok"><div class="k">DA = HE</div><div class="v" id="vDA">0</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnMode" onclick="toggleMode()">🎨 切换高亮：对应边 / 对应角</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let Q = [
+  {k:'A', x: 95, y: 80},
+  {k:'B', x: 225, y: 95},
+  {k:'C', x: 255, y: 245},
+  {k:'D', x: 75, y: 230}
+];
+let rotDeg = 20, mode = 'both', drag = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function rotPt(p, ctr, rad, shift){
+  const dx = p.x - ctr.x, dy = p.y - ctr.y;
+  return {x: ctr.x + shift.x + dx*Math.cos(rad) - dy*Math.sin(rad), y: ctr.y + shift.y + dx*Math.sin(rad) + dy*Math.cos(rad)};
+}
+function arcSector(P, Q, R, r, color){
+  const d1 = dist(P,Q), d2 = dist(P,R);
+  const u = {x:(Q.x-P.x)/d1, y:(Q.y-P.y)/d1}, v = {x:(R.x-P.x)/d2, y:(R.y-P.y)/d2};
+  const sw = (u.x*v.y - u.y*v.x) > 0 ? 1 : 0;
+  return `<path d="M ${P.x} ${P.y} L ${P.x+u.x*r} ${P.y+u.y*r} A ${r} ${r} 0 0 ${sw} ${P.x+v.x*r} ${P.y+v.y*r} Z" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="1.5"/>`;
+}
+
+function render(){
+  const ctr = {x: Q.reduce((s,p)=>s+p.x,0)/4, y: Q.reduce((s,p)=>s+p.y,0)/4};
+  const rad = rotDeg * Math.PI / 180;
+  const shift = {x: 470 - ctr.x, y: 175 - ctr.y};
+  const Q2 = Q.map(p => rotPt(p, ctr, rad, shift));
+
+  document.getElementById('poly1').setAttribute('points', Q.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('poly2').setAttribute('points', Q2.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'];
+  let edgeHtml = '', arcHtml = '';
+  for(let i=0;i<4;i++){
+    const j = (i+1)%4, prev = (i+3)%4;
+    const c = colors[i];
+    const strokeC = mode === 'ang' ? '#334155' : c;
+    edgeHtml += `<line x1="${Q[i].x}" y1="${Q[i].y}" x2="${Q[j].x}" y2="${Q[j].y}" stroke="${strokeC}" stroke-width="2.6" stroke-linecap="round"/>`;
+    edgeHtml += `<line x1="${Q2[i].x}" y1="${Q2[i].y}" x2="${Q2[j].x}" y2="${Q2[j].y}" stroke="${strokeC}" stroke-width="2.6" stroke-linecap="round"/>`;
+    if(mode !== 'edge'){
+      arcHtml += arcSector(Q[i], Q[j], Q[prev], 20, c) + arcSector(Q2[i], Q2[j], Q2[prev], 20, c);
+    }
+  }
+  document.getElementById('edges').innerHTML = edgeHtml;
+  document.getElementById('arcs').innerHTML = arcHtml;
+
+  document.getElementById('vAB').textContent = dist(Q[0], Q[1]).toFixed(1);
+  document.getElementById('vBC').textContent = dist(Q[1], Q[2]).toFixed(1);
+  document.getElementById('vCD').textContent = dist(Q[2], Q[3]).toFixed(1);
+  document.getElementById('vDA').textContent = dist(Q[3], Q[0]).toFixed(1);
+  document.getElementById('rotLbl').textContent = rotDeg + '°';
+
+  const names2 = ['E','F','G','H'];
+  const offs = [[-14,-12],[14,-12],[14,16],[-14,16]];
+  const nodes = [
+    ...Q.map((p,i)=>({k:p.k, p, c:colors[i], dx:offs[i][0], dy:offs[i][1], drag:true, idx:i})),
+    ...Q2.map((p,i)=>({k:names2[i], p, c:colors[i], dx:offs[i][0], dy:offs[i][1], drag:false}))
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-idx="${n.drag?n.idx:''}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="16" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?6.5:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function setRot(v){ rotDeg = Number(v); document.getElementById('rotSlider').value = v; render(); }
+function toggleMode(){
+  mode = mode === 'both' ? 'edge' : (mode === 'edge' ? 'ang' : 'both');
+  const labels = {both:'🎨 切换高亮：对应边 / 对应角', edge:'📏 当前高亮：对应边相等', ang:'📐 当前高亮：对应角相等'};
+  document.getElementById('btnMode').textContent = labels[mode];
+  render();
+}
+function resetState(){
+  Q = [{k:'A',x:95,y:80},{k:'B',x:225,y:95},{k:'C',x:255,y:245},{k:'D',x:75,y:230}];
+  mode='both'; document.getElementById('btnMode').textContent='🎨 切换高亮：对应边 / 对应角'; setRot(20);
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-idx]');
+  if(g && g.dataset.idx !== ''){ drag = Number(g.dataset.idx); svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(drag === null) return;
+  const r = svg.getBoundingClientRect();
+  const mx = Math.max(35, Math.min(290, (e.clientX - r.left) * 640 / r.width));
+  const my = Math.max(35, Math.min(305, (e.clientY - r.top) * 340 / r.height));
+  Q[drag].x = mx; Q[drag].y = my;
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>

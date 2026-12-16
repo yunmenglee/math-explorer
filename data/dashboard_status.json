@@ -1,25 +1,37 @@
 {
-  "generated_at": "2026-12-16 15:34:50",
+  "generated_at": "2026-12-16 15:41:15",
   "git": {
-    "local_head": "85bebea",
-    "local_head_full": "85bebea1d21adc389b7419430410f72118fcc2b7",
-    "origin_head": "85bebea",
-    "origin_head_full": "85bebea1d21adc389b7419430410f72118fcc2b7",
+    "local_head": "44692e8",
+    "local_head_full": "44692e82abf2149d0340b6a67f97b24192b7b102",
+    "origin_head": "44692e8",
+    "origin_head_full": "44692e82abf2149d0340b6a67f97b24192b7b102",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 63,
-    "pushed_models": 58,
-    "pending_push_models": 5,
-    "candidate_models": 75,
+    "generated_models": 69,
+    "pushed_models": 63,
+    "pending_push_models": 6,
+    "candidate_models": 70,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
   },
   "models": [
+    {
+      "title": "轴对称的性质",
+      "stage": "小学",
+      "c1": "图形的变换",
+      "c2": "轴对称、平移、选转综合",
+      "c3": "",
+      "model": "models/axial_symmetry_prop.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对应点到对称轴的距离都相等"
+    },
     {
       "title": "将军饮马（两定点、一动点类型）",
       "stage": "小学",
@@ -185,7 +197,7 @@
       "model": "models/pythagoras_converse.html",
       "batch": "第 12 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "2.勾股定理的逆定理：如果三角形的两边的平方和等于第三边的平方，那么这个三角形是直角三角形"
     },
     {
@@ -197,7 +209,7 @@
       "model": "models/central_sym_fig_def.html",
       "batch": "第 12 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "如果一个图形绕着一个点旋转180°后，所得到的图形能够和原来的图\n形互相重合，那么这个图形叫做中心对称图形"
     },
     {
@@ -209,7 +221,7 @@
       "model": "models/central_symmetry.html",
       "batch": "第 12 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "如果把一个图形绕着某一点旋转180度后能与另一个图形重合，那么我们就说，这两个图形成中心对称"
     },
     {
@@ -221,7 +233,7 @@
       "model": "models/symmetry_axis_def.html",
       "batch": "第 12 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "使几何图形成轴对称或旋转对称的直线"
     },
     {
@@ -233,8 +245,68 @@
       "model": "models/axial_symmetry_def.html",
       "batch": "第 12 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "把一个图形沿着一条直线折叠后，直线两侧的部分能够互相重合，这个图形叫做轴对称图形。"
+    },
+    {
+      "title": "轴对称的性质",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/axial_symmetry_prop.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对称轴垂直平分连结两个对称点的线段"
+    },
+    {
+      "title": "图形全等的性质",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/congruent_figures_prop.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": ""
+    },
+    {
+      "title": "平行四边形的对称性",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "",
+      "model": "models/parallelogram_symmetry.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行四边形是中心对称图形，对角线的交点是对称中心"
+    },
+    {
+      "title": "矩形的性质：矩形对称性",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/rectangle_symmetry.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "3.矩形既是轴对称图形，也是中心对称图形"
+    },
+    {
+      "title": "菱形的性质：对称性",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/rhombus_symmetry_prop.html",
+      "batch": "第 13 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "3.菱形是轴对称图形，也是中心对称图形"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -778,66 +850,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "轴对称的性质",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对称轴垂直平分连结两个对称点的线段"
-    },
-    {
-      "title": "图形全等的性质",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": ""
-    },
-    {
-      "title": "平行四边形的对称性",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行四边形是中心对称图形，对角线的交点是对称中心"
-    },
-    {
-      "title": "矩形的性质：矩形对称性",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "3.矩形既是轴对称图形，也是中心对称图形"
-    },
-    {
-      "title": "菱形的性质：对称性",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "3.菱形是轴对称图形，也是中心对称图形"
-    },
     {
       "title": "菱形的判定：对角线互相垂直的平行四边形是菱形",
       "stage": "初中",
@@ -1719,6 +1731,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "44692e8",
+      "date": "2026-12-16 15:34:50 +0800",
+      "message": "feat: add batch 12 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "85bebea",
       "date": "2026-12-16 15:33:01 +0800",
       "message": "feat: add batch 11 geometry models",
@@ -1800,12 +1818,6 @@
       "hash": "992db19",
       "date": "2026-12-16 11:57:03 +0800",
       "message": "data: 线圆最值 换白底配图(image278_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "059b63d",
-      "date": "2026-12-16 11:52:52 +0800",
-      "message": "data: （圆内）点圆最大值 换白底配图(image277_v2)",
       "pushed": true
     }
   ],
