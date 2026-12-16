@@ -1,10 +1,10 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:09:14",
+  "generated_at": "2026-12-16 11:14:50",
   "git": {
-    "local_head": "d890af1",
-    "local_head_full": "d890af1aaa14d8ebb94dfff3e8b891307aca108c",
-    "origin_head": "d890af1",
-    "origin_head_full": "d890af1aaa14d8ebb94dfff3e8b891307aca108c",
+    "local_head": "f6995a9",
+    "local_head_full": "f6995a996ac4a1f9b18f7774005213c77c8f28d4",
+    "origin_head": "f6995a9",
+    "origin_head_full": "f6995a996ac4a1f9b18f7774005213c77c8f28d4",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 6 批 5 个初中几何模型推送成功"
@@ -1713,6 +1713,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "f6995a9",
+      "date": "2026-12-16 11:09:14 +0800",
+      "message": "chore: sync dashboard status after batch 6 push",
+      "pushed": true
+    },
+    {
       "hash": "d890af1",
       "date": "2026-12-16 11:09:09 +0800",
       "message": "feat: add batch 6 junior high geometry interactive models (5 models)",
@@ -1794,12 +1800,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "3b0df5a",
       "date": "2026-12-15 18:44:55 +0800",
       "message": "data: 菱形中将军饮马+垂线段最短求最值 换白底配图(image264_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "fee11b7",
-      "date": "2026-12-15 18:40:40 +0800",
-      "message": "data: 过中心对称图形对称中心的任一直线平分面积 换白底配图(image272_v2)",
       "pushed": true
     }
   ],

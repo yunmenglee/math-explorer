@@ -30,37 +30,49 @@
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="title">铅笔型模型：AB ∥ CD ⇒ ∠A + ∠P + ∠C = 360°</div>
-    <div class="hint">拖动点 P、A 或 C，观察“铅笔头”三内角之和恒为 360°</div>
+    <div class="title">铅笔型模型：AB ∥ DE ⇒ ∠B + ∠BCD + ∠D = 360°</div>
+    <div class="hint">拖动点 B、C 或 D，观察同旁内角互补（∠B+∠1=180°，∠D+∠2=180°）</div>
   </div>
   <div class="stage">
     <svg id="svg" viewBox="0 0 640 340">
-      <line id="lineAB" x1="80" y1="80" x2="540" y2="80" stroke="#1e293b" stroke-width="2.4"/>
-      <line id="lineCD" x1="80" y1="260" x2="540" y2="260" stroke="#1e293b" stroke-width="2.4"/>
-      <line id="auxLine" x1="120" y1="170" x2="560" y2="170" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,5"/>
-      <text id="auxLbl" x="550" y="162" font-size="12" font-weight="700" fill="#0284c7">PE ∥ AB ∥ CD</text>
-      <path id="arcA" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
-      <path id="arcP" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
-      <path id="arcC" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="1.6"/>
-      <polyline id="zig" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- 两条平行射线 AB、ED 与折线 BC-CD -->
+      <line id="segAB" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      <line id="segED" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      <polyline id="segBCD" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+
+      <!-- 辅助线 CM ∥ AB ∥ DE -->
+      <line id="auxCM" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="6,4"/>
+      <text id="lblM" font-size="13" font-weight="700" fill="#ef4444">M</text>
+
+      <!-- 角度扇形 -->
+      <path id="arcB" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="1.6"/>
+      <path id="arc1" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.5"/>
+      <path id="arc2" fill="rgba(14,165,233,0.16)" stroke="#0284c7" stroke-width="1.5"/>
+      <path id="arcD" fill="rgba(16,185,129,0.16)" stroke="#059669" stroke-width="1.6"/>
+
+      <!-- ∠1 / ∠2 标注 -->
+      <text id="lbl1" font-size="12" font-weight="700" fill="#ef4444">1</text>
+      <text id="lbl2" font-size="12" font-weight="700" fill="#0284c7">2</text>
+
       <g id="pts"></g>
     </svg>
   </div>
   <div class="stats">
-    <div class="stat"><div class="k">∠BAP (∠A)</div><div class="v" id="vA">130.0°</div></div>
-    <div class="stat"><div class="k">∠APC (∠P)</div><div class="v" id="vP">100.0°</div></div>
-    <div class="stat"><div class="k">∠DCP (∠C)</div><div class="v" id="vC">130.0°</div></div>
-    <div class="stat ok"><div class="k">∠A + ∠P + ∠C</div><div class="v" id="vSum">360.0°</div></div>
+    <div class="stat"><div class="k">∠B (∠ABC)</div><div class="v" id="vB">135.0°</div></div>
+    <div class="stat"><div class="k">∠BCD (∠1 + ∠2)</div><div class="v" id="vC">90.0°</div></div>
+    <div class="stat"><div class="k">∠D (∠CDE)</div><div class="v" id="vD">135.0°</div></div>
+    <div class="stat ok"><div class="k">∠B + ∠BCD + ∠D</div><div class="v" id="vSum">360.0°</div></div>
   </div>
   <div class="btns">
-    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助线 PE ∥ AB</button>
+    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助线 CM ∥ AB ∥ DE</button>
     <button id="btnAnim" onclick="toggleAnim()">▶ 自动演示</button>
     <button onclick="resetState()">↺ 复位</button>
   </div>
 </div>
 <script>
 const svg = document.getElementById('svg');
-let A = {x: 200, y: 80}, C = {x: 200, y: 260}, P = {x: 370, y: 170};
+const A = {x: 110, y: 80}, E = {x: 110, y: 260};
+let B = {x: 340, y: 80}, D = {x: 340, y: 260}, C = {x: 450, y: 170};
 let showAux = true, dragKey = null, animId = null;
 
 function angDeg(v){ return Math.atan2(v.y, v.x) * 180 / Math.PI; }
@@ -75,45 +87,80 @@ function arcPath(cx, cy, r, a1, a2){
   return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
 }
 function render(){
-  document.getElementById('zig').setAttribute('points', `${A.x},${A.y} ${P.x},${P.y} ${C.x},${C.y}`);
-  const aux = document.getElementById('auxLine'), albl = document.getElementById('auxLbl');
-  aux.style.display = showAux ? '' : 'none';
-  albl.style.display = showAux ? '' : 'none';
-  aux.setAttribute('y1', P.y); aux.setAttribute('y2', P.y);
-  aux.setAttribute('x1', Math.min(A.x, C.x, P.x) - 50);
-  aux.setAttribute('x2', Math.max(P.x + 120, 540));
-  albl.setAttribute('y', P.y - 8);
+  const segAB = document.getElementById('segAB');
+  segAB.setAttribute('x1', A.x); segAB.setAttribute('y1', A.y);
+  segAB.setAttribute('x2', B.x); segAB.setAttribute('y2', B.y);
 
-  const vAP = {x: P.x - A.x, y: P.y - A.y};
-  const vCP = {x: P.x - C.x, y: P.y - C.y};
-  const angA = angDeg(vAP); // from +x (0 deg) clockwise to AP
-  const angC = (360 - angDeg(vCP)) % 360; // from +x (0 deg) counter-clockwise to CP
-  const angPA = angDeg({x: A.x - P.x, y: A.y - P.y});
-  const angPC = angDeg({x: C.x - P.x, y: C.y - P.y});
-  let angP = angPC - angPA;
-  while(angP < 0) angP += 360;
+  const segED = document.getElementById('segED');
+  segED.setAttribute('x1', E.x); segED.setAttribute('y1', E.y);
+  segED.setAttribute('x2', D.x); segED.setAttribute('y2', D.y);
 
-  document.getElementById('arcA').setAttribute('d', arcPath(A.x, A.y, 26, 0, angA));
-  document.getElementById('arcC').setAttribute('d', arcPath(C.x, C.y, 26, angDeg(vCP), 0));
-  document.getElementById('arcP').setAttribute('d', arcPath(P.x, P.y, 28, angPA, angPC));
+  document.getElementById('segBCD').setAttribute('points', `${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
 
-  document.getElementById('vA').textContent = angA.toFixed(1) + '°';
-  document.getElementById('vP').textContent = angP.toFixed(1) + '°';
+  const M = {x: 110, y: C.y};
+  const auxCM = document.getElementById('auxCM');
+  const lblM = document.getElementById('lblM');
+  const arc1 = document.getElementById('arc1');
+  const arc2 = document.getElementById('arc2');
+  const lbl1 = document.getElementById('lbl1');
+  const lbl2 = document.getElementById('lbl2');
+
+  auxCM.style.display = showAux ? '' : 'none';
+  lblM.style.display = showAux ? '' : 'none';
+  lbl1.style.display = showAux ? '' : 'none';
+  lbl2.style.display = showAux ? '' : 'none';
+
+  auxCM.setAttribute('x1', M.x); auxCM.setAttribute('y1', M.y);
+  auxCM.setAttribute('x2', C.x); auxCM.setAttribute('y2', C.y);
+  lblM.setAttribute('x', M.x - 16); lblM.setAttribute('y', M.y + 4);
+
+  // 角度计算（全为内部铅笔角 < 180°）
+  // 在 B 点：射线 BA 向左 (180°)，BC 向右下 (angBC in 0..90°)
+  const angBC = angDeg({x: C.x - B.x, y: C.y - B.y}); // e.g. +39°
+  const angB = 180 - angBC; // 钝角 e.g. 141°
+
+  // 在 D 点：射线 DE 向左 (180° / -180°)，DC 向右上 (angDC in -90..0°)
+  const angDC = angDeg({x: C.x - D.x, y: C.y - D.y}); // e.g. -39°
+  const angD = 180 + angDC; // 钝角 e.g. 141°
+
+  // 在 C 点：CM 向左 (180° / -180°)，CB 向左上 (-180°.. -90°)，CD 向左下 (90°..180°)
+  const angCB = angDeg({x: B.x - C.x, y: B.y - C.y}); // e.g. -141°
+  const angCD = angDeg({x: D.x - C.x, y: D.y - C.y}); // e.g. +141°
+  const ang1 = 180 + angCB; // e.g. 39° (between CM(-180°) and CB)
+  const ang2 = 180 - angCD; // e.g. 39° (between CD and CM(180°))
+  const angC = ang1 + ang2;
+
+  // 绘制扇形（内侧）
+  document.getElementById('arcB').setAttribute('d', arcPath(B.x, B.y, 26, angBC, 180));
+  document.getElementById('arcD').setAttribute('d', arcPath(D.x, D.y, 26, 180, 360 + angDC));
+  arc1.setAttribute('d', arcPath(C.x, C.y, 32, 180, 360 + angCB));
+  arc2.setAttribute('d', arcPath(C.x, C.y, 32, angCD, 180));
+
+  // ∠1 和 ∠2 数字位置
+  const mid1 = ((180 + (360 + angCB)) / 2) * Math.PI / 180;
+  const mid2 = ((angCD + 180) / 2) * Math.PI / 180;
+  lbl1.setAttribute('x', C.x + 42 * Math.cos(mid1) - 4);
+  lbl1.setAttribute('y', C.y + 42 * Math.sin(mid1) + 4);
+  lbl2.setAttribute('x', C.x + 42 * Math.cos(mid2) - 4);
+  lbl2.setAttribute('y', C.y + 42 * Math.sin(mid2) + 4);
+
+  document.getElementById('vB').textContent = angB.toFixed(1) + '°';
   document.getElementById('vC').textContent = angC.toFixed(1) + '°';
-  document.getElementById('vSum').textContent = (angA + angP + angC).toFixed(1) + '°';
+  document.getElementById('vD').textContent = angD.toFixed(1) + '°';
+  document.getElementById('vSum').textContent = (angB + angC + angD).toFixed(1) + '°';
 
   const nodes = [
-    {k:'A', p:A, c:'#4f46e5', dy:-14, drag:true},
-    {k:'B', p:{x:530,y:80}, c:'#1e293b', dy:-14, drag:false},
-    {k:'C', p:C, c:'#0284c7', dy:18, drag:true},
-    {k:'D', p:{x:530,y:260}, c:'#1e293b', dy:18, drag:false},
-    {k:'P', p:P, c:'#ef4444', dy:-16, drag:true}
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:4, drag:false},
+    {k:'B', p:B, c:'#4f46e5', dx:0, dy:-14, drag:true},
+    {k:'C', p:C, c:'#ef4444', dx:16, dy:4, drag:true},
+    {k:'D', p:D, c:'#059669', dx:0, dy:18, drag:true},
+    {k:'E', p:E, c:'#1e293b', dx:-14, dy:4, drag:false}
   ];
   document.getElementById('pts').innerHTML = nodes.map(n => `
     <g class="${n.drag?'pt':''}" data-k="${n.k}">
       ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
       <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
-      <text x="${n.p.x}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
     </g>
   `).join('');
 }
@@ -125,18 +172,18 @@ function toggleAnim(){
   let t = 0;
   const step = () => {
     t += 0.03;
-    P.x = 370 + Math.sin(t) * 80;
-    P.y = 170 + Math.cos(t * 0.8) * 45;
+    C.x = 450 + Math.sin(t) * 65;
+    C.y = 170 + Math.cos(t * 0.85) * 45;
     render();
     animId = requestAnimationFrame(step);
   };
   animId = requestAnimationFrame(step);
 }
-function resetState(){ if(animId) toggleAnim(); A={x:200,y:80}; C={x:200,y:260}; P={x:370,y:170}; render(); }
+function resetState(){ if(animId) toggleAnim(); B={x:340,y:80}; D={x:340,y:260}; C={x:450,y:170}; render(); }
 
 svg.addEventListener('pointerdown', e => {
   const g = e.target.closest('[data-k]');
-  if(g && ['A','C','P'].includes(g.dataset.k)){
+  if(g && ['B','C','D'].includes(g.dataset.k)){
     dragKey = g.dataset.k;
     if(animId) toggleAnim();
     svg.setPointerCapture(e.pointerId);
@@ -147,9 +194,12 @@ svg.addEventListener('pointermove', e => {
   const r = svg.getBoundingClientRect();
   const x = (e.clientX - r.left) * 640 / r.width;
   const y = (e.clientY - r.top) * 340 / r.height;
-  if(dragKey === 'A') A.x = Math.max(100, Math.min(360, x));
-  else if(dragKey === 'C') C.x = Math.max(100, Math.min(360, x));
-  else if(dragKey === 'P'){ P.x = Math.max(Math.max(A.x, C.x) + 30, Math.min(520, x)); P.y = Math.max(110, Math.min(230, y)); }
+  if(dragKey === 'B') B.x = Math.max(200, Math.min(C.x - 25, x));
+  else if(dragKey === 'D') D.x = Math.max(200, Math.min(C.x - 25, x));
+  else if(dragKey === 'C'){
+    C.x = Math.max(Math.max(B.x, D.x) + 25, Math.min(570, x));
+    C.y = Math.max(105, Math.min(235, y));
+  }
   render();
 });
 svg.addEventListener('pointerup', () => dragKey = null);
