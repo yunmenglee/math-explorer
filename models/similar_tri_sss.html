@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似三角形判定：三边对应成比例 (SSS) · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:6px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似判定定理 (SSS)：三边对应成比例的两个三角形相似</div>
+    <div class="hint">分别调节 △A'B'C' 三边相对于 △ABC 的比例系数 k₁、k₂、k₃，观察当 k₁ = k₂ = k₃ 时三内角对应相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="tri0" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="tri1" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>k₁(A'B'/AB)：<strong id="l1">1.25</strong></span><input id="s1" type="range" min="0.8" max="1.5" step="0.05" value="1.25" oninput="setK(1,this.value)"></div>
+    <div class="ctrl-item"><span>k₂(B'C'/BC)：<strong id="l2">1.25</strong></span><input id="s2" type="range" min="0.8" max="1.5" step="0.05" value="1.25" oninput="setK(2,this.value)"></div>
+    <div class="ctrl-item"><span>k₃(C'A'/CA)：<strong id="l3">1.25</strong></span><input id="s3" type="range" min="0.8" max="1.5" step="0.05" value="1.25" oninput="setK(3,this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠A vs ∠A'</div><div class="v" id="vA">0°</div></div>
+    <div class="stat"><div class="k">∠B vs ∠B'</div><div class="v" id="vB">0°</div></div>
+    <div class="stat"><div class="k">∠C vs ∠C'</div><div class="v" id="vC">0°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">SSS 判定</div><div class="v" id="vSim">△ABC ∽ △A'B'C' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="matchAll()">✨ 令三边同比例 (k₁ = k₂ = k₃)</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const base = {ab:130, bc:150, ca:140};
+let k1=1.25, k2=1.25, k3=1.25;
+
+function triFromSides(bx, by, ab, bc, ca){
+  const cx = bx + bc, cy = by;
+  const x = (ab*ab + bc*bc - ca*ca) / (2*bc);
+  const h2 = ab*ab - x*x;
+  if(h2 <= 0) return null;
+  return [{k:'A',x:bx+x,y:by-Math.sqrt(h2)},{k:'B',x:bx,y:by},{k:'C',x:cx,y:cy}];
+}
+function angAt(V,P,Q){
+  const u={x:P.x-V.x,y:P.y-V.y}, v={x:Q.x-V.x,y:Q.y-V.y};
+  return Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)))))*180/Math.PI;
+}
+
+function render(){
+  const t0 = triFromSides(70, 255, base.ab, base.bc, base.ca);
+  const t1 = triFromSides(330, 255, base.ab*k1, base.bc*k2, base.ca*k3);
+  const sim = Math.abs(k1-k2)<0.01 && Math.abs(k2-k3)<0.01;
+
+  document.getElementById('tri0').setAttribute('points', t0.map(p=>`${p.x},${p.y}`).join(' '));
+  const p1 = document.getElementById('tri1');
+  if(t1){
+    p1.style.display='';
+    p1.setAttribute('points', t1.map(p=>`${p.x},${p.y}`).join(' '));
+    p1.setAttribute('stroke', sim?'#059669':'#ea580c');
+    p1.setAttribute('fill', sim?'rgba(16,185,129,0.14)':'rgba(249,115,22,0.12)');
+  }
+
+  const drawPts = (arr, col, suf) => arr.map((p,i) => `
+    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>
+    <text x="${p.x+(i===0?0:(i===1?-12:12))}" y="${p.y+(i===0?-12:18)}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${p.k}${suf}</text>
+  `).join('');
+  document.getElementById('pts').innerHTML = drawPts(t0,'#4f46e5','') + (t1?drawPts(t1,sim?'#059669':'#ea580c',"'"):'');
+
+  const a0=angAt(t0[0],t0[1],t0[2]).toFixed(1), b0=angAt(t0[1],t0[0],t0[2]).toFixed(1), c0=angAt(t0[2],t0[0],t0[1]).toFixed(1);
+  const a1=t1?angAt(t1[0],t1[1],t1[2]).toFixed(1):'--', b1=t1?angAt(t1[1],t1[0],t1[2]).toFixed(1):'--', c1=t1?angAt(t1[2],t1[0],t1[1]).toFixed(1):'--';
+
+  document.getElementById('l1').textContent = k1.toFixed(2);
+  document.getElementById('l2').textContent = k2.toFixed(2);
+  document.getElementById('l3').textContent = k3.toFixed(2);
+  document.getElementById('vA').textContent = `${a0}° / ${a1}°`;
+  document.getElementById('vB').textContent = `${b0}° / ${b1}°`;
+  document.getElementById('vC').textContent = `${c0}° / ${c1}°`;
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (sim ? 'ok' : 'warn');
+  document.getElementById('vSim').textContent = sim ? '△ABC ∽ △A\'B\'C\' ✓' : '不成同比例 (不相似)';
+  const badge = document.getElementById('badge');
+  badge.textContent = sim
+    ? `✓ 三边成同一比例 (k = ${k1.toFixed(2)}) ⇒ 三个内角自动对应相等，△ABC ∽ △A'B'C'`
+    : '三边比例不完全相等 ⇒ 对应角不再相等，两三角形不相似';
+  badge.setAttribute('fill', sim ? '#059669' : '#ea580c');
+}
+
+function setK(idx, v){
+  if(idx===1) k1=Number(v); else if(idx===2) k2=Number(v); else k3=Number(v);
+  render();
+}
+function matchAll(){ k2=k1; k3=k1; document.getElementById('s2').value=k1; document.getElementById('s3').value=k1; render(); }
+function resetState(){ k1=1.25; k2=1.25; k3=1.25; ['s1','s2','s3'].forEach(id=>document.getElementById(id).value=1.25); render(); }
+render();
+</script>
+</body>
+</html>

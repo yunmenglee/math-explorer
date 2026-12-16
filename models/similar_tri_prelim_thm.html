@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>判定三角形相似的预备定理 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似预备定理：平行于三角形一边的直线与另两边（或延长线）相交，所成三角形与原三角形相似</div>
+    <div class="hint">拖动截线位置或切换 A 型 / X 型，验证 △ADE ∽ △ABC 且比例恒等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="triABC" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="triADE" fill="rgba(16,185,129,0.16)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="lineDE" stroke="#ef4444" stroke-width="2.4"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>相似比 k = AD / AB：<strong id="kLbl">0.55</strong></span>
+    <input id="kSlider" type="range" min="0.25" max="0.85" step="0.02" value="0.55" oninput="setK(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AD / AB</div><div class="v" id="vR1">0.55</div></div>
+    <div class="stat"><div class="k">AE / AC</div><div class="v" id="vR2">0.55</div></div>
+    <div class="stat"><div class="k">DE / BC</div><div class="v" id="vR3">0.55</div></div>
+    <div class="stat ok"><div class="k">相似结论</div><div class="v">△ADE ∽ △ABC ✓</div></div>
+  </div>
+  <div class="btns">
+    <button id="bA" class="on" onclick="setMode('A')">A 字型（内部截线）</button>
+    <button id="bX" onclick="setMode('X')">X 字型（反向延长线）</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+let A = {x:305,y:145}, B = {x:165,y:295}, C = {x:475,y:295};
+let mode = 'A', kVal = 0.55, dragKey = null;
+
+function render(){
+  const s = mode === 'A' ? kVal : -kVal;
+  const D = {x: A.x + (B.x-A.x)*s, y: A.y + (B.y-A.y)*s};
+  const E = {x: A.x + (C.x-A.x)*s, y: A.y + (C.y-A.y)*s};
+
+  const Apos = mode === 'A' ? {x:305,y:58} : A;
+  if(mode==='A' && A.y === 145 && !dragKey){ A = {x:305,y:58}; }
+  const D2 = {x: A.x + (B.x-A.x)*s, y: A.y + (B.y-A.y)*s};
+  const E2 = {x: A.x + (C.x-A.x)*s, y: A.y + (C.y-A.y)*s};
+
+  document.getElementById('triABC').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('triADE').setAttribute('points', `${A.x},${A.y} ${D2.x},${D2.y} ${E2.x},${E2.y}`);
+
+  const ux = E2.x-D2.x, uy = E2.y-D2.y, len = Math.hypot(ux,uy)||1;
+  document.getElementById('lineDE').setAttribute('x1', D2.x - 40*ux/len);
+  document.getElementById('lineDE').setAttribute('y1', D2.y - 40*uy/len);
+  document.getElementById('lineDE').setAttribute('x2', E2.x + 40*ux/len);
+  document.getElementById('lineDE').setAttribute('y2', E2.y + 40*uy/len);
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', drag:'A', dx:0, dy: mode==='A'?-14:18},
+    {k:'B', p:B, c:'#4f46e5', drag:'B', dx:-14, dy:18},
+    {k:'C', p:C, c:'#4f46e5', drag:'C', dx:14, dy:18},
+    {k:'D', p:D2, c:'#ef4444', drag:'', dx:-16, dy:-8},
+    {k:'E', p:E2, c:'#ef4444', drag:'', dx:16, dy:-8}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?6.5:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('vR1').textContent = kVal.toFixed(2);
+  document.getElementById('vR2').textContent = kVal.toFixed(2);
+  document.getElementById('vR3').textContent = kVal.toFixed(2);
+  document.getElementById('badge').textContent = `✓ DE ∥ BC（${mode==='A'?'A 字型':'X 字型'}）⇒ △ADE ∽ △ABC，相似比 = ${kVal.toFixed(2)}`;
+}
+
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+function setMode(m){
+  mode = m;
+  document.getElementById('bA').classList.toggle('on', m==='A');
+  document.getElementById('bX').classList.toggle('on', m==='X');
+  if(m==='A'){ A={x:305,y:58}; B={x:165,y:295}; C={x:475,y:295}; }
+  else{ A={x:315,y:175}; B={x:175,y:295}; C={x:465,y:295}; }
+  render();
+}
+function resetState(){ setMode('A'); setK(0.55); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(40, Math.min(600, p.x)), y: Math.max(45, Math.min(310, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+setMode('A');
+</script>
+</body>
+</html>

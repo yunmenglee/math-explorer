@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-16 17:21:23",
+  "generated_at": "2026-12-16 17:30:16",
   "git": {
-    "local_head": "889bf7c",
-    "local_head_full": "889bf7c2cf17b88c51a04afa831bb1f39d90380d",
-    "origin_head": "889bf7c",
-    "origin_head_full": "889bf7c2cf17b88c51a04afa831bb1f39d90380d",
+    "local_head": "9f33f86",
+    "local_head_full": "9f33f86b6982854752c06bde13bd69ace8ef17b0",
+    "origin_head": "9f33f86",
+    "origin_head_full": "9f33f86b6982854752c06bde13bd69ace8ef17b0",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 96,
-    "pushed_models": 90,
-    "pending_push_models": 6,
-    "candidate_models": 45,
+    "generated_models": 101,
+    "pushed_models": 96,
+    "pending_push_models": 5,
+    "candidate_models": 40,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -29,7 +29,7 @@
       "model": "models/rotation_prop.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "图形旋转后，其形状、大小都没有发生变化，只是位置改变了"
     },
     {
@@ -581,7 +581,7 @@
       "model": "models/rotation_angle_def.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "旋转角的定义是：图形在旋转过程中，一个点与旋转中心的连线，与旋转后这个点的对应点与旋转中心的连线，这两条线的夹角就是旋转角"
     },
     {
@@ -593,7 +593,7 @@
       "model": "models/rotation_congruence.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "旋转得到图形全等"
     },
     {
@@ -605,7 +605,7 @@
       "model": "models/rotation_prop.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "特征：图形旋转过程中，图形上每一个点都绕旋转中心沿相同方向转动了相同的角度；注意每一对对应点与旋转中心的连线所成的角都是旋转角，旋转角都相等；对应点到旋转中心的距离相等"
     },
     {
@@ -617,7 +617,7 @@
       "model": "models/similar_triangles_def.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "如果两个三角形的对应角相等，对应边成比例，那么这两个三角形叫做相似三角形"
     },
     {
@@ -629,8 +629,68 @@
       "model": "models/similar_figures_def.html",
       "batch": "第 18 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "一般地，由一个图形改变为另一个图形，在改变的过程中保\n持形状不变（大小可以改变），这样的图形改变叫做图形的相似"
+    },
+    {
+      "title": "判定三角形相似的预备定理",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prelim_thm.html",
+      "batch": "第 19 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行于三角形一边的直线和其他两边相交，所构成的三角形与原三\n角形相似"
+    },
+    {
+      "title": "相似三角判定-两角相等",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_aa.html",
+      "batch": "第 19 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "判定定理：两角对应相等的两个三角形相似；"
+    },
+    {
+      "title": "相似三角判定-两边成比，夹角相等",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_sas.html",
+      "batch": "第 19 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "判定定理：两边对应成比例，且夹角相等的两个三角形相似；"
+    },
+    {
+      "title": "相似三角判定-三边成比例",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_sss.html",
+      "batch": "第 19 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "判定定理：三边对应成比例的两个三角形相似"
+    },
+    {
+      "title": "相似三角形的性质-角等",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_angles.html",
+      "batch": "第 19 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "1.对应角相等"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -1175,66 +1235,6 @@
   ],
   "candidates": [
     {
-      "title": "判定三角形相似的预备定理",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行于三角形一边的直线和其他两边相交，所构成的三角形与原三\n角形相似"
-    },
-    {
-      "title": "相似三角判定-两角相等",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "判定定理：两角对应相等的两个三角形相似；"
-    },
-    {
-      "title": "相似三角判定-两边成比，夹角相等",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "判定定理：两边对应成比例，且夹角相等的两个三角形相似；"
-    },
-    {
-      "title": "相似三角判定-三边成比例",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "判定定理：三边对应成比例的两个三角形相似"
-    },
-    {
-      "title": "相似三角形的性质-角等",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "1.对应角相等"
-    },
-    {
       "title": "相似三角形的性质-边等比",
       "stage": "初中",
       "c1": "图形的变化",
@@ -1755,6 +1755,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "9f33f86",
+      "date": "2026-12-16 17:29:02 +0800",
+      "message": "feat: add batch 18 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "889bf7c",
       "date": "2026-12-16 17:14:02 +0800",
       "message": "feat: add batch 17 geometry models",
@@ -1836,12 +1842,6 @@
       "hash": "a7a28ac",
       "date": "2026-12-16 13:42:40 +0800",
       "message": "fix: place right-angle mark at E inside triangle AED",
-      "pushed": true
-    },
-    {
-      "hash": "3db0f80",
-      "date": "2026-12-16 13:03:59 +0800",
-      "message": "feat: add batch 10 geometry models",
       "pushed": true
     }
   ],

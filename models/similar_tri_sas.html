@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似三角形判定：两边成比例且夹角相等 (SAS) · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似判定定理 (SAS)：两边对应成比例，且夹角相等的两个三角形相似</div>
+    <div class="hint">保持 A'B'/AB = A'C'/AC = k，调节夹角 ∠A' 观察仅当 ∠A' = ∠A (60°) 时第三边之比才等于 k</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="tri0" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="tri1" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>夹角 ∠A' (∠A=60°)：<strong id="aLbl">60°</strong></span><input id="aSlider" type="range" min="30" max="100" value="60" oninput="setAng(this.value)"></div>
+    <div class="ctrl-item"><span>比例系数 k：<strong id="kLbl">1.25</strong></span><input id="kSlider" type="range" min="0.7" max="1.45" step="0.05" value="1.25" oninput="setK(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">A'B'/AB = A'C'/AC</div><div class="v" id="vK">1.25</div></div>
+    <div class="stat"><div class="k">第三边比 B'C'/BC</div><div class="v" id="vR3">1.25</div></div>
+    <div class="stat"><div class="k">夹角对比</div><div class="v" id="vAng">60° = 60°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">SAS 判定</div><div class="v" id="vSim">△ABC ∽ △A'B'C' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setAng(60)">✨ 令夹角相等 (∠A' = ∠A = 60°)</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+let angAp = 60, kVal = 1.25;
+const ab = 135, ac = 155, angA = 60;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function makeTri(ax, ay, l1, l2, deg){
+  const r = deg * Math.PI / 180;
+  return [
+    {k:'A', x:ax, y:ay},
+    {k:'B', x:ax - l1*Math.cos(r/2 + 0.3), y:ay + l1*Math.sin(r/2 + 0.3)},
+    {k:'C', x:ax + l2*Math.cos(r/2 - 0.3), y:ay + l2*Math.sin(r/2 - 0.3)}
+  ];
+}
+
+function render(){
+  const t0 = makeTri(145, 95, ab, ac, angA);
+  const t1 = makeTri(455, 75, ab*kVal, ac*kVal, angAp);
+  const sim = Math.abs(angAp - angA) <= 1;
+
+  document.getElementById('tri0').setAttribute('points', t0.map(p=>`${p.x},${p.y}`).join(' '));
+  const p1 = document.getElementById('tri1');
+  p1.setAttribute('points', t1.map(p=>`${p.x},${p.y}`).join(' '));
+  p1.setAttribute('stroke', sim ? '#059669' : '#ea580c');
+  p1.setAttribute('fill', sim ? 'rgba(16,185,129,0.14)' : 'rgba(249,115,22,0.12)');
+
+  const drawPts = (arr, col, suf) => arr.map((p,i) => `
+    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>
+    <text x="${p.x+(i===0?0:(i===1?-12:12))}" y="${p.y+(i===0?-12:18)}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${p.k}${suf}</text>
+  `).join('');
+  document.getElementById('pts').innerHTML = drawPts(t0,'#4f46e5','') + drawPts(t1, sim?'#059669':'#ea580c',"'");
+
+  const r3 = dist(t1[1],t1[2]) / dist(t0[1],t0[2]);
+  document.getElementById('aLbl').textContent = angAp + '°';
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('vK').textContent = kVal.toFixed(2);
+  document.getElementById('vR3').textContent = r3.toFixed(2);
+  document.getElementById('vAng').textContent = `${angAp}° ${sim?'=':'≠'} 60°`;
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (sim ? 'ok' : 'warn');
+  document.getElementById('vSim').textContent = sim ? '△ABC ∽ △A\'B\'C\' ✓' : '不相似 (夹角不等)';
+
+  const badge = document.getElementById('badge');
+  badge.textContent = sim
+    ? `✓ 两边成比例 (k=${kVal.toFixed(2)}) 且夹角 ∠A=∠A'=60° ⇒ △ABC ∽ △A'B'C'`
+    : `夹角 ∠A'=${angAp}° ≠ 60° ⇒ 第三边比 ${r3.toFixed(2)} ≠ ${kVal.toFixed(2)}，两三角形不相似`;
+  badge.setAttribute('fill', sim ? '#059669' : '#ea580c');
+}
+
+function setAng(v){ let val=Number(v); if(Math.abs(val-60)<=2) val=60; angAp=val; document.getElementById('aSlider').value=val; render(); }
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+function resetState(){ setAng(60); setK(1.25); }
+render();
+</script>
+</body>
+</html>

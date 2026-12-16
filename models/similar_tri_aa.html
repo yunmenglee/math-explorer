@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似三角形判定：两角对应相等 (AA) · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:6px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似判定定理 (AA)：两角对应相等的两个三角形相似</div>
+    <div class="hint">调节 ∠B、∠C 大小及缩放比 k，观察第三角 ∠A 自动相等且三边之比完全一致</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="tri0" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="tri1" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="arcs"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>∠B=B'：<strong id="bLbl">55°</strong></span><input id="bSlider" type="range" min="25" max="80" value="55" oninput="setB(this.value)"></div>
+    <div class="ctrl-item"><span>∠C=C'：<strong id="cLbl">65°</strong></span><input id="cSlider" type="range" min="25" max="80" value="65" oninput="setC(this.value)"></div>
+    <div class="ctrl-item"><span>相似比 k：<strong id="kLbl">1.25</strong></span><input id="kSlider" type="range" min="0.6" max="1.4" step="0.05" value="1.25" oninput="setK(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠A = ∠A' (自动)</div><div class="v" id="vA">60°</div></div>
+    <div class="stat"><div class="k">A'B' / AB</div><div class="v" id="vR1">1.25</div></div>
+    <div class="stat"><div class="k">A'C' / AC</div><div class="v" id="vR2">1.25</div></div>
+    <div class="stat ok"><div class="k">AA 判定</div><div class="v">△ABC ∽ △A'B'C' ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+let angB = 55, angC = 65, kVal = 1.25;
+
+function buildTri(bx, by, baseLen, bDeg, cDeg){
+  const bRad = bDeg * Math.PI / 180, cRad = cDeg * Math.PI / 180;
+  const cx = bx + baseLen, cy = by;
+  const x = baseLen * Math.tan(cRad) / (Math.tan(bRad) + Math.tan(cRad));
+  const h = x * Math.tan(bRad);
+  return [{k:'A',x:bx+x,y:by-h},{k:'B',x:bx,y:by},{k:'C',x:cx,y:cy}];
+}
+
+function render(){
+  const t0 = buildTri(65, 255, 165, angB, angC);
+  const t1 = buildTri(325, 255, 165*kVal, angB, angC);
+  document.getElementById('tri0').setAttribute('points', t0.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('tri1').setAttribute('points', t1.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const drawPts = (arr, col, suf) => arr.map((p,i) => `
+    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>
+    <text x="${p.x+(i===0?0:(i===1?-12:12))}" y="${p.y+(i===0?-12:18)}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${p.k}${suf}</text>
+  `).join('');
+  document.getElementById('pts').innerHTML = drawPts(t0,'#4f46e5','') + drawPts(t1,'#059669',"'");
+
+  const angA = 180 - angB - angC;
+  document.getElementById('bLbl').textContent = angB + '°';
+  document.getElementById('cLbl').textContent = angC + '°';
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('vA').textContent = angA + '°';
+  document.getElementById('vR1').textContent = kVal.toFixed(2);
+  document.getElementById('vR2').textContent = kVal.toFixed(2);
+  document.getElementById('badge').textContent = `✓ ∠B=∠B'=${angB}°、∠C=∠C'=${angC}° ⇒ 第三角 ∠A=∠A'=${angA}°，△ABC ∽ △A'B'C'`;
+}
+
+function setB(v){ angB=Number(v); document.getElementById('bSlider').value=angB; render(); }
+function setC(v){ angC=Number(v); document.getElementById('cSlider').value=angC; render(); }
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+function resetState(){ setB(55); setC(65); setK(1.25); }
+render();
+</script>
+</body>
+</html>

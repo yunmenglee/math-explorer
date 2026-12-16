@@ -110,6 +110,11 @@ BATCH_MAP = {
     'models/rotation_prop.html': '第 18 批',
     'models/similar_triangles_def.html': '第 18 批',
     'models/similar_figures_def.html': '第 18 批',
+    'models/similar_tri_prelim_thm.html': '第 19 批',
+    'models/similar_tri_aa.html': '第 19 批',
+    'models/similar_tri_sas.html': '第 19 批',
+    'models/similar_tri_sss.html': '第 19 批',
+    'models/similar_tri_prop_angles.html': '第 19 批',
 }
 
 MODEL_KEYWORDS = (
