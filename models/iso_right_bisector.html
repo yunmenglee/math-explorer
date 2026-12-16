@@ -81,8 +81,8 @@ function render(){
   de.style.display = showAux ? '' : 'none';
   rte.style.display = showAux ? '' : 'none';
   de.setAttribute('x1', D.x); de.setAttribute('y1', D.y); de.setAttribute('x2', E.x); de.setAttribute('y2', E.y);
-  const s = 9;
-  rte.setAttribute('d', `M ${E.x-s} ${E.y-s} L ${E.x} ${E.y-2*s} L ${E.x+s} ${E.y-s}`);
+  const s = 8;
+  rte.setAttribute('d', `M ${E.x-s} ${E.y-s} L ${E.x-2*s} ${E.y} L ${E.x-s} ${E.y+s}`);
 
   document.getElementById('lblC45').setAttribute('x', C.x - 42);
   document.getElementById('lblC45').setAttribute('y', C.y - 8);
