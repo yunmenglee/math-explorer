@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>勾股定理逆定理 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">勾股定理逆定理：若 a² + b² = c²，则 △ABC 是直角三角形（∠C = 90°）</div>
+    <div class="hint">调节三边长度 a、b、c 或点击下方勾股数组合，观察最大角 ∠C 的变化</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="tri" fill="rgba(79,70,229,0.08)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <path id="rtC" fill="none" stroke="#059669" stroke-width="2"/>
+      <path id="arcC" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.6"/>
+      <text id="badge" x="320" y="32" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="labels"></g>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>a = <strong id="la">3</strong></span><input id="sa" type="range" min="2" max="15" step="1" value="3" oninput="onSide()"></div>
+    <div class="ctrl-item"><span>b = <strong id="lb">4</strong></span><input id="sb" type="range" min="2" max="15" step="1" value="4" oninput="onSide()"></div>
+    <div class="ctrl-item"><span>c = <strong id="lc">5</strong></span><input id="sc" type="range" min="2" max="20" step="1" value="5" oninput="onSide()"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">a² + b²</div><div class="v" id="vSum">25</div></div>
+    <div class="stat"><div class="k">c²</div><div class="v" id="vC2">25</div></div>
+    <div class="stat"><div class="k">∠C 度数</div><div class="v" id="vAng">90.0°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">三角形判定</div><div class="v" id="vType">直角三角形 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setTri(3,4,5)">勾股数 (3, 4, 5)</button>
+    <button onclick="setTri(5,12,13)">勾股数 (5, 12, 13)</button>
+    <button onclick="setTri(6,8,10)">勾股数 (6, 8, 10)</button>
+    <button onclick="setTri(5,6,7)">锐角 (5, 6, 7)</button>
+    <button onclick="setTri(4,5,7)">钝角 (4, 5, 7)</button>
+  </div>
+</div>
+<script>
+function setTri(a, b, c){
+  document.getElementById('sa').value = a;
+  document.getElementById('sb').value = b;
+  document.getElementById('sc').value = c;
+  render();
+}
+function onSide(){ render(); }
+
+function render(){
+  const a = Number(document.getElementById('sa').value);
+  const b = Number(document.getElementById('sb').value);
+  const c = Number(document.getElementById('sc').value);
+  document.getElementById('la').textContent = a;
+  document.getElementById('lb').textContent = b;
+  document.getElementById('lc').textContent = c;
+
+  const sum2 = a*a + b*b, c2 = c*c;
+  document.getElementById('vSum').textContent = sum2;
+  document.getElementById('vC2').textContent = c2;
+
+  const badge = document.getElementById('badge');
+  const box = document.getElementById('stBox');
+  const tri = document.getElementById('tri');
+  const rtC = document.getElementById('rtC');
+  const arcC = document.getElementById('arcC');
+
+  if(a + b <= c || a + c <= b || b + c <= a){
+    tri.setAttribute('points', '');
+    rtC.style.display = 'none'; arcC.style.display = 'none';
+    document.getElementById('labels').innerHTML = '';
+    document.getElementById('vAng').textContent = '—';
+    box.className = 'stat warn';
+    document.getElementById('vType').textContent = '无法构成三角形';
+    badge.textContent = '⚠ 两边之和需大于第三边，请调整边长';
+    badge.setAttribute('fill', '#ea580c');
+    return;
+  }
+
+  // Law of cosines at C: cosC = (a^2 + b^2 - c^2) / (2ab)
+  const cosC = Math.max(-1, Math.min(1, (sum2 - c2) / (2 * a * b)));
+  const angC = Math.acos(cosC) * 180 / Math.PI;
+  document.getElementById('vAng').textContent = angC.toFixed(1) + '°';
+
+  const isRight = sum2 === c2;
+  if(isRight){
+    box.className = 'stat ok';
+    document.getElementById('vType').textContent = '直角三角形 ✓';
+    badge.textContent = `✓ ${a}² + ${b}² = ${c}²，满足勾股定理逆定理 ⇒ ∠C = 90°`;
+    badge.setAttribute('fill', '#059669');
+  }else if(sum2 > c2){
+    box.className = 'stat warn';
+    document.getElementById('vType').textContent = '锐角 (a²+b² > c²)';
+    badge.textContent = `${a}² + ${b}² > ${c}² ⇒ ∠C < 90°（不是直角）`;
+    badge.setAttribute('fill', '#ea580c');
+  }else{
+    box.className = 'stat warn';
+    document.getElementById('vType').textContent = '钝角 (a²+b² < c²)';
+    badge.textContent = `${a}² + ${b}² < ${c}² ⇒ ∠C > 90°（不是直角）`;
+    badge.setAttribute('fill', '#ea580c');
+  }
+
+  // Layout triangle with c on horizontal base AB, C above
+  const cosA = (b*b + c*c - a*a) / (2 * b * c);
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA*cosA));
+  const rawA = {x: 0, y: 0}, rawB = {x: c, y: 0}, rawC = {x: b * cosA, y: -b * sinA};
+  const minX = Math.min(rawA.x, rawB.x, rawC.x), maxX = Math.max(rawA.x, rawB.x, rawC.x);
+  const minY = Math.min(rawA.y, rawB.y, rawC.y), maxY = Math.max(rawA.y, rawB.y, rawC.y);
+  const scale = Math.min(440 / Math.max(1, maxX - minX), 210 / Math.max(1, maxY - minY));
+  const ox = 320 - ((minX + maxX)/2) * scale;
+  const oy = 175 - ((minY + maxY)/2) * scale;
+  const pt = p => ({x: ox + p.x*scale, y: oy + p.y*scale});
+  const A = pt(rawA), B = pt(rawB), C = pt(rawC);
+
+  tri.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  tri.setAttribute('fill', isRight ? 'rgba(16,185,129,0.12)' : 'rgba(79,70,229,0.06)');
+
+  const uCA = {x:(A.x-C.x)/Math.hypot(A.x-C.x,A.y-C.y), y:(A.y-C.y)/Math.hypot(A.x-C.x,A.y-C.y)};
+  const uCB = {x:(B.x-C.x)/Math.hypot(B.x-C.x,B.y-C.y), y:(B.y-C.y)/Math.hypot(B.x-C.x,B.y-C.y)};
+  if(isRight){
+    rtC.style.display = ''; arcC.style.display = 'none';
+    const s = 12;
+    rtC.setAttribute('d', `M ${C.x+uCA.x*s} ${C.y+uCA.y*s} L ${C.x+(uCA.x+uCB.x)*s} ${C.y+(uCA.y+uCB.y)*s} L ${C.x+uCB.x*s} ${C.y+uCB.y*s}`);
+  }else{
+    rtC.style.display = 'none'; arcC.style.display = '';
+    const r = 24;
+    const sw = (uCA.x*uCB.y - uCA.y*uCB.x) > 0 ? 1 : 0;
+    arcC.setAttribute('d', `M ${C.x} ${C.y} L ${C.x+uCA.x*r} ${C.y+uCA.y*r} A ${r} ${r} 0 0 ${sw} ${C.x+uCB.x*r} ${C.y+uCB.y*r} Z`);
+  }
+
+  document.getElementById('labels').innerHTML = `
+    <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#1e293b"/><text x="${A.x-14}" y="${A.y+14}" font-size="13" font-weight="700" fill="#1e293b">A</text>
+    <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#1e293b"/><text x="${B.x+10}" y="${B.y+14}" font-size="13" font-weight="700" fill="#1e293b">B</text>
+    <circle cx="${C.x}" cy="${C.y}" r="5" fill="${isRight?'#059669':'#ef4444'}"/><text x="${C.x}" y="${C.y-12}" text-anchor="middle" font-size="13" font-weight="700" fill="${isRight?'#059669':'#ef4444'}">C (${angC.toFixed(1)}°)</text>
+    <text x="${(B.x+C.x)/2+14}" y="${(B.y+C.y)/2}" font-size="12" font-weight="700" fill="#4f46e5">a=${a}</text>
+    <text x="${(A.x+C.x)/2-24}" y="${(A.y+C.y)/2}" font-size="12" font-weight="700" fill="#0ea5e9">b=${b}</text>
+    <text x="${(A.x+B.x)/2}" y="${A.y+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">c=${c}</text>
+  `;
+}
+render();
+</script>
+</body>
+</html>

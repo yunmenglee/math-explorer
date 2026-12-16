@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>轴对称的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">轴对称的定义：沿一条直线折叠后，直线两侧的部分能够互相重合</div>
+    <div class="hint">拖动折叠进度或点击「沿直线 l 对折」，对比轴对称图形与非轴对称图形</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="rightHalf" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon id="leftHalf" fill="rgba(79,70,229,0.18)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="320" y1="22" x2="320" y2="300" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,4"/>
+      <text x="330" y="34" font-size="13" font-weight="700" fill="#ef4444">折痕直线 l</text>
+      <text id="badge" x="320" y="302" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>对折进度：<strong id="foldLbl">0%</strong></span>
+    <input id="foldSlider" type="range" min="0" max="100" value="0" oninput="setFold(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前图形</div><div class="v" id="vShape">轴对称图形</div></div>
+    <div class="stat"><div class="k">折叠角度</div><div class="v" id="vDeg">0°</div></div>
+    <div class="stat" id="stBox"><div class="k">重合验证</div><div class="v" id="vState">未完全对折</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnFold" onclick="animateFold()">▶ 沿直线 l 对折验证</button>
+    <button id="btnCounter" onclick="toggleCounter()">🔍 对比非轴对称图形</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const cx = 320;
+const SYM_R = [[320,65],[445,115],[405,245],[320,270]];
+const SYM_L = [[320,65],[195,115],[235,245],[320,270]];
+const ASYM_R = [[320,65],[470,130],[395,250],[320,270]];
+
+let isSym = true, pct = 0, animId = null;
+
+function render(){
+  const rPts = isSym ? SYM_R : ASYM_R;
+  document.getElementById('rightHalf').setAttribute('points', rPts.map(p=>p.join(',')).join(' '));
+  const fx = Math.cos(Math.PI * (pct / 100));
+  const lPts = SYM_L.map(p => [cx + (p[0]-cx)*fx, p[1]]);
+  document.getElementById('leftHalf').setAttribute('points', lPts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));
+
+  const done = pct === 100;
+  const ok = done && isSym;
+  const lh = document.getElementById('leftHalf');
+  lh.setAttribute('stroke', ok ? '#059669' : (done && !isSym ? '#ea580c' : '#4f46e5'));
+  lh.setAttribute('fill', ok ? 'rgba(16,185,129,0.22)' : (done && !isSym ? 'rgba(249,115,22,0.18)' : 'rgba(79,70,229,0.18)'));
+
+  const badge = document.getElementById('badge');
+  if(!done){
+    badge.textContent = '拖动滑块至 100%，观察左右两部分能否完全重合';
+    badge.setAttribute('fill', '#64748b');
+  }else if(isSym){
+    badge.textContent = '✓ 直线两侧完全重合 ⇒ 是轴对称图形！';
+    badge.setAttribute('fill', '#059669');
+  }else{
+    badge.textContent = '✗ 对折后左右无法重合 ⇒ 不是轴对称图形';
+    badge.setAttribute('fill', '#ea580c');
+  }
+
+  document.getElementById('foldLbl').textContent = pct + '%';
+  document.getElementById('vShape').textContent = isSym ? '轴对称图形' : '非轴对称（反例）';
+  document.getElementById('vDeg').textContent = Math.round(pct * 1.8) + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (ok ? 'ok' : (done && !isSym ? 'warn' : ''));
+  document.getElementById('vState').textContent = !done ? '未完全对折' : (isSym ? '完全重合 ✓' : '不能重合 ✗');
+}
+
+function setFold(v){ pct = Number(v); document.getElementById('foldSlider').value = pct; render(); }
+function toggleCounter(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  isSym = !isSym;
+  document.getElementById('btnCounter').classList.toggle('on', !isSym);
+  render();
+}
+function animateFold(){
+  if(animId) cancelAnimationFrame(animId);
+  const target = pct === 100 ? 0 : 100, start = pct;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.03);
+    const e = 1 - Math.pow(1 - t, 3);
+    setFold(Math.round(start + (target - start)*e));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  isSym = true; document.getElementById('btnCounter').classList.remove('on');
+  setFold(0);
+}
+render();
+</script>
+</body>
+</html>

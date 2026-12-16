@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>对称轴的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">对称轴的定义：使几何图形沿其翻折后能够完全重合的直线</div>
+    <div class="hint">旋转直线 l 的角度，观察翻折后的虚影是否与原图形完全重合</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <g transform="translate(320,165)">
+        <polygon id="orig" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon id="refl" fill="rgba(249,115,22,0.15)" stroke="#f97316" stroke-width="2" stroke-dasharray="5,4" stroke-linejoin="round"/>
+        <line id="axisL" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="7,4"/>
+        <text id="lblL" font-size="14" font-weight="700" font-style="italic" fill="#ef4444">l</text>
+      </g>
+      <text id="badge" x="320" y="30" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>直线 l 倾角：<strong id="angLbl">90°</strong></span>
+    <input id="angSlider" type="range" min="0" max="180" value="90" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前图形</div><div class="v" id="vShape">矩形（2 条对称轴）</div></div>
+    <div class="stat"><div class="k">直线角度</div><div class="v" id="vAng">90°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">对称轴判定</div><div class="v" id="vState">是对称轴 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="snapAxis()">✨ 吸附到最近对称轴</button>
+    <button onclick="nextShape()">🔄 切换图形：矩形 / 等边三角形 / 正方形</button>
+  </div>
+</div>
+<script>
+const SHAPES = [
+  {name:'矩形（2 条对称轴）', axes:[0,90,180], pts:[[-110,-65],[110,-65],[110,65],[-110,65]]},
+  {name:'等边三角形（3 条对称轴）', axes:[30,90,150], pts:[[0,-105],[-91,52.5],[91,52.5]]},
+  {name:'正方形（4 条对称轴）', axes:[0,45,90,135,180], pts:[[-85,-85],[85,-85],[85,85],[-85,85]]}
+];
+let idx = 0, ang = 90;
+
+function reflectPt(p, rad){
+  const c = Math.cos(2*rad), s = Math.sin(2*rad);
+  return [p[0]*c + p[1]*s, p[0]*s - p[1]*c];
+}
+function render(){
+  const s = SHAPES[idx];
+  const rad = ang * Math.PI / 180;
+  document.getElementById('orig').setAttribute('points', s.pts.map(p=>p.join(',')).join(' '));
+  const rpts = s.pts.map(p => reflectPt(p, rad));
+  document.getElementById('refl').setAttribute('points', rpts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));
+
+  const lx = Math.cos(rad)*140, ly = Math.sin(rad)*140;
+  const line = document.getElementById('axisL');
+  line.setAttribute('x1', -lx); line.setAttribute('y1', -ly);
+  line.setAttribute('x2', lx); line.setAttribute('y2', ly);
+  document.getElementById('lblL').setAttribute('x', lx+8);
+  document.getElementById('lblL').setAttribute('y', ly+4);
+
+  const isAxis = s.axes.some(a => Math.abs(ang - a) <= 2);
+  line.setAttribute('stroke', isAxis ? '#059669' : '#ef4444');
+  document.getElementById('refl').setAttribute('stroke', isAxis ? '#059669' : '#f97316');
+  document.getElementById('refl').setAttribute('fill', isAxis ? 'rgba(16,185,129,0.2)' : 'rgba(249,115,22,0.14)');
+
+  const badge = document.getElementById('badge');
+  badge.textContent = isAxis ? '✓ 沿直线 l 翻折后两侧完全重合 ⇒ l 是对称轴' : '虚线图形未与原图形重合 ⇒ 当前直线 l 不是对称轴';
+  badge.setAttribute('fill', isAxis ? '#059669' : '#ea580c');
+
+  document.getElementById('angLbl').textContent = ang + '°';
+  document.getElementById('vShape').textContent = s.name;
+  document.getElementById('vAng').textContent = ang + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (isAxis ? 'ok' : 'warn');
+  document.getElementById('vState').textContent = isAxis ? '是对称轴 ✓' : '不是对称轴';
+}
+function setAng(v){
+  let val = Number(v);
+  for(const a of SHAPES[idx].axes){ if(Math.abs(val - a) <= 2) { val = a; break; } }
+  ang = val; document.getElementById('angSlider').value = ang; render();
+}
+function snapAxis(){
+  const axes = SHAPES[idx].axes;
+  let best = axes[0];
+  for(const a of axes){ if(Math.abs(a - ang) < Math.abs(best - ang)) best = a; }
+  setAng(best);
+}
+function nextShape(){ idx = (idx+1) % SHAPES.length; setAng(SHAPES[idx].axes[0]); }
+render();
+</script>
+</body>
+</html>

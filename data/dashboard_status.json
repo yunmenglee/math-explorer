@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-16 13:47:30",
+  "generated_at": "2026-12-16 15:34:50",
   "git": {
-    "local_head": "a7a28ac",
-    "local_head_full": "a7a28ac42ae6edd0bcca4998556d5305a76974fd",
-    "origin_head": "a7a28ac",
-    "origin_head_full": "a7a28ac42ae6edd0bcca4998556d5305a76974fd",
+    "local_head": "85bebea",
+    "local_head_full": "85bebea1d21adc389b7419430410f72118fcc2b7",
+    "origin_head": "85bebea",
+    "origin_head_full": "85bebea1d21adc389b7419430410f72118fcc2b7",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 58,
-    "pushed_models": 53,
+    "generated_models": 63,
+    "pushed_models": 58,
     "pending_push_models": 5,
-    "candidate_models": 80,
+    "candidate_models": 75,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -101,7 +101,7 @@
       "model": "models/congruent_triangles_prop.html",
       "batch": "第 11 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "三角形全等：全等三角形的对应边、对应角相等"
     },
     {
@@ -125,7 +125,7 @@
       "model": "models/angle_bisector_judge.html",
       "batch": "第 11 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "角的内部到角的两边的距离相等的点在角的平分线上"
     },
     {
@@ -137,7 +137,7 @@
       "model": "models/isosceles_axis.html",
       "batch": "第 11 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "三线合一的性质：等腰三角形的三线合一所在的直线是一条对称轴"
     },
     {
@@ -149,7 +149,7 @@
       "model": "models/perp_bisector_def.html",
       "batch": "第 11 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "垂直并且平分一条线段的直线，叫做这条线段的垂直平分线"
     },
     {
@@ -161,7 +161,7 @@
       "model": "models/perp_bisector_prop.html",
       "batch": "第 11 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "线段的垂直平分线：线段垂直平分线上的点到这条线段两个端点的距离相等；到一条线段两个端点距离相等的点在这条线段的垂直平分线上"
     },
     {
@@ -175,6 +175,66 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "勾股定理：在直角三角形中，两条直角边a,b的平方和等于斜边c的平方，即a²+b²=c²"
+    },
+    {
+      "title": "勾股定理逆定理",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "直角三角形",
+      "c3": "",
+      "model": "models/pythagoras_converse.html",
+      "batch": "第 12 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "2.勾股定理的逆定理：如果三角形的两边的平方和等于第三边的平方，那么这个三角形是直角三角形"
+    },
+    {
+      "title": "中心对称图形的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "",
+      "model": "models/central_sym_fig_def.html",
+      "batch": "第 12 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "如果一个图形绕着一个点旋转180°后，所得到的图形能够和原来的图\n形互相重合，那么这个图形叫做中心对称图形"
+    },
+    {
+      "title": "中心对称",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "",
+      "model": "models/central_symmetry.html",
+      "batch": "第 12 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "如果把一个图形绕着某一点旋转180度后能与另一个图形重合，那么我们就说，这两个图形成中心对称"
+    },
+    {
+      "title": "对称轴的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/symmetry_axis_def.html",
+      "batch": "第 12 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "使几何图形成轴对称或旋转对称的直线"
+    },
+    {
+      "title": "轴对称的定义",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊三角形",
+      "c3": "",
+      "model": "models/axial_symmetry_def.html",
+      "batch": "第 12 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "把一个图形沿着一条直线折叠后，直线两侧的部分能够互相重合，这个图形叫做轴对称图形。"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -718,66 +778,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "勾股定理逆定理",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "直角三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "2.勾股定理的逆定理：如果三角形的两边的平方和等于第三边的平方，那么这个三角形是直角三角形"
-    },
-    {
-      "title": "中心对称图形的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "如果一个图形绕着一个点旋转180°后，所得到的图形能够和原来的图\n形互相重合，那么这个图形叫做中心对称图形"
-    },
-    {
-      "title": "中心对称",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "如果把一个图形绕着某一点旋转180度后能与另一个图形重合，那么我们就说，这两个图形成中心对称"
-    },
-    {
-      "title": "对称轴的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "使几何图形成轴对称或旋转对称的直线"
-    },
-    {
-      "title": "轴对称的定义",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "把一个图形沿着一条直线折叠后，直线两侧的部分能够互相重合，这个图形叫做轴对称图形。"
-    },
     {
       "title": "轴对称的性质",
       "stage": "初中",
@@ -1719,6 +1719,42 @@
   ],
   "recent_commits": [
     {
+      "hash": "85bebea",
+      "date": "2026-12-16 15:33:01 +0800",
+      "message": "feat: add batch 11 geometry models",
+      "pushed": true
+    },
+    {
+      "hash": "f3a43f3",
+      "date": "2026-12-16 14:30:29 +0800",
+      "message": "data: 三角形滚动路径问题 换白底配图(image288_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "d4cf2fa",
+      "date": "2026-12-16 14:24:03 +0800",
+      "message": "data: 圆内接四边形的外角等于它的内对角 换白底配图(image283_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "c34b19d",
+      "date": "2026-12-16 14:19:56 +0800",
+      "message": "data: 钝角三角形最小覆盖圆 换白底配图(image282_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "c44bdd5",
+      "date": "2026-12-16 13:49:18 +0800",
+      "message": "data: 平行弦间的弧相等 换白底配图(image280_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "2384d84",
+      "date": "2026-12-16 13:47:53 +0800",
+      "message": "data: 过圆内一点的最短弦 换新版配图(image279_v3)",
+      "pushed": true
+    },
+    {
       "hash": "a7a28ac",
       "date": "2026-12-16 13:42:40 +0800",
       "message": "fix: place right-angle mark at E inside triangle AED",
@@ -1770,42 +1806,6 @@
       "hash": "059b63d",
       "date": "2026-12-16 11:52:52 +0800",
       "message": "data: （圆内）点圆最大值 换白底配图(image277_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "1c4aca5",
-      "date": "2026-12-16 11:46:46 +0800",
-      "message": "data: （圆内）点圆最小值 换白底配图(image276_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "85351c1",
-      "date": "2026-12-16 11:44:16 +0800",
-      "message": "data: （圆外）点圆最大值 换白底配图(image275_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "79f2032",
-      "date": "2026-12-16 11:38:44 +0800",
-      "message": "data: （圆外）点圆最小值 换白底配图(image274_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "e665dd2",
-      "date": "2026-12-16 11:35:46 +0800",
-      "message": "chore: sync dashboard status after batch 6 review push",
-      "pushed": true
-    },
-    {
-      "hash": "c5a263b",
-      "date": "2026-12-16 11:35:42 +0800",
-      "message": "fix: align remaining batch 6 models 1:1 with reference diagrams and labels",
-      "pushed": true
-    },
-    {
-      "hash": "815a8b2",
-      "date": "2026-12-16 11:35:42 +0800",
-      "message": "fix: align parallel_pencil diagram and labels (A,B,C,D,E,M) with reference",
       "pushed": true
     }
   ],

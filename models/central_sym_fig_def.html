@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>中心对称图形的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">中心对称图形的定义：绕对称中心 O 旋转 180° 后能与原图形互相重合</div>
+    <div class="hint">拖动旋转滑块或点击「旋转 180° 验证」，对比中心对称图形与非中心对称图形</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <g transform="translate(320,165)">
+        <path id="ghost" fill="rgba(148,163,184,0.12)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+        <g id="rotG">
+          <path id="mainShape" fill="rgba(79,70,229,0.22)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle id="markPt" cx="0" cy="0" r="4.5" fill="#ef4444"/>
+        </g>
+        <circle cx="0" cy="0" r="5" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+        <text x="12" y="-8" font-size="13" font-weight="700" fill="#ef4444">O</text>
+      </g>
+      <text id="badge" x="320" y="30" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>绕中心 O 旋转角度：<strong id="angLbl">0°</strong></span>
+    <input id="angSlider" type="range" min="0" max="180" value="0" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前图形</div><div class="v" id="vShape">平行四边形</div></div>
+    <div class="stat"><div class="k">旋转角度</div><div class="v" id="vAng">0°</div></div>
+    <div class="stat" id="stBox"><div class="k">180° 重合判定</div><div class="v" id="vState">拖动至 180° 查看</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animate180()">▶ 旋转 180° 验证</button>
+    <button id="btnShape" onclick="switchShape()">🔄 切换图形：平行四边形 / 风车 / 等腰三角形</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const SHAPES = [
+  {name:'平行四边形', sym:true, d:'M -110,-65 L 70,-65 L 110,65 L -70,65 Z', mx:-110, my:-65},
+  {name:'风车形', sym:true, d:'M 0,0 L -25,-105 L 40,-75 Z M 0,0 L 105,-25 L 75,40 Z M 0,0 L 25,105 L -40,75 Z M 0,0 L -105,25 L -75,-40 Z', mx:-25, my:-105},
+  {name:'等腰三角形（反例）', sym:false, d:'M 0,-95 L -110,75 L 110,75 Z', mx:0, my:-95}
+];
+let idx = 0, ang = 0, animId = null;
+
+function render(){
+  const s = SHAPES[idx];
+  document.getElementById('ghost').setAttribute('d', s.d);
+  const ms = document.getElementById('mainShape');
+  ms.setAttribute('d', s.d);
+  document.getElementById('markPt').setAttribute('cx', s.mx);
+  document.getElementById('markPt').setAttribute('cy', s.my);
+  document.getElementById('rotG').setAttribute('transform', `rotate(${ang})`);
+
+  const is180 = ang === 180;
+  const ok = is180 && s.sym;
+  ms.setAttribute('stroke', ok ? '#059669' : (is180 && !s.sym ? '#ea580c' : '#4f46e5'));
+  ms.setAttribute('fill', ok ? 'rgba(16,185,129,0.22)' : (is180 && !s.sym ? 'rgba(249,115,22,0.18)' : 'rgba(79,70,229,0.2)'));
+
+  const badge = document.getElementById('badge');
+  if(!is180){
+    badge.textContent = `当前旋转 ${ang}°，请旋转至 180° 观察是否与灰色原图形重合`;
+    badge.setAttribute('fill', '#64748b');
+  }else if(s.sym){
+    badge.textContent = `✓ 旋转 180° 后与原图形完全重合 ⇒ ${s.name}是中心对称图形！`;
+    badge.setAttribute('fill', '#059669');
+  }else{
+    badge.textContent = `✗ 旋转 180° 后倒置，无法与原图形重合 ⇒ 不是中心对称图形`;
+    badge.setAttribute('fill', '#ea580c');
+  }
+
+  document.getElementById('angLbl').textContent = ang + '°';
+  document.getElementById('vShape').textContent = s.name;
+  document.getElementById('vAng').textContent = ang + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (ok ? 'ok' : (is180 && !s.sym ? 'warn' : ''));
+  document.getElementById('vState').textContent = !is180 ? '拖动至 180° 查看' : (s.sym ? '完全重合 ✓' : '无法重合 ✗');
+}
+
+function setAng(v){ ang = Number(v); document.getElementById('angSlider').value = ang; render(); }
+function switchShape(){ if(animId){ cancelAnimationFrame(animId); animId=null; } idx = (idx+1) % SHAPES.length; setAng(0); }
+function animate180(){
+  if(animId) cancelAnimationFrame(animId);
+  const start = ang === 180 ? 0 : ang;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.025);
+    const e = 1 - Math.pow(1 - t, 2);
+    setAng(Math.round(start + (180 - start)*e));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId){ cancelAnimationFrame(animId); animId=null; } setAng(0); }
+render();
+</script>
+</body>
+</html>

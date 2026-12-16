@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>中心对称 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">中心对称：△ABC 绕点 O 旋转 180° 后与 △A'B'C' 重合（OA = OA'，OB = OB'，OC = OC'）</div>
+    <div class="hint">自由拖动点 A、B、C 或对称中心 O，点击「旋转 180° 演示」查看重合过程</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line id="lAA" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line id="lBB" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line id="lCC" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <polygon id="tri1" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="tri2" fill="rgba(14,165,233,0.14)" stroke="#0ea5e9" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="triRot" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" opacity="0"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">OA = OA'</div><div class="v" id="vOA">180.0</div></div>
+    <div class="stat ok"><div class="k">OB = OB'</div><div class="v" id="vOB">185.0</div></div>
+    <div class="stat ok"><div class="k">OC = OC'</div><div class="v" id="vOC">115.0</div></div>
+    <div class="stat"><div class="k">当前旋转角</div><div class="v" id="vRot">0°</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animate180()">▶ 绕点 O 旋转 180° 重合演示</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+let O = {x: 320, y: 170};
+let A = {x: 155, y: 80}, B = {x: 115, y: 235}, C = {x: 245, y: 215};
+let rotDeg = 0, animId = null, drag = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function symPt(P){ return {x: 2*O.x - P.x, y: 2*O.y - P.y}; }
+function rotAroundO(P, deg){
+  const r = deg * Math.PI / 180, dx = P.x - O.x, dy = P.y - O.y;
+  return {x: O.x + dx*Math.cos(r) - dy*Math.sin(r), y: O.y + dx*Math.sin(r) + dy*Math.cos(r)};
+}
+
+function render(){
+  const A1 = symPt(A), B1 = symPt(B), C1 = symPt(C);
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('lAA', A, A1); setL('lBB', B, B1); setL('lCC', C, C1);
+
+  document.getElementById('tri1').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('tri2').setAttribute('points', `${A1.x},${A1.y} ${B1.x},${B1.y} ${C1.x},${C1.y}`);
+
+  const tr = document.getElementById('triRot');
+  if(rotDeg > 0){
+    tr.setAttribute('opacity', '1');
+    const Ar = rotAroundO(A, rotDeg), Br = rotAroundO(B, rotDeg), Cr = rotAroundO(C, rotDeg);
+    tr.setAttribute('points', `${Ar.x},${Ar.y} ${Br.x},${Br.y} ${Cr.x},${Cr.y}`);
+  }else{
+    tr.setAttribute('opacity', '0');
+  }
+
+  document.getElementById('vOA').textContent = dist(O, A).toFixed(1);
+  document.getElementById('vOB').textContent = dist(O, B).toFixed(1);
+  document.getElementById('vOC').textContent = dist(O, C).toFixed(1);
+  document.getElementById('vRot').textContent = rotDeg + '°';
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', dx:-12, dy:-12, drag:true},
+    {k:'B', p:B, c:'#4f46e5', dx:-14, dy:16, drag:true},
+    {k:'C', p:C, c:'#4f46e5', dx:14, dy:14, drag:true},
+    {k:"A'", p:A1, c:'#0ea5e9', dx:12, dy:16, drag:false},
+    {k:"B'", p:B1, c:'#0ea5e9', dx:14, dy:-12, drag:false},
+    {k:"C'", p:C1, c:'#0ea5e9', dx:-14, dy:-10, drag:false},
+    {k:'O', p:O, c:'#ef4444', dx:0, dy:-14, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="16" fill="transparent" stroke="${n.c}" stroke-opacity="0.25" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?6.5:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function animate180(){
+  if(animId) cancelAnimationFrame(animId);
+  rotDeg = 0;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.02);
+    const e = 1 - Math.pow(1 - t, 2);
+    rotDeg = Math.round(180 * e);
+    render();
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  O = {x:320,y:170}; A = {x:155,y:80}; B = {x:115,y:235}; C = {x:245,y:215}; rotDeg = 0;
+  render();
+}
+
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-k]');
+  if(g && ['A','B','C','O'].includes(g.dataset.k)){
+    if(animId){ cancelAnimationFrame(animId); animId = null; rotDeg = 0; }
+    drag = g.dataset.k; svg.setPointerCapture(e.pointerId);
+  }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const mx = Math.max(40, Math.min(600, (e.clientX - r.left) * 640 / r.width));
+  const my = Math.max(40, Math.min(300, (e.clientY - r.top) * 340 / r.height));
+  if(drag === 'O') O = {x: Math.max(220, Math.min(420, mx)), y: Math.max(100, Math.min(240, my))};
+  if(drag === 'A') A = {x:mx, y:my};
+  if(drag === 'B') B = {x:mx, y:my};
+  if(drag === 'C') C = {x:mx, y:my};
+  render();
+});
+svg.addEventListener('pointerup', () => drag = null);
+svg.addEventListener('pointercancel', () => drag = null);
+render();
+</script>
+</body>
+</html>
