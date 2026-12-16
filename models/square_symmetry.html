@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>正方形中的对称模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形对称模型：E 在 BD 上，EM ⊥ BC，EN ⊥ CD ⇒ AE = CE = MN</div>
+    <div class="hint">沿对角线 BD 拖动点 E，观察对称性（△ABE≌△CBE）与矩形对角线相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 350">
+      <polygon id="sq" fill="rgba(99,102,241,0.04)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="rectEMCN" fill="rgba(14,165,233,0.12)" stroke="#0284c7" stroke-width="1.8"/>
+      <line id="diagBD" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="segAE" stroke="#4f46e5" stroke-width="2.5"/>
+      <line id="segCE" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5,4"/>
+      <line id="segMN" stroke="#ef4444" stroke-width="2.5"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">AE 长度</div><div class="v" id="vAE">162.0</div></div>
+    <div class="stat ok"><div class="k">CE 长度 (对称)</div><div class="v" id="vCE">162.0</div></div>
+    <div class="stat ok"><div class="k">MN 长度 (矩形)</div><div class="v" id="vMN">162.0</div></div>
+    <div class="stat"><div class="k">比例 BE / BD</div><div class="v" id="vRatio">0.62</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnCE" class="on" onclick="toggleCE()">📏 辅助线 CE（对称桥梁）</button>
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动滑动</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+// Match image269.webp: A bottom-left, B bottom-right, C top-right, D top-left
+const A = {x: 200, y: 295}, B = {x: 440, y: 295}, C = {x: 440, y: 55}, D = {x: 200, y: 55};
+let t = 0.62, showCE = true, drag = false, animId = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function render(){
+  const E = {x: D.x + t*(B.x-D.x), y: D.y + t*(B.y-D.y)};
+  const M = {x: B.x, y: E.y}; // EM ⊥ BC
+  const N = {x: E.x, y: C.y}; // EN ⊥ CD
+
+  document.getElementById('sq').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('rectEMCN').setAttribute('points', `${E.x},${E.y} ${M.x},${M.y} ${C.x},${C.y} ${N.x},${N.y}`);
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diagBD', B, D); setL('segAE', A, E); setL('segCE', C, E); setL('segMN', M, N);
+  document.getElementById('segCE').style.display = showCE ? '' : 'none';
+
+  document.getElementById('vAE').textContent = dist(A,E).toFixed(1);
+  document.getElementById('vCE').textContent = dist(C,E).toFixed(1);
+  document.getElementById('vMN').textContent = dist(M,N).toFixed(1);
+  document.getElementById('vRatio').textContent = (1 - t).toFixed(2);
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:14, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:14, dy:14, drag:false},
+    {k:'C', p:C, c:'#1e293b', dx:14, dy:-8, drag:false},
+    {k:'D', p:D, c:'#1e293b', dx:-14, dy:-8, drag:false},
+    {k:'E', p:E, c:'#ef4444', dx:-16, dy:14, drag:true},
+    {k:'M', p:M, c:'#0284c7', dx:16, dy:4, drag:false},
+    {k:'N', p:N, c:'#0284c7', dx:0, dy:-14, drag:false}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function toggleCE(){ showCE = !showCE; document.getElementById('btnCE').classList.toggle('on', showCE); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动滑动'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let a = 0;
+  const step = () => { a += 0.03; t = 0.5 + Math.sin(a) * 0.34; render(); animId = requestAnimationFrame(step); };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); t = 0.62; render(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="E"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 350 / r.height;
+  const proj = ((x-D.x)*(B.x-D.x)+(y-D.y)*(B.y-D.y)) / (Math.pow(B.x-D.x,2)+Math.pow(B.y-D.y,2));
+  t = Math.max(0.15, Math.min(0.85, proj));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

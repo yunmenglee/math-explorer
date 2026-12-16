@@ -60,6 +60,11 @@ BATCH_MAP = {
     'models/square_shared_vertex.html': '第 8 批',
     'models/back_to_back.html': '第 8 批',
     'models/pythagoras_theorem.html': '第 8 批',
+    'models/iso_right_bisector.html': '第 9 批',
+    'models/rhombus_symmetry.html': '第 9 批',
+    'models/square_symmetry.html': '第 9 批',
+    'models/center_sym_bisect_area.html': '第 9 批',
+    'models/angle_bisector_prop.html': '第 9 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>过中心对称图形对称中心的任一直线平分面积 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">过中心对称点 O 的任一直线平分面积（S₁ = S₂ = 50%）</div>
+    <div class="hint">拖动旋转把手或滑块改变直线角度 θ，观察无论转到哪都平分面积</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="half1" fill="rgba(79,70,229,0.16)"/>
+      <polygon id="half2" fill="rgba(14,165,233,0.16)"/>
+      <polygon id="para" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <line id="diag1" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <line id="diag2" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,4"/>
+      <line id="cutLine" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="7,4"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>直线倾角 θ：<strong id="angLbl">25°</strong></span>
+    <input id="angSlider" type="range" min="0" max="180" value="25" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">上半/左侧面积 S₁</div><div class="v" id="vS1">24000 (50.0%)</div></div>
+    <div class="stat ok"><div class="k">下半/右侧面积 S₂</div><div class="v" id="vS2">24000 (50.0%)</div></div>
+    <div class="stat"><div class="k">总面积</div><div class="v" id="vTot">48000</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动旋转直线</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const poly = [{x:200,y:90},{x:480,y:90},{x:420,y:250},{x:140,y:250}];
+const O = {x: 310, y: 170};
+let deg = 25, drag = false, animId = null;
+
+function clipHalf(pts, nx, ny, sign){
+  const res = [];
+  for(let i=0;i<pts.length;i++){
+    const a = pts[i], b = pts[(i+1)%pts.length];
+    const da = sign * ((a.x-O.x)*nx + (a.y-O.y)*ny);
+    const db = sign * ((b.x-O.x)*nx + (b.y-O.y)*ny);
+    if(da >= -1e-6) res.push(a);
+    if((da > 1e-6 && db < -1e-6) || (da < -1e-6 && db > 1e-6)){
+      const t = da / (da - db);
+      res.push({x: a.x + t*(b.x-a.x), y: a.y + t*(b.y-a.y)});
+    }
+  }
+  return res;
+}
+function polyArea(pts){
+  let s = 0;
+  for(let i=0;i<pts.length;i++){
+    const a = pts[i], b = pts[(i+1)%pts.length];
+    s += a.x*b.y - b.x*a.y;
+  }
+  return Math.abs(s) / 2;
+}
+
+function render(){
+  const rad = deg * Math.PI / 180;
+  const dx = Math.cos(rad), dy = Math.sin(rad);
+  const nx = -dy, ny = dx;
+
+  const h1 = clipHalf(poly, nx, ny, 1);
+  const h2 = clipHalf(poly, nx, ny, -1);
+  document.getElementById('half1').setAttribute('points', h1.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('half2').setAttribute('points', h2.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('para').setAttribute('points', poly.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diag1', poly[0], poly[2]); setL('diag2', poly[1], poly[3]);
+
+  const p1 = {x: O.x - 210*dx, y: O.y - 210*dy};
+  const p2 = {x: O.x + 210*dx, y: O.y + 210*dy};
+  setL('cutLine', p1, p2);
+
+  const s1 = polyArea(h1), s2 = polyArea(h2), tot = s1 + s2;
+  document.getElementById('angLbl').textContent = Math.round(deg) + '°';
+  document.getElementById('vS1').textContent = `${Math.round(s1)} (${(s1/tot*100).toFixed(1)}%)`;
+  document.getElementById('vS2').textContent = `${Math.round(s2)} (${(s2/tot*100).toFixed(1)}%)`;
+  document.getElementById('vTot').textContent = Math.round(tot);
+
+  const handle = {x: O.x + 150*dx, y: O.y + 150*dy};
+  document.getElementById('pts').innerHTML = `
+    <circle cx="${O.x}" cy="${O.y}" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+    <text x="${O.x+12}" y="${O.y+18}" font-size="13" font-weight="700" fill="#1e293b">O</text>
+    <g class="pt" data-k="H">
+      <circle cx="${handle.x}" cy="${handle.y}" r="18" fill="transparent" stroke="#ef4444" stroke-opacity="0.3" stroke-dasharray="3,3"/>
+      <circle cx="${handle.x}" cy="${handle.y}" r="7" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+    </g>
+  `;
+}
+
+function setAng(v){ deg = Number(v); document.getElementById('angSlider').value = Math.round(deg); render(); }
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动旋转直线'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  const step = () => { deg = (deg + 0.7) % 180; document.getElementById('angSlider').value = Math.round(deg); render(); animId = requestAnimationFrame(step); };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); setAng(25); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="H"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  const y = (e.clientY - r.top) * 340 / r.height;
+  let a = Math.atan2(y - O.y, x - O.x) * 180 / Math.PI;
+  if(a < 0) a += 180;
+  setAng(a);
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

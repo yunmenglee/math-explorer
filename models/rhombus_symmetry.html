@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>菱形中的对称模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">菱形对称模型：P 在对角线 AC 上 ⇒ △ABP ≌ △ADP，△BCP ≌ △DCP</div>
+    <div class="hint">沿对角线 AC 上下拖动点 P，观察对称两翼线段 PB = PD 恒相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 350">
+      <polygon id="triABP" fill="rgba(20,184,166,0.14)"/>
+      <polygon id="triBCP" fill="rgba(244,63,94,0.10)"/>
+      <polygon id="triDCP" fill="rgba(244,63,94,0.10)"/>
+      <polygon id="rhom" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="diagAC" stroke="#d97706" stroke-width="2.2"/>
+      <line id="diagBD" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line id="segBP" stroke="#7c3aed" stroke-width="2.4"/>
+      <line id="segDP" stroke="#7c3aed" stroke-width="2.4"/>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">BP = DP</div><div class="v" id="v1">112.0 / 112.0</div></div>
+    <div class="stat ok"><div class="k">∠ABP = ∠ADP</div><div class="v" id="v2">41.5° / 41.5°</div></div>
+    <div class="stat"><div class="k">S<sub>△ABP</sub> = S<sub>△ADP</sub></div><div class="v" id="v3">4800 / 4800</div></div>
+    <div class="stat"><div class="k">四边 AB=AD=CB=CD</div><div class="v" id="v4">175.4</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAnim" onclick="toggleAnim()">▶ 自动滑动</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const A = {x: 320, y: 35}, B = {x: 215, y: 175}, C = {x: 320, y: 315}, D = {x: 425, y: 175};
+let py = 125, drag = false, animId = null;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function area(p, q, r){ return Math.abs((p.x*(q.y-r.y)+q.x*(r.y-p.y)+r.x*(p.y-q.y))/2); }
+function ang(o, p, q){
+  const u={x:p.x-o.x,y:p.y-o.y}, v={x:q.x-o.x,y:q.y-o.y};
+  return Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)))))*180/Math.PI;
+}
+
+function render(){
+  const P = {x: 320, y: py};
+  document.getElementById('rhom').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  document.getElementById('triABP').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${P.x},${P.y}`);
+  document.getElementById('triBCP').setAttribute('points', `${B.x},${B.y} ${C.x},${C.y} ${P.x},${P.y}`);
+  document.getElementById('triDCP').setAttribute('points', `${D.x},${D.y} ${C.x},${C.y} ${P.x},${P.y}`);
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diagAC', A, C); setL('diagBD', B, D); setL('segBP', B, P); setL('segDP', D, P);
+
+  document.getElementById('v1').textContent = `${dist(B,P).toFixed(1)} / ${dist(D,P).toFixed(1)}`;
+  document.getElementById('v2').textContent = `${ang(B,A,P).toFixed(1)}° / ${ang(D,A,P).toFixed(1)}°`;
+  document.getElementById('v3').textContent = `${Math.round(area(A,B,P))} / ${Math.round(area(A,D,P))}`;
+  document.getElementById('v4').textContent = dist(A,B).toFixed(1);
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:0, dy:-14, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:-16, dy:4, drag:false},
+    {k:'C', p:C, c:'#1e293b', dx:0, dy:18, drag:false},
+    {k:'D', p:D, c:'#1e293b', dx:16, dy:4, drag:false},
+    {k:'P', p:P, c:'#ef4444', dx:16, dy:-6, drag:true}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+
+function toggleAnim(){
+  const btn = document.getElementById('btnAnim');
+  if(animId){ cancelAnimationFrame(animId); animId = null; btn.classList.remove('on'); btn.textContent = '▶ 自动滑动'; return; }
+  btn.classList.add('on'); btn.textContent = '⏸ 暂停';
+  let t = 0;
+  const step = () => { t += 0.03; py = 175 - Math.cos(t) * 100; render(); animId = requestAnimationFrame(step); };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId) toggleAnim(); py = 125; render(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="P"]')){ drag = true; if(animId) toggleAnim(); svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  py = Math.max(A.y + 25, Math.min(C.y - 25, (e.clientY - r.top) * 350 / r.height));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

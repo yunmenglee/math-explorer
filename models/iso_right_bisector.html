@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>等角直角三角形的底角平分线模型 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .pt{cursor:grab}.pt:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">等腰直角三角形底角平分线模型：AD 平分 ∠BAC ⇒ BD : DC = 1 : √2</div>
+    <div class="hint">拖动点 C 缩放等腰直角 △ABC，并可切换垂线 DE ⊥ AC 看全等证明</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <polygon id="tri" fill="rgba(79,70,229,0.06)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <line id="segAD" stroke="#4f46e5" stroke-width="2.2"/>
+      <line id="segDE" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <path id="rtB" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+      <path id="rtE" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+      <text id="lblC45" font-size="12" font-weight="700" fill="#ef4444">45°</text>
+      <text id="lblBD" font-size="12" font-weight="700" fill="#4f46e5"></text>
+      <text id="lblDC" font-size="12" font-weight="700" fill="#0284c7"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">直角边 AB = BC</div><div class="v" id="vSide">210.0</div></div>
+    <div class="stat"><div class="k">BD 长度</div><div class="v" id="vBD">87.0</div></div>
+    <div class="stat"><div class="k">DC 长度</div><div class="v" id="vDC">123.0</div></div>
+    <div class="stat ok"><div class="k">DC / BD (恒为 √2)</div><div class="v" id="vRatio">1.414</div></div>
+  </div>
+  <div class="btns">
+    <button id="btnAux" class="on" onclick="toggleAux()">📏 辅助垂线 DE ⊥ AC</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('svg');
+const B = {x: 190, y: 275};
+let len = 215, showAux = true, drag = false;
+
+function render(){
+  const A = {x: B.x, y: B.y - len};
+  const C = {x: B.x + len, y: B.y};
+  // AD bisects ∠BAC (45°) => BD = len * tan(22.5°) = len * (√2 - 1)
+  const bd = len * (Math.SQRT2 - 1);
+  const dc = len - bd;
+  const D = {x: B.x + bd, y: B.y};
+  // Foot E of D onto AC (slope of AC is 1, normal (-1,-1)/√2; dist = dc/√2 = bd)
+  const E = {x: D.x + dc/2, y: D.y - dc/2};
+
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const ad = document.getElementById('segAD');
+  ad.setAttribute('x1', A.x); ad.setAttribute('y1', A.y); ad.setAttribute('x2', D.x); ad.setAttribute('y2', D.y);
+  document.getElementById('rtB').setAttribute('d', `M ${B.x} ${B.y-12} L ${B.x+12} ${B.y-12} L ${B.x+12} ${B.y}`);
+
+  const de = document.getElementById('segDE'), rte = document.getElementById('rtE');
+  de.style.display = showAux ? '' : 'none';
+  rte.style.display = showAux ? '' : 'none';
+  de.setAttribute('x1', D.x); de.setAttribute('y1', D.y); de.setAttribute('x2', E.x); de.setAttribute('y2', E.y);
+  const s = 9;
+  rte.setAttribute('d', `M ${E.x-s} ${E.y-s} L ${E.x} ${E.y-2*s} L ${E.x+s} ${E.y-s}`);
+
+  document.getElementById('lblC45').setAttribute('x', C.x - 42);
+  document.getElementById('lblC45').setAttribute('y', C.y - 8);
+  const lbd = document.getElementById('lblBD'), ldc = document.getElementById('lblDC');
+  lbd.setAttribute('x', (B.x + D.x)/2 - 4); lbd.setAttribute('y', B.y + 18); lbd.textContent = '1';
+  ldc.setAttribute('x', (D.x + C.x)/2 - 6); ldc.setAttribute('y', B.y + 18); ldc.textContent = '√2';
+
+  document.getElementById('vSide').textContent = len.toFixed(1);
+  document.getElementById('vBD').textContent = bd.toFixed(1);
+  document.getElementById('vDC').textContent = dc.toFixed(1);
+  document.getElementById('vRatio').textContent = (dc / bd).toFixed(3);
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:0, dy:-14, drag:false},
+    {k:'B', p:B, c:'#1e293b', dx:-16, dy:14, drag:false},
+    {k:'C', p:C, c:'#ef4444', dx:16, dy:14, drag:true},
+    {k:'D', p:D, c:'#4f46e5', dx:0, dy:30, drag:false},
+    ...(showAux ? [{k:'E', p:E, c:'#ef4444', dx:14, dy:-10, drag:false}] : [])
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <g class="${n.drag?'pt':''}" data-k="${n.k}">
+      ${n.drag?`<circle cx="${n.p.x}" cy="${n.p.y}" r="18" fill="transparent" stroke="${n.c}" stroke-opacity="0.28" stroke-dasharray="3,3"/>`:''}
+      <circle cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+      <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+    </g>
+  `).join('');
+}
+function toggleAux(){ showAux = !showAux; document.getElementById('btnAux').classList.toggle('on', showAux); render(); }
+function resetState(){ len = 215; render(); }
+
+svg.addEventListener('pointerdown', e => { if(e.target.closest('[data-k="C"]')){ drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 640 / r.width;
+  len = Math.max(120, Math.min(245, x - B.x));
+  render();
+});
+svg.addEventListener('pointerup', () => drag = false);
+svg.addEventListener('pointercancel', () => drag = false);
+render();
+</script>
+</body>
+</html>

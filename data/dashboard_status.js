@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 12:04:59",
+  "generated_at": "2026-12-16 12:07:28",
   "git": {
-    "local_head": "a32e714",
-    "local_head_full": "a32e71449745f571c3ca22d4cffa5782bbf1d9b5",
-    "origin_head": "a32e714",
-    "origin_head_full": "a32e71449745f571c3ca22d4cffa5782bbf1d9b5",
+    "local_head": "e620370",
+    "local_head_full": "e620370e2038cf16d80eaa5093d603bbdcfbce92",
+    "origin_head": "e620370",
+    "origin_head_full": "e620370e2038cf16d80eaa5093d603bbdcfbce92",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 43,
+    "generated_models": 48,
     "pushed_models": 43,
-    "pending_push_models": 0,
-    "candidate_models": 95,
+    "pending_push_models": 5,
+    "candidate_models": 90,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -31,6 +31,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "给定两定点、一动点、一定线的组合，动点在定线上，求两定点跟动点的距离之和最小"
+    },
+    {
+      "title": "角平分线的性质",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "",
+      "model": "models/angle_bisector_prop.html",
+      "batch": "第 9 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "角平分线的性质：角的平分线上的点到角的两边的距离相等；"
     },
     {
       "title": "勾股定理",
@@ -321,6 +333,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "两个直角三角形有公共边，或有一组边相等，即可用双勾股列方程求线段"
     },
     {
+      "title": "等角直角三角形的底角平分线模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "直角三角形",
+      "c3": "勾股定理及其运用",
+      "model": "models/iso_right_bisector.html",
+      "batch": "第 9 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "等腰直角三角形的底角的角平分线分直角边两线段的比为１：√2"
+    },
+    {
       "title": "等腰直角三角形中的半角模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -393,6 +417,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "图形沿某条直线折叠，\n1折叠后与折叠前的两部分是对称的；\n2.折叠前后两个图形全等，对应边相等、对应角相等；\n3.设边长，找直角三角形勾股定理列方程"
     },
     {
+      "title": "菱形中的对称模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "菱形",
+      "model": "models/rhombus_symmetry.html",
+      "batch": "第 9 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "菱形对角形上的点与相邻两边构成的两个三角形全等"
+    },
+    {
       "title": "菱形中的将军饮马",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -417,6 +453,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "正方形中出现三垂直k型图形时，构成的三角形相似"
     },
     {
+      "title": "正方形中的对称模型",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/square_symmetry.html",
+      "batch": "第 9 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "正方形对角线上一点与两侧的邻边围成的两个三角形全等"
+    },
+    {
       "title": "正方形的共顶点模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -427,6 +475,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "正方形共顶点模型（手拉手模型），必出现两个三角形全等，且手拉手后两个条线段的夹角=90°"
+    },
+    {
+      "title": "过中心对称图形对称中心的任一直线平分面积",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/center_sym_bisect_area.html",
+      "batch": "第 9 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "过平行四边形中心对称点的真线将平行四边形的面积平分"
     },
     {
       "title": "定点定长求最值",
@@ -609,18 +669,6 @@ window.__DASHBOARD_STATUS__ = {
       "generated": false,
       "push_state": "todo",
       "desc": "三角形全等：全等三角形的对应边、对应角相等"
-    },
-    {
-      "title": "角平分线的性质",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "角平分线的性质：角的平分线上的点到角的两边的距离相等；"
     },
     {
       "title": "角平分线的判定",
@@ -1391,18 +1439,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "等腰直角三角形斜边上的一点与直角顶点连接，得到的三条线段满足平方式"
     },
     {
-      "title": "等角直角三角形的底角平分线模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "直角三角形",
-      "c3": "勾股定理及其运用",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "等腰直角三角形的底角的角平分线分直角边两线段的比为１：√2"
-    },
-    {
       "title": "平行四边形中两条对角线相关的全等",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1475,18 +1511,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "菱形的面积等于对角线乘积的一半"
     },
     {
-      "title": "菱形中的对称模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "菱形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "菱形对角形上的点与相邻两边构成的两个三角形全等"
-    },
-    {
       "title": "菱形中将军饮马+垂线段最短求最值",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1511,18 +1535,6 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "正方形内两组对边上的点构成的两条线段互相垂直时，这两条线段相等"
     },
     {
-      "title": "正方形中的对称模型",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "正方形对角线上一点与两侧的邻边围成的两个三角形全等"
-    },
-    {
       "title": "过正方形对称中心的重叠面积",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1533,18 +1545,6 @@ window.__DASHBOARD_STATUS__ = {
       "generated": false,
       "push_state": "todo",
       "desc": "一个正方形的顶点在另一个正方形的对称中心，两个正方形重叠的面积=被过对称中心正方形面积的四分之一。"
-    },
-    {
-      "title": "过中心对称图形对称中心的任一直线平分面积",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "过平行四边形中心对称点的真线将平行四边形的面积平分"
     },
     {
       "title": "两对称中心连线平分面积",
@@ -1719,6 +1719,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "e620370",
+      "date": "2026-12-16 12:04:59 +0800",
+      "message": "chore: sync dashboard status after batch 7-8 push",
+      "pushed": true
+    },
+    {
       "hash": "a32e714",
       "date": "2026-12-16 12:04:55 +0800",
       "message": "feat: add batch 8 geometry models (1:1 aligned with reference diagrams)",
@@ -1800,12 +1806,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "230f04a",
       "date": "2026-12-16 11:11:24 +0800",
       "message": "data: 两对称中心连线平分面积 换白底配图(image273_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "f6995a9",
-      "date": "2026-12-16 11:09:14 +0800",
-      "message": "chore: sync dashboard status after batch 6 push",
       "pushed": true
     }
   ],
