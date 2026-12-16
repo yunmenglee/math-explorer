@@ -1,11 +1,11 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 11:19:28",
+  "generated_at": "2026-12-16 11:35:46",
   "git": {
-    "local_head": "8734842",
-    "local_head_full": "8734842de735a152c18c212281852b32235fb2c1",
-    "origin_head": "f6995a9",
-    "origin_head_full": "f6995a996ac4a1f9b18f7774005213c77c8f28d4",
-    "ahead_count": 1,
+    "local_head": "c5a263b",
+    "local_head_full": "c5a263b7e8a3233edc65c5eed525243f768d5200",
+    "origin_head": "c5a263b",
+    "origin_head_full": "c5a263b7e8a3233edc65c5eed525243f768d5200",
+    "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 6 批 5 个初中几何模型推送成功"
   },
@@ -17,7 +17,7 @@ window.__DASHBOARD_STATUS__ = {
     "candidate_models": 105,
     "empty_shell": 742,
     "todo_entries": 577,
-    "empty_desc": 760
+    "empty_desc": 759
   },
   "models": [
     {
@@ -402,7 +402,7 @@ window.__DASHBOARD_STATUS__ = {
       "batch": "第 6 批",
       "generated": true,
       "push_state": "pushed",
-      "desc": ""
+      "desc": "两个三角形等高时，它们的面积之比等于对应的底边之比：BD/CD = S△ABD/S△ACD，AE/ED = S△ACE/S△CDE。"
     },
     {
       "title": "塞瓦定理",
@@ -1713,10 +1713,34 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
-      "hash": "8734842",
-      "date": "2026-12-16 11:14:50 +0800",
+      "hash": "c5a263b",
+      "date": "2026-12-16 11:35:42 +0800",
+      "message": "fix: align remaining batch 6 models 1:1 with reference diagrams and labels",
+      "pushed": true
+    },
+    {
+      "hash": "815a8b2",
+      "date": "2026-12-16 11:35:42 +0800",
       "message": "fix: align parallel_pencil diagram and labels (A,B,C,D,E,M) with reference",
-      "pushed": false
+      "pushed": true
+    },
+    {
+      "hash": "7bebdbe",
+      "date": "2026-12-16 11:29:44 +0800",
+      "message": "data: 补全「三角形等高模型」描述",
+      "pushed": true
+    },
+    {
+      "hash": "3a47533",
+      "date": "2026-12-16 11:28:01 +0800",
+      "message": "data: 三角形等高模型 换白底配图(image108_v2)",
+      "pushed": true
+    },
+    {
+      "hash": "230f04a",
+      "date": "2026-12-16 11:11:24 +0800",
+      "message": "data: 两对称中心连线平分面积 换白底配图(image273_v2)",
+      "pushed": true
     },
     {
       "hash": "f6995a9",
@@ -1777,30 +1801,6 @@ window.__DASHBOARD_STATUS__ = {
       "date": "2026-12-15 19:03:50 +0800",
       "message": "feat: add online project dashboard, adjudication center, and personal workbench",
       "pushed": true
-    },
-    {
-      "hash": "eef1fb0",
-      "date": "2026-12-15 18:57:00 +0800",
-      "message": "feat: add 5 more interactive junior high geometry models (batch 5)",
-      "pushed": true
-    },
-    {
-      "hash": "8a21bfb",
-      "date": "2026-12-15 18:57:00 +0800",
-      "message": "feat: add 5 more interactive junior high geometry models (batch 4)",
-      "pushed": true
-    },
-    {
-      "hash": "f31ce2b",
-      "date": "2026-12-15 18:54:09 +0800",
-      "message": "data: 60°对角顶点连线分菱形为等腰三角形 换白底配图(image262_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "6e9406a",
-      "date": "2026-12-15 18:47:45 +0800",
-      "message": "data: 菱形中的将军饮马 换白底配图(image265_v2)",
-      "pushed": true
     }
   ],
   "adjudications": [
@@ -1842,7 +1842,7 @@ window.__DASHBOARD_STATUS__ = {
     },
     {
       "label": "空描述条目",
-      "count": 760,
+      "count": 759,
       "note": "d 字段为空，待补充文字讲解"
     },
     {
