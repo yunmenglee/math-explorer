@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>正方形的性质：邻边垂直 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形的性质：相邻两边互相垂直（AB ⊥ BC，BC ⊥ CD，CD ⊥ DA，DA ⊥ AB）</div>
+    <div class="hint">缩放或旋转正方形 ABCD，观察四个内角始终保持 90° 直角关系</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="sq" fill="rgba(79,70,229,0.1)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <g id="rts"></g>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>边长：<strong id="lenLbl">170</strong></span><input id="lenSlider" type="range" min="90" max="205" value="170" oninput="setLen(this.value)"></div>
+    <div class="ctrl-item"><span>旋转角：<strong id="rotLbl">0°</strong></span><input id="rotSlider" type="range" min="-45" max="45" value="0" oninput="setRot(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">AB ⊥ BC (∠B)</div><div class="v">90.0°</div></div>
+    <div class="stat ok"><div class="k">BC ⊥ CD (∠C)</div><div class="v">90.0°</div></div>
+    <div class="stat ok"><div class="k">CD ⊥ DA (∠D)</div><div class="v">90.0°</div></div>
+    <div class="stat ok"><div class="k">DA ⊥ AB (∠A)</div><div class="v">90.0°</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 165};
+let side = 170, rot = 0;
+
+function render(){
+  const r = side / Math.SQRT2;
+  const baseAngles = [-135, -45, 45, 135];
+  const pts = baseAngles.map(a => {
+    const rad = (a + rot) * Math.PI / 180;
+    return {x: O.x + r*Math.cos(rad), y: O.y + r*Math.sin(rad)};
+  });
+  const [A, B, C, D] = pts;
+  document.getElementById('sq').setAttribute('points', pts.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const s = 12;
+  let rtHtml = '';
+  for(let i=0;i<4;i++){
+    const P = pts[i], prev = pts[(i+3)%4], next = pts[(i+1)%4];
+    const u1 = {x:(prev.x-P.x)/side*s, y:(prev.y-P.y)/side*s};
+    const u2 = {x:(next.x-P.x)/side*s, y:(next.y-P.y)/side*s};
+    rtHtml += `<path d="M ${P.x+u1.x} ${P.y+u1.y} L ${P.x+u1.x+u2.x} ${P.y+u1.y+u2.y} L ${P.x+u2.x} ${P.y+u2.y}" fill="none" stroke="#ef4444" stroke-width="1.8"/>`;
+  }
+  document.getElementById('rts').innerHTML = rtHtml;
+
+  const names = ['A','B','C','D'];
+  document.getElementById('pts').innerHTML = pts.map((p, i) => {
+    const ux = (p.x - O.x)/r, uy = (p.y - O.y)/r;
+    return `
+      <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+      <text x="${p.x+ux*18}" y="${p.y+uy*18+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">${names[i]}</text>
+    `;
+  }).join('');
+
+  document.getElementById('lenLbl').textContent = side;
+  document.getElementById('rotLbl').textContent = rot + '°';
+}
+function setLen(v){ side = Number(v); document.getElementById('lenSlider').value = v; render(); }
+function setRot(v){ rot = Number(v); document.getElementById('rotSlider').value = v; render(); }
+function resetState(){ setLen(170); setRot(0); }
+render();
+</script>
+</body>
+</html>

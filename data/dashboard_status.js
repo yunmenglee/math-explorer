@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 15:41:15",
+  "generated_at": "2026-12-16 16:35:08",
   "git": {
-    "local_head": "44692e8",
-    "local_head_full": "44692e82abf2149d0340b6a67f97b24192b7b102",
-    "origin_head": "44692e8",
-    "origin_head_full": "44692e82abf2149d0340b6a67f97b24192b7b102",
+    "local_head": "ee59804",
+    "local_head_full": "ee59804e712a9f16af45cee0ce93f04af7fbe1f4",
+    "origin_head": "ee59804",
+    "origin_head_full": "ee59804e712a9f16af45cee0ce93f04af7fbe1f4",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 69,
-    "pushed_models": 63,
-    "pending_push_models": 6,
-    "candidate_models": 70,
+    "generated_models": 74,
+    "pushed_models": 69,
+    "pending_push_models": 5,
+    "candidate_models": 65,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -29,7 +29,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/axial_symmetry_prop.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对应点到对称轴的距离都相等"
     },
     {
@@ -257,7 +257,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/axial_symmetry_prop.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对称轴垂直平分连结两个对称点的线段"
     },
     {
@@ -269,7 +269,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/congruent_figures_prop.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": ""
     },
     {
@@ -281,7 +281,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallelogram_symmetry.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行四边形是中心对称图形，对角线的交点是对称中心"
     },
     {
@@ -293,7 +293,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rectangle_symmetry.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "3.矩形既是轴对称图形，也是中心对称图形"
     },
     {
@@ -305,8 +305,68 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rhombus_symmetry_prop.html",
       "batch": "第 13 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "3.菱形是轴对称图形，也是中心对称图形"
+    },
+    {
+      "title": "菱形的判定：对角线互相垂直的平行四边形是菱形",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/rhombus_judge_perp_diag.html",
+      "batch": "第 14 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对角线互相垂直的平行四边形是菱形"
+    },
+    {
+      "title": "正方形的性质：邻边垂直",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/square_adj_perp.html",
+      "batch": "第 14 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "正方形相邻两边互相垂直"
+    },
+    {
+      "title": "正方形的性质：对称性",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/square_symmetry_prop.html",
+      "batch": "第 14 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "4.对称性：既是中心对称图形，又是轴对称图形"
+    },
+    {
+      "title": "对角线垂直的矩形是正方形",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "",
+      "model": "models/square_judge_perp_diag_rect.html",
+      "batch": "第 14 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对角线垂直的矩形是正方形"
+    },
+    {
+      "title": "圆的定义：旋转轨迹",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "圆",
+      "c3": "",
+      "model": "models/circle_def_rotation.html",
+      "batch": "第 14 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "在同一平面内，线段绕它固定的一个端点旋转一周，另\n\n一端点所经过的封闭曲线叫做圆"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -850,66 +910,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "菱形的判定：对角线互相垂直的平行四边形是菱形",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对角线互相垂直的平行四边形是菱形"
-    },
-    {
-      "title": "正方形的性质：邻边垂直",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "正方形相邻两边互相垂直"
-    },
-    {
-      "title": "正方形的性质：对称性",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "4.对称性：既是中心对称图形，又是轴对称图形"
-    },
-    {
-      "title": "对角线垂直的矩形是正方形",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对角线垂直的矩形是正方形"
-    },
-    {
-      "title": "圆的定义：旋转轨迹",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "圆",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "在同一平面内，线段绕它固定的一个端点旋转一周，另\n\n一端点所经过的封闭曲线叫做圆"
-    },
     {
       "title": "圆切线推论2：经过切点且垂直于切线的直线，必过圆心",
       "stage": "初中",
@@ -1731,6 +1731,18 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "ee59804",
+      "date": "2026-12-16 16:13:31 +0800",
+      "message": "fix: widen default rectangle aspect ratio in rectangle_symmetry",
+      "pushed": true
+    },
+    {
+      "hash": "b73331b",
+      "date": "2026-12-16 15:41:15 +0800",
+      "message": "feat: add batch 13 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "44692e8",
       "date": "2026-12-16 15:34:50 +0800",
       "message": "feat: add batch 12 geometry models",
@@ -1806,18 +1818,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "f4e4579",
       "date": "2026-12-16 12:03:37 +0800",
       "message": "feat: add batch 7 geometry models (1:1 aligned with reference diagrams)",
-      "pushed": true
-    },
-    {
-      "hash": "3b219b6",
-      "date": "2026-12-16 11:58:32 +0800",
-      "message": "data: 过圆内一点的最短弦 换白底配图(image279_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "992db19",
-      "date": "2026-12-16 11:57:03 +0800",
-      "message": "data: 线圆最值 换白底配图(image278_v2)",
       "pushed": true
     }
   ],

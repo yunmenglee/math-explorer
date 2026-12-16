@@ -85,6 +85,11 @@ BATCH_MAP = {
     'models/parallelogram_symmetry.html': '第 13 批',
     'models/rectangle_symmetry.html': '第 13 批',
     'models/rhombus_symmetry_prop.html': '第 13 批',
+    'models/rhombus_judge_perp_diag.html': '第 14 批',
+    'models/square_adj_perp.html': '第 14 批',
+    'models/square_symmetry_prop.html': '第 14 批',
+    'models/square_judge_perp_diag_rect.html': '第 14 批',
+    'models/circle_def_rotation.html': '第 14 批',
 }
 
 MODEL_KEYWORDS = (

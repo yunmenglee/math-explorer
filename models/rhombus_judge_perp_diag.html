@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>菱形的判定：对角线互相垂直的平行四边形 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">菱形的判定：对角线互相垂直（AC ⊥ BD）的平行四边形是菱形</div>
+    <div class="hint">调节对角线 BD 与 AC 的夹角，观察当夹角为 90° 时，四条边 AB=BC=CD=DA 相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly" fill="rgba(79,70,229,0.12)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <line id="diagAC" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="diagBD" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <path id="rtO" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <path id="arcO" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.5"/>
+      <text id="badge" x="320" y="30" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>对角线夹角 ∠AOB：<strong id="angLbl">68°</strong></span>
+    <input id="angSlider" type="range" min="45" max="135" value="68" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AB = CD</div><div class="v" id="vAB">0</div></div>
+    <div class="stat"><div class="k">BC = DA</div><div class="v" id="vBC">0</div></div>
+    <div class="stat"><div class="k">对角线夹角</div><div class="v" id="vAng">68°</div></div>
+    <div class="stat warn" id="stBox"><div class="k">图形判定</div><div class="v" id="vType">一般平行四边形</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setAng(90)">✨ 一键垂直 (90°)</button>
+    <button onclick="setAng(68)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 175}, rAC = 165, rBD = 110;
+let angDeg = 68;
+
+function dist(p, q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function render(){
+  const rad = angDeg * Math.PI / 180;
+  // AC horizontal, BD rotated by rad from OC (right)
+  const A = {x: O.x - rAC, y: O.y}, C = {x: O.x + rAC, y: O.y};
+  const B = {x: O.x + rBD*Math.cos(rad), y: O.y - rBD*Math.sin(rad)};
+  const D = {x: O.x - rBD*Math.cos(rad), y: O.y + rBD*Math.sin(rad)};
+
+  const isPerp = Math.abs(angDeg - 90) <= 1;
+  const poly = document.getElementById('poly');
+  poly.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+  poly.setAttribute('stroke', isPerp ? '#059669' : '#1e293b');
+  poly.setAttribute('fill', isPerp ? 'rgba(16,185,129,0.16)' : 'rgba(79,70,229,0.1)');
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diagAC', A, C); setL('diagBD', B, D);
+
+  const rt = document.getElementById('rtO'), arc = document.getElementById('arcO');
+  if(isPerp){
+    rt.style.display = ''; arc.style.display = 'none';
+    rt.setAttribute('d', `M ${O.x-12} ${O.y} L ${O.x-12} ${O.y-12} L ${O.x} ${O.y-12}`);
+  }else{
+    rt.style.display = 'none'; arc.style.display = '';
+    const r = 24;
+    arc.setAttribute('d', `M ${O.x} ${O.y} L ${O.x-r} ${O.y} A ${r} ${r} 0 0 1 ${O.x+r*Math.cos(rad)} ${O.y-r*Math.sin(rad)} Z`);
+  }
+
+  const ab = dist(A,B), bc = dist(B,C);
+  document.getElementById('angLbl').textContent = angDeg + '°';
+  document.getElementById('vAB').textContent = ab.toFixed(1);
+  document.getElementById('vBC').textContent = bc.toFixed(1);
+  document.getElementById('vAng').textContent = angDeg + '°';
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (isPerp ? 'ok' : 'warn');
+  document.getElementById('vType').textContent = isPerp ? '菱形 ✓ (四边相等)' : '一般平行四边形';
+
+  const badge = document.getElementById('badge');
+  badge.textContent = isPerp ? '✓ AC ⊥ BD ⇒ 四边相等，平行四边形 ABCD 是菱形！' : '当 ∠AOB ≠ 90° 时，AB ≠ BC，只是普通平行四边形';
+  badge.setAttribute('fill', isPerp ? '#059669' : '#ea580c');
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-16, dy:5},
+    {k:'B', p:B, c:'#0ea5e9', dx:8, dy:-14},
+    {k:'C', p:C, c:'#1e293b', dx:16, dy:5},
+    {k:'D', p:D, c:'#0ea5e9', dx:-8, dy:20},
+    {k:'O', p:O, c:'#4f46e5', dx:12, dy:16}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle cx="${n.p.x}" cy="${n.p.y}" r="4.5" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+}
+
+function setAng(v){
+  let val = Number(v);
+  if(Math.abs(val - 90) <= 2) val = 90;
+  angDeg = val;
+  document.getElementById('angSlider').value = val;
+  render();
+}
+render();
+</script>
+</body>
+</html>

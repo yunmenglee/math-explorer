@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>正方形的性质：对称性 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形的对称性：4 条对称轴（2 条中线 + 2 条对角线）且是中心对称图形</div>
+    <div class="hint">点击下方按钮，分别演示沿 4 条对称轴对折与绕对称中心 O 旋转 180°</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <rect id="ghost" x="225" y="80" width="190" height="190" fill="rgba(148,163,184,0.08)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <polygon id="animPoly" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="320" y1="45" x2="320" y2="305" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line x1="190" y1="175" x2="450" y2="175" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line x1="205" y1="60" x2="435" y2="290" stroke="#0ea5e9" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <line x1="435" y1="60" x2="205" y2="290" stroke="#0ea5e9" stroke-width="1.6" stroke-dasharray="5,4"/>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">正方形共有 4 条对称轴（红：对边中线，蓝：对角线）及 1 个对称中心 O</text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">轴对称</div><div class="v">4 条对称轴</div></div>
+    <div class="stat ok"><div class="k">中心对称</div><div class="v">中心 O（交点）</div></div>
+    <div class="stat"><div class="k">最小旋转重合角</div><div class="v">90°（4 阶旋转）</div></div>
+    <div class="stat"><div class="k">当前演示</div><div class="v" id="vMode">静止展示</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="runDemo('v')">📐 沿竖轴 l₁ 对折</button>
+    <button onclick="runDemo('h')">📐 沿横轴 l₂ 对折</button>
+    <button onclick="runDemo('d1')">📐 沿对角线 AC 对折</button>
+    <button onclick="runDemo('d2')">📐 沿对角线 BD 对折</button>
+    <button onclick="runDemo('rot')">🔄 绕中心 O 旋转 180°</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 175}, h = 95;
+const A = {x: O.x-h, y: O.y-h}, B = {x: O.x+h, y: O.y-h}, C = {x: O.x+h, y: O.y+h}, D = {x: O.x-h, y: O.y+h};
+let animId = null, demoMode = null, prog = 0;
+
+function render(){
+  let pts = [A, B, C, D];
+  if(demoMode === 'v'){
+    const fx = Math.cos(Math.PI * prog);
+    pts = [{x:O.x-h*fx, y:A.y}, {x:O.x, y:A.y}, {x:O.x, y:D.y}, {x:O.x-h*fx, y:D.y}];
+  }else if(demoMode === 'h'){
+    const fy = Math.cos(Math.PI * prog);
+    pts = [{x:A.x, y:O.y-h*fy}, {x:B.x, y:O.y-h*fy}, {x:B.x, y:O.y}, {x:A.x, y:O.y}];
+  }else if(demoMode === 'd1'){
+    // Reflect B across AC (y - O.y = x - O.x)
+    const f = Math.cos(Math.PI * prog);
+    const mid = {x:O.x, y:O.y};
+    pts = [A, {x: mid.x + (B.x-mid.x)*f, y: mid.y + (B.y-mid.y)*f}, C];
+  }else if(demoMode === 'd2'){
+    const f = Math.cos(Math.PI * prog);
+    const mid = {x:O.x, y:O.y};
+    pts = [B, {x: mid.x + (A.x-mid.x)*f, y: mid.y + (A.y-mid.y)*f}, D];
+  }else if(demoMode === 'rot'){
+    const r = Math.PI * prog;
+    pts = [A, B, C, D].map(p => {
+      const dx=p.x-O.x, dy=p.y-O.y;
+      return {x: O.x+dx*Math.cos(r)-dy*Math.sin(r), y: O.y+dx*Math.sin(r)+dy*Math.cos(r)};
+    });
+  }
+  const ap = document.getElementById('animPoly');
+  ap.setAttribute('points', pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+  const done = demoMode && prog === 1;
+  ap.setAttribute('stroke', done ? '#059669' : '#4f46e5');
+  ap.setAttribute('fill', done ? 'rgba(16,185,129,0.22)' : 'rgba(79,70,229,0.16)');
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:-10},
+    {k:'B', p:B, c:'#1e293b', dx:14, dy:-10},
+    {k:'C', p:C, c:'#1e293b', dx:14, dy:16},
+    {k:'D', p:D, c:'#1e293b', dx:-14, dy:16},
+    {k:'O', p:O, c:'#4f46e5', dx:14, dy:-10}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle cx="${n.p.x}" cy="${n.p.y}" r="4.5" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('') + `<text x="330" y="54" font-size="12" font-weight="700" fill="#ef4444">l₁</text><text x="458" y="179" font-size="12" font-weight="700" fill="#ef4444">l₂</text>`;
+}
+
+function runDemo(m){
+  if(animId) cancelAnimationFrame(animId);
+  demoMode = m; prog = 0;
+  const names = {v:'沿竖轴 l₁ 对折', h:'沿横轴 l₂ 对折', d1:'沿对角线 AC 对折', d2:'沿对角线 BD 对折', rot:'绕中心 O 旋转 180°'};
+  document.getElementById('vMode').textContent = names[m];
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.03);
+    prog = 1 - Math.pow(1 - t, 3);
+    render();
+    if(t < 1) animId = requestAnimationFrame(step);
+    else { animId = null; document.getElementById('badge').textContent = `✓ ${names[m]}后完全重合！`; document.getElementById('badge').setAttribute('fill','#059669'); }
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; }
+  demoMode = null; prog = 0;
+  document.getElementById('vMode').textContent = '静止展示';
+  document.getElementById('badge').textContent = '正方形共有 4 条对称轴（红：对边中线，蓝：对角线）及 1 个对称中心 O';
+  document.getElementById('badge').setAttribute('fill', '#64748b');
+  render();
+}
+render();
+</script>
+</body>
+</html>

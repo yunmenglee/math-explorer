@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>圆的定义：旋转轨迹 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">圆的定义：线段 OA 绕固定端点 O 旋转一周，另一端点 A 所形成的图形叫做圆</div>
+    <div class="hint">拖动旋转角度或点击「旋转一周画圆」，感受“定点 O 为圆心，定长 OA 为半径”</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <circle id="guideCircle" cx="320" cy="175" r="115" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <path id="trail" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+      <line id="segOA0" x1="320" y1="175" x2="435" y2="175" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,4"/>
+      <line id="segOA" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="320" cy="175" r="5" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+      <text x="304" y="180" font-size="13" font-weight="700" fill="#1e293b">O</text>
+      <circle id="ptA" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+      <text id="lblA" font-size="13" font-weight="700" fill="#ef4444">A</text>
+      <text id="lblR" font-size="12" font-weight="700" fill="#ef4444"></text>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>旋转角度：<strong id="angLbl">240°</strong></span><input id="angSlider" type="range" min="0" max="360" value="240" oninput="setAng(this.value)"></div>
+    <div class="ctrl-item"><span>半径 r = OA：<strong id="radLbl">115</strong></span><input id="radSlider" type="range" min="55" max="135" value="115" oninput="setRad(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">圆心</div><div class="v">定点 O</div></div>
+    <div class="stat"><div class="k">半径 r = OA</div><div class="v" id="vR">115.0</div></div>
+    <div class="stat"><div class="k">已旋转角度</div><div class="v" id="vAng">240°</div></div>
+    <div class="stat ok" id="stBox"><div class="k">轨迹状态</div><div class="v" id="vState">形成圆弧 (67%)</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animateFull()">▶ 旋转一周画圆 (0° → 360°)</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 175};
+let ang = 240, rad = 115, animId = null;
+
+function render(){
+  document.getElementById('guideCircle').setAttribute('r', rad);
+  document.getElementById('segOA0').setAttribute('x2', O.x + rad);
+
+  const th = -ang * Math.PI / 180;
+  const A = {x: O.x + rad*Math.cos(th), y: O.y + rad*Math.sin(th)};
+  const seg = document.getElementById('segOA');
+  seg.setAttribute('x1', O.x); seg.setAttribute('y1', O.y); seg.setAttribute('x2', A.x); seg.setAttribute('y2', A.y);
+
+  const tr = document.getElementById('trail');
+  if(ang >= 360){
+    tr.setAttribute('d', `M ${O.x+rad} ${O.y} A ${rad} ${rad} 0 1 0 ${O.x-rad} ${O.y} A ${rad} ${rad} 0 1 0 ${O.x+rad} ${O.y} Z`);
+    tr.setAttribute('stroke', '#059669');
+  }else if(ang <= 0){
+    tr.setAttribute('d', '');
+  }else{
+    const la = ang > 180 ? 1 : 0;
+    tr.setAttribute('d', `M ${O.x+rad} ${O.y} A ${rad} ${rad} 0 ${la} 0 ${A.x} ${A.y}`);
+    tr.setAttribute('stroke', '#4f46e5');
+  }
+
+  document.getElementById('ptA').setAttribute('cx', A.x);
+  document.getElementById('ptA').setAttribute('cy', A.y);
+  document.getElementById('lblA').setAttribute('x', O.x + (rad+18)*Math.cos(th) - 4);
+  document.getElementById('lblA').setAttribute('y', O.y + (rad+18)*Math.sin(th) + 4);
+
+  const lr = document.getElementById('lblR');
+  lr.setAttribute('x', (O.x+A.x)/2 + 6);
+  lr.setAttribute('y', (O.y+A.y)/2 - 6);
+  lr.textContent = `r=${rad}`;
+
+  const full = ang === 360;
+  const badge = document.getElementById('badge');
+  badge.textContent = full ? '✓ 线段 OA 旋转一周 (360°)，轨迹封闭形成以 O 为圆心、r 为半径的圆！' : `正在以 O 为圆心、OA=${rad} 为半径旋转画圆...`;
+  badge.setAttribute('fill', full ? '#059669' : '#64748b');
+
+  document.getElementById('angLbl').textContent = ang + '°';
+  document.getElementById('radLbl').textContent = rad;
+  document.getElementById('vR').textContent = rad.toFixed(1);
+  document.getElementById('vAng').textContent = ang + '°';
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (full ? 'ok' : '');
+  document.getElementById('vState').textContent = full ? '完整圆形 ✓ (100%)' : `形成圆弧 (${Math.round(ang/360*100)}%)`;
+}
+
+function setAng(v){ ang = Number(v); document.getElementById('angSlider').value = ang; render(); }
+function setRad(v){ rad = Number(v); document.getElementById('radSlider').value = rad; render(); }
+function animateFull(){
+  if(animId) cancelAnimationFrame(animId);
+  ang = 0;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.015);
+    setAng(Math.round(360 * t));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId){ cancelAnimationFrame(animId); animId = null; } setRad(115); setAng(240); }
+render();
+</script>
+</body>
+</html>

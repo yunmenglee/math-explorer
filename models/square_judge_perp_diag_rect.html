@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>对角线垂直的矩形是正方形 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:15px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">正方形的判定：对角线互相垂直（AC ⊥ BD）的矩形是正方形</div>
+    <div class="hint">调节矩形宽度，观察当对角线夹角 ∠AOB 变为 90° 时，矩形邻边相等成为正方形</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <rect id="rect" fill="rgba(79,70,229,0.1)" stroke="#1e293b" stroke-width="2.5"/>
+      <line id="diagAC" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="diagBD" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <path id="rtO" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <path id="arcO" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.5"/>
+      <text id="badge" x="320" y="30" text-anchor="middle" font-size="13" font-weight="700"></text>
+      <g id="pts"></g>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>矩形宽度 AB（高 BC = 180）：<strong id="wLbl">320</strong></span>
+    <input id="wSlider" type="range" min="110" max="400" value="320" oninput="setW(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">宽 AB / 高 BC</div><div class="v" id="vDim">320 / 180</div></div>
+    <div class="stat"><div class="k">对角线 AC = BD</div><div class="v" id="vDiag">367.2</div></div>
+    <div class="stat"><div class="k">对角线夹角 ∠AOB</div><div class="v" id="vAng">58.7°</div></div>
+    <div class="stat warn" id="stBox"><div class="k">图形判定</div><div class="v" id="vType">一般矩形</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setW(180)">✨ 一键使 AC ⊥ BD (90°)</button>
+    <button onclick="setW(320)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x: 320, y: 175}, h = 180;
+let w = 320;
+
+function render(){
+  const hw = w/2, hh = h/2;
+  const A = {x: O.x-hw, y: O.y-hh}, B = {x: O.x+hw, y: O.y-hh}, C = {x: O.x+hw, y: O.y+hh}, D = {x: O.x-hw, y: O.y+hh};
+
+  const r = document.getElementById('rect');
+  r.setAttribute('x', A.x); r.setAttribute('y', A.y); r.setAttribute('width', w); r.setAttribute('height', h);
+  const isSq = Math.abs(w - h) <= 2;
+  r.setAttribute('stroke', isSq ? '#059669' : '#1e293b');
+  r.setAttribute('fill', isSq ? 'rgba(16,185,129,0.16)' : 'rgba(79,70,229,0.1)');
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('diagAC', A, C); setL('diagBD', B, D);
+
+  // Angle between diagonals at O
+  const ang = 2 * Math.atan2(hh, hw) * 180 / Math.PI;
+  const diag = Math.hypot(w, h);
+  const uOA = {x:-hw/(diag/2), y:-hh/(diag/2)}, uOB = {x:hw/(diag/2), y:-hh/(diag/2)};
+
+  const rt = document.getElementById('rtO'), arc = document.getElementById('arcO');
+  if(isSq){
+    rt.style.display = ''; arc.style.display = 'none';
+    const s = 12;
+    rt.setAttribute('d', `M ${O.x+uOA.x*s} ${O.y+uOA.y*s} L ${O.x+(uOA.x+uOB.x)*s} ${O.y+(uOA.y+uOB.y)*s} L ${O.x+uOB.x*s} ${O.y+uOB.y*s}`);
+  }else{
+    rt.style.display = 'none'; arc.style.display = '';
+    const rad = 24;
+    arc.setAttribute('d', `M ${O.x} ${O.y} L ${O.x+uOA.x*rad} ${O.y+uOA.y*rad} A ${rad} ${rad} 0 0 1 ${O.x+uOB.x*rad} ${O.y+uOB.y*rad} Z`);
+  }
+
+  document.getElementById('wLbl').textContent = w;
+  document.getElementById('vDim').textContent = `${w} / ${h}`;
+  document.getElementById('vDiag').textContent = diag.toFixed(1);
+  document.getElementById('vAng').textContent = ang.toFixed(1) + '°';
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (isSq ? 'ok' : 'warn');
+  document.getElementById('vType').textContent = isSq ? '正方形 ✓ (AB = BC)' : '一般矩形';
+
+  const badge = document.getElementById('badge');
+  badge.textContent = isSq ? '✓ AC ⊥ BD（90°）⇒ 矩形 ABCD 邻边相等，是正方形！' : '对角线夹角 ≠ 90° 时，邻边不等，只是一般矩形';
+  badge.setAttribute('fill', isSq ? '#059669' : '#ea580c');
+
+  const nodes = [
+    {k:'A', p:A, c:'#1e293b', dx:-14, dy:-10},
+    {k:'B', p:B, c:'#1e293b', dx:14, dy:-10},
+    {k:'C', p:C, c:'#1e293b', dx:14, dy:16},
+    {k:'D', p:D, c:'#1e293b', dx:-14, dy:16},
+    {k:'O', p:O, c:'#4f46e5', dx:14, dy:6}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle cx="${n.p.x}" cy="${n.p.y}" r="4.5" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+}
+
+function setW(v){
+  let val = Number(v);
+  if(Math.abs(val - h) <= 4) val = h;
+  w = val; document.getElementById('wSlider').value = w; render();
+}
+render();
+</script>
+</body>
+</html>
