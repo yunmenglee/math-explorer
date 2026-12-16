@@ -546,6 +546,7 @@
   </div>
 </div>
 
+<script src="data/dashboard_status.js"></script>
 <script>
 const STORE_KEY = 'math_explorer';
 let DATA = null;
@@ -653,12 +654,24 @@ async function fetchWeather(){
 /* Data & Rendering */
 async function loadDashboard(){
   try{
-    DATA = await fetch('data/dashboard_status.json?cb=' + Date.now(), {cache:'no-cache'}).then(r => r.json());
+    if(location.protocol === 'file:' && window.__DASHBOARD_STATUS__){
+      DATA = window.__DASHBOARD_STATUS__;
+    } else {
+      const resp = await fetch('data/dashboard_status.json?cb=' + Date.now(), {cache:'no-cache'});
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      DATA = await resp.json();
+    }
     renderAll();
     probeOnline(false);
   }catch(e){
-    document.getElementById('pushBanner').className = 'push-bar err';
-    document.getElementById('bannerText').textContent = '无法加载 data/dashboard_status.json：' + e.message;
+    if(window.__DASHBOARD_STATUS__){
+      DATA = window.__DASHBOARD_STATUS__;
+      renderAll();
+      probeOnline(false);
+    } else {
+      document.getElementById('pushBanner').className = 'push-bar err';
+      document.getElementById('bannerText').textContent = '无法加载 data/dashboard_status.json：' + e.message;
+    }
   }
 }
 
@@ -1030,6 +1043,7 @@ function initNebulaCanvas(){
 
 initTheme();
 initNebulaCanvas();
+renderCalendar();
 nextMoodQuote(false);
 const savedCity = localStorage.getItem(STORE_KEY + '_city');
 if(savedCity) document.getElementById('citySel').value = savedCity;

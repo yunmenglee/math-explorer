@@ -262,7 +262,9 @@ def main():
         ]
     }
 
-    OUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    json_str = json.dumps(payload, ensure_ascii=False, indent=2)
+    OUT_FILE.write_text(json_str + '\n', encoding='utf-8')
+    (DATA_DIR / 'dashboard_status.js').write_text('window.__DASHBOARD_STATUS__ = ' + json_str + ';\n', encoding='utf-8')
     print(f'Generated {OUT_FILE}: {len(generated_models)} models, {len(candidates)} candidates, ahead={ahead_count}')
 
 
