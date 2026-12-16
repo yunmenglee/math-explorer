@@ -95,6 +95,11 @@ BATCH_MAP = {
     'models/incenter_prop_concurrence.html': '第 15 批',
     'models/axial_sym_fig_def.html': '第 15 批',
     'models/axial_sym_prop_congruence.html': '第 15 批',
+    'models/axial_sym_intersect_axis.html': '第 16 批',
+    'models/fig_translation_def.html': '第 16 批',
+    'models/translation_def.html': '第 16 批',
+    'models/translation_prop_segments.html': '第 16 批',
+    'models/translation_prop_pt_links.html': '第 16 批',
 }
 
 MODEL_KEYWORDS = (

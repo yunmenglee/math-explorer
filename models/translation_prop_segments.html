@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移的特征：对应线段相等且平行 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移的特征：平移后，对应线段相等且平行</div>
+    <div class="hint">拖动原三角形顶点 A、B、C 或拖动 A' 改变平移位置，验证对应边长与倾角完全相等</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(79,70,229,0.06)"/>
+      <polygon id="poly1" fill="rgba(16,185,129,0.06)"/>
+      <g id="segs"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">✓ AB ∥ A'B' 且 AB = A'B'，BC ∥ B'C' 且 BC = B'C'，CA ∥ C'A' 且 CA = C'A'</text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AB = A'B'</div><div class="v" id="vAB">0</div></div>
+    <div class="stat"><div class="k">BC = B'C'</div><div class="v" id="vBC">0</div></div>
+    <div class="stat"><div class="k">CA = C'A'</div><div class="v" id="vCA">0</div></div>
+    <div class="stat ok"><div class="k">对应线段关系</div><div class="v">平行且相等 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetTri()">↺ 复位图形</button>
+  </div>
+</div>
+<script>
+let A = {x:155,y:95}, B = {x:95,y:245}, C = {x:235,y:230};
+let shift = {dx:255, dy:-18}, dragKey = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function deg(p,q){ return (Math.atan2(p.y-q.y, q.x-p.x)*180/Math.PI).toFixed(1); }
+
+function render(){
+  const Ap = {x:A.x+shift.dx, y:A.y+shift.dy};
+  const Bp = {x:B.x+shift.dx, y:B.y+shift.dy};
+  const Cp = {x:C.x+shift.dx, y:C.y+shift.dy};
+
+  document.getElementById('poly0').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('poly1').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const edges = [
+    [A,B,Ap,Bp,'#ef4444'],
+    [B,C,Bp,Cp,'#0ea5e9'],
+    [C,A,Cp,Ap,'#f59e0b']
+  ];
+  document.getElementById('segs').innerHTML = edges.map(([p,q,pp,qq,c]) => `
+    <line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="${pp.x}" y1="${pp.y}" x2="${qq.x}" y2="${qq.y}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+  `).join('');
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', drag:'A', dx:-14, dy:-10},
+    {k:'B', p:B, c:'#4f46e5', drag:'B', dx:-14, dy:16},
+    {k:'C', p:C, c:'#4f46e5', drag:'C', dx:12, dy:18},
+    {k:"A'", p:Ap, c:'#059669', drag:'Ap', dx:12, dy:-10},
+    {k:"B'", p:Bp, c:'#059669', drag:'', dx:-14, dy:16},
+    {k:"C'", p:Cp, c:'#059669', drag:'', dx:12, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  document.getElementById('vAB').textContent = `${dist(A,B).toFixed(1)} (${deg(A,B)}°)`;
+  document.getElementById('vBC').textContent = `${dist(B,C).toFixed(1)} (${deg(B,C)}°)`;
+  document.getElementById('vCA').textContent = `${dist(C,A).toFixed(1)} (${deg(C,A)}°)`;
+}
+
+function resetTri(){ A={x:155,y:95}; B={x:95,y:245}; C={x:235,y:230}; shift={dx:255,dy:-18}; render(); }
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(30, Math.min(610, p.x)), y: Math.max(40, Math.min(310, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p;
+  else if(dragKey==='B') B=p;
+  else if(dragKey==='C') C=p;
+  else if(dragKey==='Ap') shift={dx:p.x-A.x, dy:p.y-A.y};
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

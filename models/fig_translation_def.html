@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>图形平移的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">图形平移的定义：在平面内，将图形沿某个方向移动一定的距离</div>
+    <div class="hint">调节平移方向与平移距离，或点击动画按钮，观察图形形状、大小完全不变</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 z" fill="#ef4444"/>
+        </marker>
+      </defs>
+      <polygon id="poly0" fill="rgba(148,163,184,0.12)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="vec" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr)"/>
+      <polygon id="poly1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>平移方向：<strong id="dirLbl">20°</strong></span><input id="dirSlider" type="range" min="-45" max="45" value="20" oninput="setDir(this.value)"></div>
+    <div class="ctrl-item"><span>平移距离：<strong id="distLbl">210</strong></span><input id="distSlider" type="range" min="0" max="280" value="210" oninput="setDist(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">平移方向</div><div class="v" id="vDir">20°</div></div>
+    <div class="stat"><div class="k">平移距离</div><div class="v" id="vDist">210.0</div></div>
+    <div class="stat"><div class="k">图形大小与形状</div><div class="v">完全不变</div></div>
+    <div class="stat ok"><div class="k">运动性质</div><div class="v">平面平移 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animateMove()">▶ 演示平移过程</button>
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const base = [{k:'A',x:135,y:105},{k:'B',x:95,y:235},{k:'C',x:225,y:225}];
+let dir = 20, distVal = 210, animId = null;
+
+function render(){
+  const rad = -dir * Math.PI / 180;
+  const dx = distVal * Math.cos(rad), dy = distVal * Math.sin(rad);
+  const moved = base.map(p => ({k: p.k + "'", x: p.x + dx, y: p.y + dy}));
+
+  document.getElementById('poly0').setAttribute('points', base.map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('poly1').setAttribute('points', moved.map(p=>`${p.x},${p.y}`).join(' '));
+
+  const c0 = {x:(base[0].x+base[1].x+base[2].x)/3, y:(base[0].y+base[1].y+base[2].y)/3};
+  const c1 = {x:c0.x+dx, y:c0.y+dy};
+  const vec = document.getElementById('vec');
+  if(distVal > 8){
+    vec.style.display = '';
+    vec.setAttribute('x1', c0.x); vec.setAttribute('y1', c0.y);
+    vec.setAttribute('x2', c1.x); vec.setAttribute('y2', c1.y);
+  }else{
+    vec.style.display = 'none';
+  }
+
+  document.getElementById('pts').innerHTML =
+    base.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#64748b"/><text x="${p.x-12}" y="${p.y-8}" font-size="12" font-weight="700" fill="#64748b">${p.k}</text>`).join('') +
+    moved.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#4f46e5" stroke="#fff" stroke-width="2"/><text x="${p.x+10}" y="${p.y-8}" font-size="13" font-weight="700" fill="#4f46e5">${p.k}</text>`).join('');
+
+  document.getElementById('dirLbl').textContent = dir + '°';
+  document.getElementById('distLbl').textContent = distVal;
+  document.getElementById('vDir').textContent = dir + '°';
+  document.getElementById('vDist').textContent = Number(distVal).toFixed(1);
+  document.getElementById('badge').textContent = `✓ △ABC 沿 ${dir}° 方向平移距离 ${distVal} 得到 △A'B'C'，形状和大小不变`;
+}
+
+function setDir(v){ dir = Number(v); document.getElementById('dirSlider').value = dir; render(); }
+function setDist(v){ distVal = Number(v); document.getElementById('distSlider').value = distVal; render(); }
+function animateMove(){
+  if(animId) cancelAnimationFrame(animId);
+  const target = distVal > 20 ? distVal : 210;
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.02);
+    setDist(Math.round(target * t));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+function resetState(){ if(animId){ cancelAnimationFrame(animId); animId = null; } setDir(20); setDist(210); }
+render();
+</script>
+</body>
+</html>

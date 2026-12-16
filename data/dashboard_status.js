@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 16:38:10",
+  "generated_at": "2026-12-16 17:03:19",
   "git": {
-    "local_head": "1199976",
-    "local_head_full": "119997636d36a387dcc1f8e7434a0f1b1d8e7096",
-    "origin_head": "1199976",
-    "origin_head_full": "119997636d36a387dcc1f8e7434a0f1b1d8e7096",
+    "local_head": "bb7e7d6",
+    "local_head_full": "bb7e7d60295b5b62868f07386a4c714ba530e183",
+    "origin_head": "bb7e7d6",
+    "origin_head_full": "bb7e7d60295b5b62868f07386a4c714ba530e183",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 79,
-    "pushed_models": 74,
-    "pending_push_models": 5,
-    "candidate_models": 60,
+    "generated_models": 85,
+    "pushed_models": 79,
+    "pending_push_models": 6,
+    "candidate_models": 55,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -31,6 +31,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "对应点到对称轴的距离都相等"
+    },
+    {
+      "title": "平移的定义",
+      "stage": "小学",
+      "c1": "图形的变换",
+      "c2": "轴对称、平移、选转综合",
+      "c3": "",
+      "model": "models/translation_def.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "如果一个图形上的所有点都按照某个直线方向做相同距离的移动，那么这样的图形运动就叫做图形的平移运动"
     },
     {
       "title": "将军饮马（两定点、一动点类型）",
@@ -377,7 +389,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/circle_tangent_cor2.html",
       "batch": "第 15 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "推论2：经过切点且垂直于切线的直线，必过圆心"
     },
     {
@@ -389,7 +401,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/incenter_angle_bisectors.html",
       "batch": "第 15 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "内心是三角形角平分线的交点"
     },
     {
@@ -401,7 +413,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/incenter_prop_concurrence.html",
       "batch": "第 15 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "三角形的内心是三条角平分线的交点"
     },
     {
@@ -413,7 +425,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/axial_sym_fig_def.html",
       "batch": "第 15 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "轴对称：把一个图形沿着某一条直线翻折过去，如果它能与另一个图形重合，那么称这两个图形成轴对称，两个图形中的对应点（两个图形重合时互相重合的点）叫对对称点"
     },
     {
@@ -425,8 +437,68 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/axial_sym_prop_congruence.html",
       "batch": "第 15 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "1.对应线段相等，对应角相等，对应点的连线被对称轴垂直平分"
+    },
+    {
+      "title": "轴对称图形的性质-线段相较于对称轴",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/axial_sym_intersect_axis.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "3.成轴对称的两个图形，它们的对应线段或其延长线若相交，则交点在对称轴上"
+    },
+    {
+      "title": "图形平移的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/fig_translation_def.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "定义：在平面内，将某个图形沿某个方向移动一定的距离，这样的图形运动成为平移"
+    },
+    {
+      "title": "平移的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/translation_def.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平移，是指在同一平面内，将一个图形上的所有点都按照某个直线方向做相同距离的移动，这样的图形运动叫做图形的平移运动，简称平移"
+    },
+    {
+      "title": "平移的特征：对应线段相等且平行",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/translation_prop_segments.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平移后，对应线段相等且平行"
+    },
+    {
+      "title": "平移的特征：对应点连线相等且平行",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "",
+      "model": "models/translation_prop_pt_links.html",
+      "batch": "第 16 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平移后，对应点所连的线段平行（或在同一直线上）且相等"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -970,66 +1042,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "轴对称图形的性质-线段相较于对称轴",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "3.成轴对称的两个图形，它们的对应线段或其延长线若相交，则交点在对称轴上"
-    },
-    {
-      "title": "图形平移的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "定义：在平面内，将某个图形沿某个方向移动一定的距离，这样的图形运动成为平移"
-    },
-    {
-      "title": "平移的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平移，是指在同一平面内，将一个图形上的所有点都按照某个直线方向做相同距离的移动，这样的图形运动叫做图形的平移运动，简称平移"
-    },
-    {
-      "title": "平移的特征：对应线段相等且平行",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平移后，对应线段相等且平行"
-    },
-    {
-      "title": "平移的特征：对应点连线相等且平行",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平移后，对应点所连的线段平行（或在同一直线上）且相等"
-    },
     {
       "title": "平移的特征：对应角相等且对应角的两边分别平行（或在同一直线上），方向相同",
       "stage": "初中",
@@ -1731,6 +1743,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "bb7e7d6",
+      "date": "2026-12-16 16:56:02 +0800",
+      "message": "feat: add batch 15 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "1199976",
       "date": "2026-12-16 16:35:14 +0800",
       "message": "feat: add batch 14 geometry models",
@@ -1812,12 +1830,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "e620370",
       "date": "2026-12-16 12:04:59 +0800",
       "message": "chore: sync dashboard status after batch 7-8 push",
-      "pushed": true
-    },
-    {
-      "hash": "a32e714",
-      "date": "2026-12-16 12:04:55 +0800",
-      "message": "feat: add batch 8 geometry models (1:1 aligned with reference diagrams)",
       "pushed": true
     }
   ],

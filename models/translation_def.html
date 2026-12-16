@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移的定义：所有点沿同一方向移动相同距离 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移的定义：图形上的所有点都按照同一方向做相同距离的移动</div>
+    <div class="hint">拖动进度滑块或点击演示，观察顶点 A、B、C 与内部点 P 移动方向与距离完全一致</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <g id="tracks"></g>
+      <polygon id="poly1" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>平移进度：<strong id="progLbl">100%</strong></span>
+    <input id="progSlider" type="range" min="0" max="100" value="100" oninput="setProg(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AA' 移动距离</div><div class="v" id="vA">240.0</div></div>
+    <div class="stat"><div class="k">BB' 移动距离</div><div class="v" id="vB">240.0</div></div>
+    <div class="stat"><div class="k">内部点 PP' 距离</div><div class="v" id="vP">240.0</div></div>
+    <div class="stat ok"><div class="k">所有点移动规律</div><div class="v">同向且等距 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="animateProg()">▶ 演示全点同步平移</button>
+    <button onclick="setProg(100)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const V = {dx: 240, dy: -36};
+const base = [
+  {k:'A', x:165, y:105, c:'#ef4444'},
+  {k:'B', x:105, y:245, c:'#0ea5e9'},
+  {k:'C', x:245, y:235, c:'#f59e0b'},
+  {k:'P', x:172, y:195, c:'#059669'}
+];
+let prog = 100, animId = null;
+
+function render(){
+  const t = prog / 100;
+  const cur = base.map(p => ({...p, x: p.x + V.dx*t, y: p.y + V.dy*t}));
+
+  document.getElementById('poly0').setAttribute('points', base.slice(0,3).map(p=>`${p.x},${p.y}`).join(' '));
+  document.getElementById('poly1').setAttribute('points', cur.slice(0,3).map(p=>`${p.x},${p.y}`).join(' '));
+
+  document.getElementById('tracks').innerHTML = base.map((p, i) => `
+    <line x1="${p.x}" y1="${p.y}" x2="${cur[i].x}" y2="${cur[i].y}" stroke="${p.c}" stroke-width="1.8" stroke-dasharray="4,4"/>
+  `).join('');
+
+  document.getElementById('pts').innerHTML =
+    base.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#94a3b8"/><text x="${p.x-12}" y="${p.y-6}" font-size="12" font-weight="700" fill="#64748b">${p.k}</text>`).join('') +
+    cur.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${p.c}" stroke="#fff" stroke-width="2"/><text x="${p.x+10}" y="${p.y-6}" font-size="13" font-weight="700" fill="${p.c}">${p.k}'</text>`).join('');
+
+  const d = Math.hypot(V.dx*t, V.dy*t).toFixed(1);
+  document.getElementById('progLbl').textContent = prog + '%';
+  document.getElementById('vA').textContent = d;
+  document.getElementById('vB').textContent = d;
+  document.getElementById('vP').textContent = d;
+  document.getElementById('badge').textContent = `✓ 图形上所有点（A, B, C 及任意内部点 P）均沿同一方向移动了相同距离 ${d}`;
+}
+
+function setProg(v){ prog = Number(v); document.getElementById('progSlider').value = prog; render(); }
+function animateProg(){
+  if(animId) cancelAnimationFrame(animId);
+  let t = 0;
+  const step = () => {
+    t = Math.min(1, t + 0.018);
+    setProg(Math.round(100 * t));
+    if(t < 1) animId = requestAnimationFrame(step); else animId = null;
+  };
+  animId = requestAnimationFrame(step);
+}
+render();
+</script>
+</body>
+</html>

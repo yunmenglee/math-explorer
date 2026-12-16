@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平移的特征：对应点连线平行（或共线）且相等 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平移的特征：对应点所连的线段平行（或在同一直线上）且相等</div>
+    <div class="hint">拖动 A' 改变平移方向和距离，或点击「同一直线情形」观察共线特例</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="poly1" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="lA" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="6,4"/>
+      <line id="lB" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="6,4"/>
+      <line id="lC" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="6,4"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">AA' 长度</div><div class="v" id="vAA">0</div></div>
+    <div class="stat"><div class="k">BB' 长度</div><div class="v" id="vBB">0</div></div>
+    <div class="stat"><div class="k">CC' 长度</div><div class="v" id="vCC">0</div></div>
+    <div class="stat ok"><div class="k">位置关系</div><div class="v" id="vRel">互相平行 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setCollinear()">✨ 同一直线情形（沿 BC 方向平移）</button>
+    <button onclick="resetTri()">↺ 复位（一般平行情形）</button>
+  </div>
+</div>
+<script>
+let A = {x:160,y:95}, B = {x:105,y:240}, C = {x:235,y:240};
+let shift = {dx:245, dy:-25}, dragKey = null;
+
+function render(){
+  const Ap = {x:A.x+shift.dx, y:A.y+shift.dy};
+  const Bp = {x:B.x+shift.dx, y:B.y+shift.dy};
+  const Cp = {x:C.x+shift.dx, y:C.y+shift.dy};
+
+  document.getElementById('poly0').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('poly1').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('lA', A, Ap); setL('lB', B, Bp); setL('lC', C, Cp);
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', drag:'A', dx:-14, dy:-10},
+    {k:'B', p:B, c:'#4f46e5', drag:'B', dx:-14, dy:16},
+    {k:'C', p:C, c:'#4f46e5', drag:'C', dx:12, dy:18},
+    {k:"A'", p:Ap, c:'#059669', drag:'Ap', dx:12, dy:-10},
+    {k:"B'", p:Bp, c:'#059669', drag:'', dx:-14, dy:16},
+    {k:"C'", p:Cp, c:'#059669', drag:'', dx:12, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  const len = Math.hypot(shift.dx, shift.dy).toFixed(1);
+  const collinearBC = Math.abs((C.x-B.x)*shift.dy - (C.y-B.y)*shift.dx) < 80;
+  document.getElementById('vAA').textContent = len;
+  document.getElementById('vBB').textContent = len;
+  document.getElementById('vCC').textContent = len;
+  document.getElementById('vRel').textContent = collinearBC ? '平行或共线 ✓' : '互相平行 ✓';
+  document.getElementById('badge').textContent = collinearBC
+    ? `✓ 沿 BC 方向平移：BB' 与 CC' 在同一直线上，AA' ∥ BB'，且 AA' = BB' = CC' = ${len}`
+    : `✓ 对应点连线 AA' ∥ BB' ∥ CC' 且 AA' = BB' = CC' = ${len}`;
+}
+
+function setCollinear(){ A={x:160,y:95}; B={x:105,y:240}; C={x:235,y:240}; shift={dx:240, dy:0}; render(); }
+function resetTri(){ A={x:160,y:95}; B={x:105,y:240}; C={x:235,y:240}; shift={dx:245, dy:-25}; render(); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(30, Math.min(610, p.x)), y: Math.max(40, Math.min(310, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p;
+  else if(dragKey==='B') B=p;
+  else if(dragKey==='C') C=p;
+  else if(dragKey==='Ap') shift={dx:p.x-A.x, dy:p.y-A.y};
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

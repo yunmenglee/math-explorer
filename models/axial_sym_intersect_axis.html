@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>轴对称性质：对应线段或其延长线交点在对称轴上 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">轴对称性质：对应线段或其延长线若相交，则交点必在对称轴 l 上</div>
+    <div class="hint">拖动左侧顶点 A、B、C，或切换延长线组别，观察交点 P 始终落在对称轴 l 上</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 340">
+      <line x1="320" y1="30" x2="320" y2="315" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,4"/>
+      <text x="330" y="46" font-size="13" font-weight="700" fill="#ef4444">对称轴 l</text>
+      <polygon id="polyL" fill="rgba(79,70,229,0.10)" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="polyR" fill="rgba(14,165,233,0.10)" stroke="#0ea5e9" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="extL" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line id="extR" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <circle id="ptP" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>
+      <text id="lblP" font-size="13" font-weight="700" fill="#059669">P</text>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">当前对应线段</div><div class="v" id="vPair">AB 与 A'B'</div></div>
+    <div class="stat"><div class="k">交点 P 横坐标</div><div class="v" id="vPx">320.0</div></div>
+    <div class="stat"><div class="k">对称轴 l 位置</div><div class="v">x = 320.0</div></div>
+    <div class="stat ok" id="stBox"><div class="k">结论验证</div><div class="v" id="vState">交点在对称轴上 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button id="b0" class="on" onclick="setPair(0)">延长 AB 与 A'B'</button>
+    <button id="b1" onclick="setPair(1)">延长 BC 与 B'C'</button>
+    <button id="b2" onclick="setPair(2)">延长 AC 与 A'C'</button>
+    <button onclick="resetTri()">↺ 复位图形</button>
+  </div>
+</div>
+<script>
+const axisX = 320;
+let A = {x: 195, y: 120}, B = {x: 115, y: 215}, C = {x: 235, y: 245};
+let pairIdx = 0, dragKey = null;
+
+function render(){
+  const Ap = {x: 2*axisX-A.x, y: A.y}, Bp = {x: 2*axisX-B.x, y: B.y}, Cp = {x: 2*axisX-C.x, y: C.y};
+  document.getElementById('polyL').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('polyR').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const pairs = [
+    {name:"AB 与 A'B'", L1:A, L2:B, R1:Ap, R2:Bp},
+    {name:"BC 与 B'C'", L1:B, L2:C, R1:Bp, R2:Cp},
+    {name:"AC 与 A'C'", L1:A, L2:C, R1:Ap, R2:Cp}
+  ];
+  const cur = pairs[pairIdx];
+  document.getElementById('vPair').textContent = cur.name;
+
+  const dx = cur.L2.x - cur.L1.x, dy = cur.L2.y - cur.L1.y;
+  const extL = document.getElementById('extL'), extR = document.getElementById('extR');
+  const ptP = document.getElementById('ptP'), lblP = document.getElementById('lblP');
+  const badge = document.getElementById('badge');
+
+  if(Math.abs(dx) < 2){
+    extL.style.display = 'none'; extR.style.display = 'none';
+    ptP.style.display = 'none'; lblP.style.display = 'none';
+    document.getElementById('vPx').textContent = '平行无交点';
+    document.getElementById('vState').textContent = '平行于对称轴';
+    badge.textContent = `当前线段 ${cur.name} 平行于对称轴 l，两线不相交`;
+    badge.setAttribute('fill', '#64748b');
+  }else{
+    const t = (axisX - cur.L1.x) / dx;
+    const py = cur.L1.y + t * dy;
+    const clamped = py >= 25 && py <= 325;
+    extL.style.display = ''; extR.style.display = '';
+    extL.setAttribute('x1', cur.L1.x); extL.setAttribute('y1', cur.L1.y);
+    extL.setAttribute('x2', axisX); extL.setAttribute('y2', py);
+    extR.setAttribute('x1', cur.R1.x); extR.setAttribute('y1', cur.R1.y);
+    extR.setAttribute('x2', axisX); extR.setAttribute('y2', py);
+    ptP.style.display = clamped ? '' : 'none';
+    lblP.style.display = clamped ? '' : 'none';
+    ptP.setAttribute('cx', axisX); ptP.setAttribute('cy', py);
+    lblP.setAttribute('x', axisX + 12); lblP.setAttribute('y', py + 4);
+    document.getElementById('vPx').textContent = '320.0';
+    document.getElementById('vState').textContent = '交点在对称轴上 ✓';
+    badge.textContent = `✓ ${cur.name} 的延长线相交于点 P，且 P 严格落在对称轴 l 上！`;
+    badge.setAttribute('fill', '#059669');
+  }
+
+  const nodes = [
+    {k:'A', p:A, c:'#4f46e5', drag:true, dx:-14, dy:-10},
+    {k:'B', p:B, c:'#4f46e5', drag:true, dx:-14, dy:16},
+    {k:'C', p:C, c:'#4f46e5', drag:true, dx:12, dy:18},
+    {k:"A'", p:Ap, c:'#0ea5e9', drag:false, dx:14, dy:-10},
+    {k:"B'", p:Bp, c:'#0ea5e9', drag:false, dx:14, dy:16},
+    {k:"C'", p:Cp, c:'#0ea5e9', drag:false, dx:-12, dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.k}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+}
+
+function setPair(i){
+  pairIdx = i;
+  [0,1,2].forEach(k => document.getElementById('b'+k).classList.toggle('on', k===i));
+  render();
+}
+function resetTri(){ A={x:195,y:120}; B={x:115,y:215}; C={x:235,y:245}; render(); }
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(35, Math.min(axisX-25, p.x)), y: Math.max(45, Math.min(305, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>
