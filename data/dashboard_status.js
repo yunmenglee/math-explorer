@@ -1,11 +1,11 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 10:36:04",
+  "generated_at": "2026-12-16 11:05:02",
   "git": {
-    "local_head": "ddd674d",
-    "local_head_full": "ddd674d0b53cef8bb6dfc4da2cfcfa91d6309704",
-    "origin_head": "0cd60d4",
-    "origin_head_full": "0cd60d495c9aeb1c6dcc4f6b27ce2d3cfa64d7b5",
-    "ahead_count": 1,
+    "local_head": "d1ff933",
+    "local_head_full": "d1ff9338012bb49364f781d211010c3705f54d2b",
+    "origin_head": "d1ff933",
+    "origin_head_full": "d1ff9338012bb49364f781d211010c3705f54d2b",
+    "ahead_count": 0,
     "last_push_status": "failed",
     "last_push_note": "第 4-5 批推送被拒：non-fast-forward (remote contains work not locally)，需先 git pull --rebase"
   },
@@ -1707,10 +1707,16 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "d1ff933",
+      "date": "2026-12-16 10:36:05 +0800",
+      "message": "fix: add JS fallback for file:// loading and render calendar immediately",
+      "pushed": true
+    },
+    {
       "hash": "ddd674d",
       "date": "2026-12-16 10:34:00 +0800",
       "message": "chore: sync dashboard_status.json after remote push",
-      "pushed": false
+      "pushed": true
     },
     {
       "hash": "0cd60d4",
@@ -1788,12 +1794,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "91636da",
       "date": "2026-12-15 18:38:49 +0800",
       "message": "feat: add 5 more interactive junior high geometry models (batch 2)",
-      "pushed": true
-    },
-    {
-      "hash": "912f406",
-      "date": "2026-12-15 18:33:15 +0800",
-      "message": "data: 过正方形对称中心的重叠面积 换白底配图(image271_v2)",
       "pushed": true
     }
   ],
