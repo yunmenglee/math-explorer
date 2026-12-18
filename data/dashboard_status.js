@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 13:50:51",
+  "generated_at": "2026-12-18 13:54:38",
   "git": {
-    "local_head": "0bd80f4",
-    "local_head_full": "0bd80f44ac62b9c9d6d7f7cf35dcc9f0e26d2f46",
-    "origin_head": "0bd80f4",
-    "origin_head_full": "0bd80f44ac62b9c9d6d7f7cf35dcc9f0e26d2f46",
+    "local_head": "335e7b3",
+    "local_head_full": "335e7b3d654e2b82f34506accc071320266082bf",
+    "origin_head": "335e7b3",
+    "origin_head_full": "335e7b3d654e2b82f34506accc071320266082bf",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 136,
-    "pushed_models": 131,
+    "generated_models": 141,
+    "pushed_models": 136,
     "pending_push_models": 5,
-    "candidate_models": 5,
+    "candidate_models": 0,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -1493,7 +1493,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/line_circle_min_dist.html",
       "batch": "第 26 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "圆上一点到直线的最短距离，过圆心O作直线的垂线OP且与圆相较于点C，则最小值为PC"
     },
     {
@@ -1529,7 +1529,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_slant_a.html",
       "batch": "第 26 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个三角形有公共角且有另一组等角（非同位角）构成的斜A型相似"
     },
     {
@@ -1553,7 +1553,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_slant_8.html",
       "batch": "第 26 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个三角形的两边共线且有另一组角相等时（非内错角），两个三角形相似"
     },
     {
@@ -1565,7 +1565,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_three_perp.html",
       "batch": "第 26 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "等两个三角形有三组边互相垂直时，构成的两个三角形相似"
     },
     {
@@ -1577,8 +1577,20 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_double_perp.html",
       "batch": "第 26 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "直角三角形斜边上的高线分得三个直角三角形相似"
+    },
+    {
+      "title": "一线三等角相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_one_line_three_eq.html",
+      "batch": "第 27 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "一条直线上有三个相等的角，两个等角的两边与第三个角构成的两个三角形相似"
     },
     {
       "title": "非一线三等角相似",
@@ -1605,6 +1617,30 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "三条平行线交叉构成三个三角形相似"
     },
     {
+      "title": "共顶点相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_shared_vertex.html",
+      "batch": "第 27 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个三角形有公共顶点，且有两组角对应相等（共顶点的角相等，两边对应成比例）时，构成两组相似三角形"
+    },
+    {
+      "title": "分点作平行构造相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/div_pt_parallel_similar.html",
+      "batch": "第 27 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "过分点作平行构造相似\n1.过分点作平行不能破坏原已知条件（已知线段）；\n2.在待求线段上不能出现新交点；"
+    },
+    {
       "title": "矩形/正方形十字模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1627,6 +1663,30 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "一个三角形作一边上的高，得到两个直角三角形且有公共边，则两个三角形为背靠背模型\n分两类\n1.三角形高线类\n2.题型类"
+    },
+    {
+      "title": "网格中利用全等作垂线",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "几何综合",
+      "c3": "其他综合题",
+      "model": "models/grid_congruent_perp.html",
+      "batch": "第 27 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "作网格中斜置线段的垂线"
+    },
+    {
+      "title": "直角三角形相似判定定理-夹角等两边等比",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/rt_tri_similar_hl.html",
+      "batch": "第 27 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "给出两个直角三角形，当斜边与其中一个直角边的比等于另一个直角三角形的的斜边与直角边的比即可得到两个直角三角形的相似"
     },
     {
       "title": "三角形等高模型",
@@ -1653,68 +1713,7 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "在△ABC内任取一点P，连接AP、BP、CP并延长分别交对边BC、CA、AB于D、E、F，则 (BD/DC)·(CE/EA)·(AF/FB) = 1；其逆定理也成立，常用于证明三线共点。"
     }
   ],
-  "candidates": [
-    {
-      "title": "一线三等角相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "一条直线上有三个相等的角，两个等角的两边与第三个角构成的两个三角形相似"
-    },
-    {
-      "title": "共顶点相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个三角形有公共顶点，且有两组角对应相等（共顶点的角相等，两边对应成比例）时，构成两组相似三角形"
-    },
-    {
-      "title": "分点作平行构造相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "过分点作平行构造相似\n1.过分点作平行不能破坏原已知条件（已知线段）；\n2.在待求线段上不能出现新交点；"
-    },
-    {
-      "title": "网格中利用全等作垂线",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "几何综合",
-      "c3": "其他综合题",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "作网格中斜置线段的垂线"
-    },
-    {
-      "title": "直角三角形相似判定定理-夹角等两边等比",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "给出两个直角三角形，当斜边与其中一个直角边的比等于另一个直角三角形的的斜边与直角边的比即可得到两个直角三角形的相似"
-    }
-  ],
+  "candidates": [],
   "push_history": [
     {
       "time": "2026-12-16 12:04",
@@ -1754,6 +1753,12 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "recent_commits": [
+    {
+      "hash": "335e7b3",
+      "date": "2026-12-18 13:50:51 +0800",
+      "message": "feat: add batch 26 geometry models",
+      "pushed": true
+    },
     {
       "hash": "0bd80f4",
       "date": "2026-12-18 11:59:56 +0800",
@@ -1836,12 +1841,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "b73331b",
       "date": "2026-12-16 15:41:15 +0800",
       "message": "feat: add batch 13 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "44692e8",
-      "date": "2026-12-16 15:34:50 +0800",
-      "message": "feat: add batch 12 geometry models",
       "pushed": true
     }
   ],

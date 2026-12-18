@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分点作平行构造相似</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #059669, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #059669; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>分点作平行构造相似</h1>
+    <p>AD 为中线，E 在 AC 上且 AE/EC = r；过 D 作 DG ∥ AC 交 BE 于 G，求 AF/DF</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>分点比 AE : EC <span id="rVal">1 : 2</span></label><input type="range" id="rSlider" min="1" max="4" value="1"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>两条辅助相似：</strong></div>
+        <div>① <span class="hl">△BDG ∽ △BCE</span>（A 字型）</div>
+        <div>② <span class="hl">△AEF ∽ △DGF</span>（8 字型）</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function intersect(p, q, r, s) {
+  const a1 = q[1]-p[1], b1 = p[0]-q[0], c1 = a1*p[0]+b1*p[1];
+  const a2 = s[1]-r[1], b2 = r[0]-s[0], c2 = a2*r[0]+b2*r[1];
+  const det = a1*b2 - a2*b1;
+  return [(b2*c1 - b1*c2)/det, (a1*c2 - a2*c1)/det];
+}
+function draw() {
+  svg.innerHTML = '';
+  const m = +rSlider.value, n = 2; // AE:EC = m:2 (default 1:2 matching image317!)
+  rVal.textContent = `${m} : ${n}`;
+  const A = [265, 42], B = [95, 305], C = [425, 305];
+  const D = [(B[0]+C[0])/2, (B[1]+C[1])/2];
+  const tE = m / (m + n);
+  const E = [A[0] + tE*(C[0]-A[0]), A[1] + tE*(C[1]-A[1])];
+  const F = intersect(A, D, B, E);
+  // DG || AC => G is midpoint of BE
+  const G = [(B[0]+E[0])/2, (B[1]+E[1])/2];
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(226,232,240,0.22)', stroke: '#1e293b', 'stroke-width': 2.5 });
+  el('polygon', { points: `${A} ${E} ${F}`, fill: 'rgba(234,88,12,0.24)' });
+  el('polygon', { points: `${D} ${G} ${F}`, fill: 'rgba(22,163,74,0.24)' });
+  el('line', { x1: A[0], y1: A[1], x2: D[0], y2: D[1], stroke: '#2563eb', 'stroke-width': 2.5 });
+  el('line', { x1: B[0], y1: B[1], x2: E[0], y2: E[1], stroke: '#1e293b', 'stroke-width': 2.4 });
+  el('line', { x1: D[0], y1: D[1], x2: G[0], y2: G[1], stroke: '#dc2626', 'stroke-width': 2.8, 'stroke-dasharray': '6 4' });
+
+  for (const [x, y, c] of [[D[0],D[1],'#2563eb'],[E[0],E[1],'#dc2626'],[F[0],F[1],'#ea580c'],[G[0],G[1],'#16a34a']]) {
+    el('circle', { cx: x, cy: y, r: 4.5, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+  }
+  txt(A[0], A[1]-18, 'A'); txt(B[0]-18, B[1]+10, 'B'); txt(C[0]+18, C[1]+10, 'C');
+  txt(D[0], D[1]+20, 'D', '#2563eb'); txt(E[0]+18, E[1]-6, 'E', '#dc2626');
+  txt(F[0]-16, F[1]-8, 'F', '#ea580c'); txt(G[0]-16, G[1]-12, 'G', '#16a34a');
+
+  const afdf = (2 * m) / n;
+  info.innerHTML = `
+    <div>设 AE = ${m}k，EC = ${n}k</div>
+    <div>DG = ½ EC = ${(n/2).toFixed(1)}k</div>
+    <div>AF / DF = AE / DG = <span class="ans">${Number.isInteger(afdf) ? afdf : afdf.toFixed(2)}</span></div>
+  `;
+}
+rSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

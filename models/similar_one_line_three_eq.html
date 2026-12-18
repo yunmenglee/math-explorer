@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一线三等角相似</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>一线三等角相似（同侧型）</h1>
+    <p>已知 ∠B = ∠1 = ∠C，通过三角形内角和与平角导角得 ∠3 = ∠4，从而 △DBE ∽ △ECF</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 340"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>底角 ∠B = ∠C = ∠1 <span id="angVal">42°</span></label><input type="range" id="angSlider" min="30" max="62" value="42"></div>
+      <div class="ctrl"><label>动点 E（在 BC 上） <span id="eVal">35%</span></label><input type="range" id="eSlider" min="18" max="80" value="35"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论（AA）：</strong></div>
+        <div class="ans">△DBE ∽ △ECF</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function intersect(p, d, q, e) {
+  const det = d[0]*e[1] - d[1]*e[0];
+  const t = ((q[0]-p[0])*e[1] - (q[1]-p[1])*e[0]) / det;
+  return [p[0]+t*d[0], p[1]+t*d[1]];
+}
+function draw() {
+  svg.innerHTML = '';
+  const deg = +angSlider.value, th = deg * Math.PI / 180;
+  const eT = +eSlider.value / 100;
+  angVal.textContent = deg + '°'; eVal.textContent = Math.round(eT*100) + '%';
+  const B = [95, 275], C = [465, 275];
+  const half = (C[0]-B[0])/2;
+  const A = [B[0]+half, B[1] - half*Math.tan(th)];
+  const E = [B[0] + eT*(C[0]-B[0]), 275];
+  const a2 = (deg + 24) * Math.PI / 180; // angle DEB = ∠2 (vary gently)
+  const dED = [-Math.cos(a2), -Math.sin(a2)];
+  const dEF = [-Math.cos(a2 + th), -Math.sin(a2 + th)];
+  const D = intersect(E, dED, B, [A[0]-B[0], A[1]-B[1]]);
+  const F = intersect(E, dEF, C, [A[0]-C[0], A[1]-C[1]]);
+  const ang2 = Math.round(a2 * 180 / Math.PI);
+  const ang3 = 180 - deg - ang2;
+  const ang4 = 180 - deg - ang2;
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(226,232,240,0.22)', stroke: '#1e293b', 'stroke-width': 2.4 });
+  el('polygon', { points: `${D} ${B} ${E}`, fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb', 'stroke-width': 2.4 });
+  el('polygon', { points: `${E} ${F} ${C}`, fill: 'rgba(234,88,12,0.16)', stroke: '#ea580c', 'stroke-width': 2.4 });
+  el('line', { x1: D[0], y1: D[1], x2: E[0], y2: E[1], stroke: '#2563eb', 'stroke-width': 2.8 });
+  el('line', { x1: E[0], y1: E[1], x2: F[0], y2: F[1], stroke: '#2563eb', 'stroke-width': 2.8 });
+
+  txt(A[0], A[1]-18, 'A'); txt(B[0]-18, B[1]+10, 'B'); txt(C[0]+18, C[1]+10, 'C');
+  txt(D[0]-16, D[1]-10, 'D', '#2563eb'); txt(E[0], E[1]+20, 'E', '#2563eb'); txt(F[0]+16, F[1]-12, 'F', '#2563eb');
+  txt(E[0]-2, E[1]-26, '1', '#2563eb', 13);
+  txt(E[0]-30, E[1]-10, '2', '#dc2626', 13);
+  txt(D[0]-2, D[1]+26, '3', '#dc2626', 13);
+  txt(E[0]+30, E[1]-10, '4', '#dc2626', 13);
+
+  info.innerHTML = `
+    <div>已知 ∠B = ∠1 = ∠C = <strong>${deg}°</strong></div>
+    <div>∠3 = 180° − ∠B − ∠2 = <span class="hl">${ang3}°</span></div>
+    <div>∠4 = 180° − ∠1 − ∠2 = <span class="hl">${ang4}°</span></div>
+    <div>⇒ <span class="hl">∠3 = ∠4</span></div>
+  `;
+}
+angSlider.oninput = draw; eSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

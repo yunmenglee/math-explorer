@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直角三角形相似判定（HL 相似）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>直角三角形相似判定（斜边与直角边成比例 / HL）</h1>
+    <p>Rt△ABC 与 Rt△A′B′C′ 中，∠B = ∠B′ = 90°，当 AC/A′C′ = AB/A′B′ 时两直角三角形相似</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 320"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>相似比 k <span id="kVal">1.50</span></label><input type="range" id="kSlider" min="100" max="200" value="150"></div>
+      <div class="ctrl"><label>直角边 AB <span id="abVal">90</span></label><input type="range" id="abSlider" min="60" max="115" value="90"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论（HL 相似）：</strong></div>
+        <div class="ans">Rt△ABC ∽ Rt△A′B′C′</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function draw() {
+  svg.innerHTML = '';
+  const k = +kSlider.value / 100, ab = +abSlider.value, bc = 115;
+  kVal.textContent = k.toFixed(2); abVal.textContent = ab;
+  const B = [65, 255], A = [65, 255-ab], C = [65+bc, 255];
+  const B2 = [275, 255], A2 = [275, 255-ab*k], C2 = [275+bc*k, 255];
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb', 'stroke-width': 2.5 });
+  el('polygon', { points: `${A2} ${B2} ${C2}`, fill: 'rgba(234,88,12,0.16)', stroke: '#ea580c', 'stroke-width': 2.5 });
+  for (const [bx, by] of [B, B2]) el('path', { d: `M ${bx+12} ${by} L ${bx+12} ${by-12} L ${bx} ${by-12}`, fill: 'none', stroke: '#dc2626', 'stroke-width': 2 });
+
+  txt(A[0]-14, A[1]-10, 'A'); txt(B[0]-14, B[1]+10, 'B'); txt(C[0]+14, C[1]+10, 'C');
+  txt(A2[0]-16, A2[1]-10, 'A′'); txt(B2[0]-16, B2[1]+10, 'B′'); txt(C2[0]+16, C2[1]+10, 'C′');
+
+  const ac = Math.hypot(ab, bc), ac2 = Math.hypot(ab*k, bc*k);
+  info.innerHTML = `
+    <div>A′C′ / AC = <span class="hl">${(ac2/ac).toFixed(2)}</span></div>
+    <div>A′B′ / AB = <span class="hl">${k.toFixed(2)}</span></div>
+    <div>B′C′ / BC = <span class="hl">${k.toFixed(2)}</span></div>
+  `;
+}
+kSlider.oninput = draw; abSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

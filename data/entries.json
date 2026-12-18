@@ -25989,7 +25989,8 @@
     "tp": "extend",
     "img": "image309.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_one_line_three_eq.html"
   },
   {
     "m": "初中",
@@ -26047,7 +26048,8 @@
     "tp": "extend",
     "img": "image313.webp,image314.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_shared_vertex.html"
   },
   {
     "m": "初中",
@@ -26087,9 +26089,10 @@
     "x": "相似三角判定-两角相等;相似三角形的性质-边等比;；相似三角判定-两角相等;相似三角形的性质-边等比;；相似三角判定-两角相等；\n相似三角形的性质-边等比；",
     "src": "de",
     "tp": "extend",
-    "img": "image317.webp",
+    "img": "image317_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/div_pt_parallel_similar.html"
   },
   {
     "m": "初中",
@@ -26271,9 +26274,10 @@
     "x": "角互余的定义;全等三角形的性质;；角互余的定义;全等三角形的性质;；角互余的定义；\n全等三角形的性质；",
     "src": "de",
     "tp": "extend",
-    "img": "image331.webp",
+    "img": "image331_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/grid_congruent_perp.html"
   },
   {
     "m": "初中",
@@ -41697,7 +41701,8 @@
     "tp": "extend",
     "img": "",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rt_tri_similar_hl.html"
   },
   {
     "m": "初中",

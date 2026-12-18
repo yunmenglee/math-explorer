@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网格中利用全等作垂线</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 500px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>网格中利用全等作垂线</h1>
+    <p>将斜置线段 AB 所在直角三角形绕点 A（或 B）旋转 90°，构造全等三角形即可画出垂线 AC</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 420 420"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="b1Btn" class="active">① 过 A 作垂线</button>
+        <button id="b2Btn">② 过 B 作垂线</button>
+      </div>
+      <div class="box">
+        <div>原线段 AB 向量：<span class="hl">(−1, −2)</span>（左 1 下 2）</div>
+        <div>旋转 90° 得：<span class="hl">(2, −1)</span>（右 2 下 1）</div>
+      </div>
+      <div class="box" id="proof">
+        <div>① <span class="hl">△ABF ≅ △CAE</span>（SAS）</div>
+        <div>② ∠BAF = ∠ACE</div>
+        <div>③ ∠AEC = 90° ⇒ ∠CAE + ∠ACE = 90°</div>
+        <div>④ ∴ ∠BAF + ∠CAE = 90°</div>
+        <div class="ans">∴ AB ⊥ AC</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+let mode = 1;
+function draw() {
+  svg.innerHTML = '';
+  const step = 76, ox = 58, oy = 58;
+  const pt = (gx, gy) => [ox + gx*step, oy + gy*step];
+  // 4x4 grid
+  for (let i = 0; i <= 4; i++) {
+    el('line', { x1: ox, y1: oy+i*step, x2: ox+4*step, y2: oy+i*step, stroke: '#cbd5e1', 'stroke-width': 1.5 });
+    el('line', { x1: ox+i*step, y1: oy, x2: ox+i*step, y2: oy+4*step, stroke: '#cbd5e1', 'stroke-width': 1.5 });
+  }
+  const A = pt(1, 1), B = pt(0, 3), F = pt(1, 3), E = pt(1, 2), C1 = pt(3, 2), C2 = pt(2, 4);
+  el('polygon', { points: `${A} ${B} ${F}`, fill: 'rgba(37,99,235,0.2)', stroke: '#2563eb', 'stroke-width': 2.2 });
+  el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: '#1e293b', 'stroke-width': 3.2 });
+  if (mode === 1) {
+    el('polygon', { points: `${A} ${E} ${C1}`, fill: 'rgba(234,88,12,0.22)', stroke: '#ea580c', 'stroke-width': 2.2 });
+    el('line', { x1: A[0], y1: A[1], x2: C1[0], y2: C1[1], stroke: '#ea580c', 'stroke-width': 3.2 });
+    // Right angle at A
+    const u1 = [-1/Math.sqrt(5), 2/Math.sqrt(5)], u2 = [2/Math.sqrt(5), 1/Math.sqrt(5)], r = 14;
+    el('path', { d: `M ${A[0]+u1[0]*r},${A[1]+u1[1]*r} L ${A[0]+(u1[0]+u2[0])*r},${A[1]+(u1[1]+u2[1])*r} L ${A[0]+u2[0]*r},${A[1]+u2[1]*r}`, fill: 'none', stroke: '#dc2626', 'stroke-width': 2 });
+    txt(C1[0]+18, C1[1]+4, 'C', '#ea580c'); txt(E[0]+16, E[1]-10, 'E', '#1e293b');
+  } else {
+    el('polygon', { points: `${B} ${C2} ${[F[0],F[1]]}`, fill: 'rgba(22,163,74,0.22)', stroke: '#16a34a', 'stroke-width': 2.2 });
+    el('line', { x1: B[0], y1: B[1], x2: C2[0], y2: C2[1], stroke: '#16a34a', 'stroke-width': 3.2 });
+    const u1 = [1/Math.sqrt(5), -2/Math.sqrt(5)], u2 = [2/Math.sqrt(5), 1/Math.sqrt(5)], r = 14;
+    el('path', { d: `M ${B[0]+u1[0]*r},${B[1]+u1[1]*r} L ${B[0]+(u1[0]+u2[0])*r},${B[1]+(u1[1]+u2[1])*r} L ${B[0]+u2[0]*r},${B[1]+u2[1]*r}`, fill: 'none', stroke: '#dc2626', 'stroke-width': 2 });
+    txt(C2[0]+18, C2[1]+10, 'C′', '#16a34a');
+  }
+  for (const [x, y, c] of [A, B, F].map(p => [p[0], p[1], '#dc2626'])) el('circle', { cx: x, cy: y, r: 4.5, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+  txt(A[0]-12, A[1]-18, 'A'); txt(B[0]-18, B[1]+4, 'B'); txt(F[0]+16, F[1]-12, 'F', '#1e293b');
+}
+b1Btn.onclick = () => { mode = 1; b1Btn.classList.add('active'); b2Btn.classList.remove('active'); draw(); };
+b2Btn.onclick = () => { mode = 2; b2Btn.classList.add('active'); b1Btn.classList.remove('active'); draw(); };
+draw();
+</script>
+</body>
+</html>

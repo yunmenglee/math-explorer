@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共顶点相似（手拉手相似）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #4f46e5; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>共顶点相似（手拉手相似模型）</h1>
+    <p>△ADE ∽ △ABC（共顶点 A），绕 A 旋转后连线 BD、CE 可得第二组相似 △DAB ∽ △EAC</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="m1Btn" class="active">① △ADE ∽ △ABC</button>
+        <button id="m2Btn">② △DAB ∽ △EAC</button>
+      </div>
+      <div class="ctrl"><label>旋转张角 <span id="rotVal">36°</span></label><input type="range" id="rotSlider" min="18" max="68" value="36"></div>
+      <div class="ctrl"><label>相似比 k <span id="kVal">0.78</span></label><input type="range" id="kSlider" min="55" max="105" value="78"></div>
+      <div class="box" id="info"></div>
+      <div class="box" id="concl"></div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function rot(P, C, deg) {
+  const a = deg * Math.PI / 180, dx = P[0]-C[0], dy = P[1]-C[1];
+  return [C[0]+dx*Math.cos(a)-dy*Math.sin(a), C[1]+dx*Math.sin(a)+dy*Math.cos(a)];
+}
+const dist = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+let mode = 1;
+function draw() {
+  svg.innerHTML = '';
+  const deg = +rotSlider.value, k = +kSlider.value / 100;
+  rotVal.textContent = deg + '°'; kVal.textContent = k.toFixed(2);
+  const A = [310, 58];
+  const B = [235, 295], C = [355, 275];
+  const D0 = [A[0] + k*(B[0]-A[0]), A[1] + k*(B[1]-A[1])];
+  const E0 = [A[0] + k*(C[0]-A[0]), A[1] + k*(C[1]-A[1])];
+  const D = rot(D0, A, deg), E = rot(E0, A, deg);
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(15,23,42,0.06)', stroke: '#1e293b', 'stroke-width': 2.2 });
+  el('polygon', { points: `${A} ${D} ${E}`, fill: 'rgba(37,99,235,0.12)', stroke: '#2563eb', 'stroke-width': 2.4 });
+  if (mode === 2) {
+    el('polygon', { points: `${D} ${A} ${B}`, fill: 'rgba(220,38,38,0.15)', stroke: '#dc2626', 'stroke-width': 2.2 });
+    el('polygon', { points: `${E} ${A} ${C}`, fill: 'rgba(234,88,12,0.15)', stroke: '#ea580c', 'stroke-width': 2.2 });
+    el('line', { x1: D[0], y1: D[1], x2: B[0], y2: B[1], stroke: '#dc2626', 'stroke-width': 2.6 });
+    el('line', { x1: E[0], y1: E[1], x2: C[0], y2: C[1], stroke: '#dc2626', 'stroke-width': 2.6 });
+  }
+  txt(A[0]+10, A[1]-16, 'A'); txt(B[0]-14, B[1]+16, 'B'); txt(C[0]+16, C[1]+14, 'C');
+  txt(D[0]-18, D[1]+4, 'D', '#2563eb'); txt(E[0]-14, E[1]+16, 'E', '#2563eb');
+
+  const BD = dist(B, D), CE = dist(C, E);
+  if (mode === 1) {
+    info.innerHTML = `<div>AD/AB = AE/AC = <span class="hl">${k.toFixed(2)}</span></div><div>∠1 = ∠2，∠D = ∠B</div>`;
+    concl.innerHTML = `<div class="ans">△ADE ∽ △ABC</div>`;
+  } else {
+    info.innerHTML = `<div>∠DAB = ∠EAC（公共角转换）</div><div>AD/AB = AE/AC = <span class="hl">${k.toFixed(2)}</span></div><div>DB / EC = <span class="hl">${(BD/CE).toFixed(2)}</span></div>`;
+    concl.innerHTML = `<div class="ans">△DAB ∽ △EAC（SAS）</div>`;
+  }
+}
+m1Btn.onclick = () => { mode = 1; m1Btn.classList.add('active'); m2Btn.classList.remove('active'); draw(); };
+m2Btn.onclick = () => { mode = 2; m2Btn.classList.add('active'); m1Btn.classList.remove('active'); draw(); };
+rotSlider.oninput = draw; kSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

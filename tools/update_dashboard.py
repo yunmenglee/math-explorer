@@ -150,6 +150,11 @@ BATCH_MAP = {
     'models/similar_slant_8.html': '第 26 批',
     'models/similar_three_perp.html': '第 26 批',
     'models/similar_double_perp.html': '第 26 批',
+    'models/similar_one_line_three_eq.html': '第 27 批',
+    'models/similar_shared_vertex.html': '第 27 批',
+    'models/div_pt_parallel_similar.html': '第 27 批',
+    'models/grid_congruent_perp.html': '第 27 批',
+    'models/rt_tri_similar_hl.html': '第 27 批',
 }
 
 MODEL_KEYWORDS = (
