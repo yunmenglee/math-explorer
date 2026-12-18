@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似三角形的性质：对应高线之比 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:none}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似三角形的性质：对应高线之比等于对应边之比 (A'H' / AH = k)</div>
+    <div class="hint">拖动左侧顶点 A、B、C 或调节相似比 k，观察对应高线 AH 与 A'H' 之比始终等于相似比</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 330">
+      <polygon id="poly0" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon id="poly1" fill="rgba(16,185,129,0.08)" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="ext0" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3"/>
+      <line id="ext1" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3"/>
+      <line id="alt0" stroke="#ef4444" stroke-width="2.5"/>
+      <line id="alt1" stroke="#ef4444" stroke-width="2.5"/>
+      <g id="rt"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>相似比 k：<strong id="kLbl">1.35</strong></span>
+    <input id="kSlider" type="range" min="0.55" max="1.55" step="0.05" value="1.35" oninput="setK(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">高线 AH</div><div class="v" id="vH0">0</div></div>
+    <div class="stat"><div class="k">高线 A'H'</div><div class="v" id="vH1">0</div></div>
+    <div class="stat"><div class="k">A'H' / AH</div><div class="v" id="vRH">1.35</div></div>
+    <div class="stat ok"><div class="k">对应边比 B'C'/BC</div><div class="v" id="vRB">1.35</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetTri()">↺ 复位</button>
+  </div>
+</div>
+<script>
+let A = {x:145,y:95}, B = {x:85,y:245}, C = {x:235,y:245};
+let kVal = 1.35, dragKey = null;
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function foot(P,Q,R){
+  const dx=R.x-Q.x, dy=R.y-Q.y, len2=dx*dx+dy*dy||1;
+  const t=((P.x-Q.x)*dx+(P.y-Q.y)*dy)/len2;
+  return {x:Q.x+t*dx, y:Q.y+t*dy, t};
+}
+function rtMark(H, A, B, C){
+  const ux=(A.x-H.x)/(dist(A,H)||1), uy=(A.y-H.y)/(dist(A,H)||1);
+  const vx=(C.x-B.x)/(dist(C,B)||1), vy=(C.y-B.y)/(dist(C,B)||1);
+  const s=9;
+  const p1={x:H.x+s*ux, y:H.y+s*uy};
+  const p2={x:H.x+s*ux+s*vx, y:H.y+s*uy+s*vy};
+  const p3={x:H.x+s*vx, y:H.y+s*vy};
+  return `<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y}" fill="none" stroke="#ef4444" stroke-width="1.5"/>`;
+}
+
+function render(){
+  const cx=(A.x+B.x+C.x)/3, cy=(A.y+B.y+C.y)/3;
+  const sc=p=>({x:455+(p.x-cx)*kVal, y:180+(p.y-cy)*kVal});
+  const Ap=sc(A), Bp=sc(B), Cp=sc(C);
+  const H = foot(A,B,C), Hp = foot(Ap,Bp,Cp);
+
+  document.getElementById('poly0').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  document.getElementById('poly1').setAttribute('points', `${Ap.x},${Ap.y} ${Bp.x},${Bp.y} ${Cp.x},${Cp.y}`);
+
+  const setL=(id,p,q)=>{const el=document.getElementById(id);el.setAttribute('x1',p.x);el.setAttribute('y1',p.y);el.setAttribute('x2',q.x);el.setAttribute('y2',q.y);};
+  setL('alt0',A,H); setL('alt1',Ap,Hp);
+  setL('ext0', H.t<0?B:(H.t>1?C:H), H);
+  setL('ext1', Hp.t<0?Bp:(Hp.t>1?Cp:Hp), Hp);
+
+  document.getElementById('rt').innerHTML = rtMark(H,A,B,C) + rtMark(Hp,Ap,Bp,Cp);
+
+  const nodes = [
+    {k:'A',p:A,c:'#4f46e5',drag:'A',dx:0,dy:-12},
+    {k:'B',p:B,c:'#4f46e5',drag:'B',dx:-14,dy:16},
+    {k:'C',p:C,c:'#4f46e5',drag:'C',dx:14,dy:16},
+    {k:'H',p:H,c:'#ef4444',drag:'',dx:0,dy:18},
+    {k:"A'",p:Ap,c:'#059669',drag:'',dx:0,dy:-12},
+    {k:"B'",p:Bp,c:'#059669',drag:'',dx:-14,dy:16},
+    {k:"C'",p:Cp,c:'#059669',drag:'',dx:14,dy:16},
+    {k:"H'",p:Hp,c:'#ef4444',drag:'',dx:0,dy:18}
+  ];
+  document.getElementById('pts').innerHTML = nodes.map(n => `
+    <circle ${n.drag?`data-k="${n.drag}" style="cursor:grab"`:''} cx="${n.p.x}" cy="${n.p.y}" r="${n.drag?7:4.5}" fill="${n.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${n.p.x+n.dx}" y="${n.p.y+n.dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${n.c}">${n.k}</text>
+  `).join('');
+
+  const d0=dist(A,H), d1=dist(Ap,Hp);
+  const rH=(d1/(d0||1)).toFixed(2), rB=(dist(Bp,Cp)/(dist(B,C)||1)).toFixed(2);
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('vH0').textContent = d0.toFixed(1);
+  document.getElementById('vH1').textContent = d1.toFixed(1);
+  document.getElementById('vRH').textContent = rH;
+  document.getElementById('vRB').textContent = rB;
+  document.getElementById('badge').textContent = `✓ 对应高线比 A'H'/AH = ${rH} = 对应边比 B'C'/BC = ${rB} (相似比 k)`;
+}
+
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+function resetTri(){ A={x:145,y:95}; B={x:85,y:245}; C={x:235,y:245}; setK(1.35); }
+
+const svg = document.getElementById('svg');
+function getPt(evt){
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {x: Math.max(35, Math.min(265, p.x)), y: Math.max(45, Math.min(295, p.y))};
+}
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.getAttribute && e.target.getAttribute('data-k');
+  if(k){ dragKey = k; svg.setPointerCapture(e.pointerId); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!dragKey) return;
+  const p = getPt(e);
+  if(dragKey==='A') A=p; else if(dragKey==='B') B=p; else C=p;
+  render();
+});
+svg.addEventListener('pointerup', () => dragKey = null);
+svg.addEventListener('pointercancel', () => dragKey = null);
+render();
+</script>
+</body>
+</html>

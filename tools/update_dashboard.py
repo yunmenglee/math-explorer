@@ -115,6 +115,11 @@ BATCH_MAP = {
     'models/similar_tri_sas.html': '第 19 批',
     'models/similar_tri_sss.html': '第 19 批',
     'models/similar_tri_prop_angles.html': '第 19 批',
+    'models/similar_tri_prop_sides.html': '第 20 批',
+    'models/similar_tri_prop_medians.html': '第 20 批',
+    'models/similar_tri_prop_altitudes.html': '第 20 批',
+    'models/similar_tri_prop_bisectors.html': '第 20 批',
+    'models/similar_tri_prop_perimeter.html': '第 20 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-16 17:30:16",
+  "generated_at": "2026-12-18 10:35:48",
   "git": {
-    "local_head": "9f33f86",
-    "local_head_full": "9f33f86b6982854752c06bde13bd69ace8ef17b0",
-    "origin_head": "9f33f86",
-    "origin_head_full": "9f33f86b6982854752c06bde13bd69ace8ef17b0",
+    "local_head": "0f683fc",
+    "local_head_full": "0f683fc3d3301ad3a51737dae23b087b16ba3018",
+    "origin_head": "0f683fc",
+    "origin_head_full": "0f683fc3d3301ad3a51737dae23b087b16ba3018",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 101,
-    "pushed_models": 96,
+    "generated_models": 106,
+    "pushed_models": 101,
     "pending_push_models": 5,
-    "candidate_models": 40,
+    "candidate_models": 35,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -641,7 +641,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prelim_thm.html",
       "batch": "第 19 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行于三角形一边的直线和其他两边相交，所构成的三角形与原三\n角形相似"
     },
     {
@@ -653,7 +653,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_aa.html",
       "batch": "第 19 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "判定定理：两角对应相等的两个三角形相似；"
     },
     {
@@ -665,7 +665,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_sas.html",
       "batch": "第 19 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "判定定理：两边对应成比例，且夹角相等的两个三角形相似；"
     },
     {
@@ -677,7 +677,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_sss.html",
       "batch": "第 19 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "判定定理：三边对应成比例的两个三角形相似"
     },
     {
@@ -689,8 +689,68 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_angles.html",
       "batch": "第 19 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "1.对应角相等"
+    },
+    {
+      "title": "相似三角形的性质-边等比",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_sides.html",
+      "batch": "第 20 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "2.对应边成比例"
+    },
+    {
+      "title": "相似三角形的性质-对应中线",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_medians.html",
+      "batch": "第 20 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对应中线之比等于对应边之比"
+    },
+    {
+      "title": "相似三角形的性质-对应高线",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_altitudes.html",
+      "batch": "第 20 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对应高线之比等于对应边之比"
+    },
+    {
+      "title": "相似三角形的性质-对应角平分线",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_bisectors.html",
+      "batch": "第 20 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对应角平分线之比等于对应边之比"
+    },
+    {
+      "title": "相似三角形的周长比",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_perimeter.html",
+      "batch": "第 20 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "周长之比等于相似比"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -1235,66 +1295,6 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "candidates": [
     {
-      "title": "相似三角形的性质-边等比",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "2.对应边成比例"
-    },
-    {
-      "title": "相似三角形的性质-对应中线",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对应中线之比等于对应边之比"
-    },
-    {
-      "title": "相似三角形的性质-对应高线",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对应高线之比等于对应边之比"
-    },
-    {
-      "title": "相似三角形的性质-对应角平分线",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对应角平分线之比等于对应边之比"
-    },
-    {
-      "title": "相似三角形的周长比",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "周长之比等于相似比"
-    },
-    {
       "title": "相似三角形的面积比",
       "stage": "初中",
       "c1": "图形的变化",
@@ -1755,6 +1755,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "0f683fc",
+      "date": "2026-12-17 10:44:45 +0800",
+      "message": "feat: add batch 19 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "9f33f86",
       "date": "2026-12-16 17:29:02 +0800",
       "message": "feat: add batch 18 geometry models",
@@ -1836,12 +1842,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "2384d84",
       "date": "2026-12-16 13:47:53 +0800",
       "message": "data: 过圆内一点的最短弦 换新版配图(image279_v3)",
-      "pushed": true
-    },
-    {
-      "hash": "a7a28ac",
-      "date": "2026-12-16 13:42:40 +0800",
-      "message": "fix: place right-angle mark at E inside triangle AED",
       "pushed": true
     }
   ],
