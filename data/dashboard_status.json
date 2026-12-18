@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-18 18:11:47",
+  "generated_at": "2026-12-18 18:27:45",
   "git": {
-    "local_head": "2927d4a",
-    "local_head_full": "2927d4a60d35923b1d301b3fce21d930f215eff6",
-    "origin_head": "2927d4a",
-    "origin_head_full": "2927d4a60d35923b1d301b3fce21d930f215eff6",
+    "local_head": "d8dcca0",
+    "local_head_full": "d8dcca0d1d2cc23fc31d47376a3add4ff3bfcbf9",
+    "origin_head": "d8dcca0",
+    "origin_head_full": "d8dcca0d1d2cc23fc31d47376a3add4ff3bfcbf9",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
@@ -1754,6 +1754,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "d8dcca0",
+      "date": "2026-12-18 18:11:47 +0800",
+      "message": "fix: update description for 角平分线垂直全等",
+      "pushed": true
+    },
+    {
       "hash": "2927d4a",
       "date": "2026-12-18 16:32:23 +0800",
       "message": "fix: remove duplicate '的' in entry 2849 description",
@@ -1835,12 +1841,6 @@
       "hash": "bb7e7d6",
       "date": "2026-12-16 16:56:02 +0800",
       "message": "feat: add batch 15 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "1199976",
-      "date": "2026-12-16 16:35:14 +0800",
-      "message": "feat: add batch 14 geometry models",
       "pushed": true
     }
   ],
