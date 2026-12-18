@@ -1,10 +1,10 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 18:34:59",
+  "generated_at": "2026-12-18 18:37:33",
   "git": {
-    "local_head": "24ea8e6",
-    "local_head_full": "24ea8e6c2b2199dc0ed0b5b2e71f9c195c6c9d3d",
-    "origin_head": "24ea8e6",
-    "origin_head_full": "24ea8e6c2b2199dc0ed0b5b2e71f9c195c6c9d3d",
+    "local_head": "08baaf7",
+    "local_head_full": "08baaf7a465ebd56624f41a60dc646efcc6d9a1f",
+    "origin_head": "08baaf7",
+    "origin_head_full": "08baaf7a465ebd56624f41a60dc646efcc6d9a1f",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
@@ -1146,7 +1146,7 @@ window.__DASHBOARD_STATUS__ = {
       "batch": "第 3 批",
       "generated": true,
       "push_state": "pushed",
-      "desc": "有一个定点P在角的内部和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
+      "desc": "有一个定点P在角的内部和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P'作P'N⊥OA，交OB于点M，P'N=PM+MN ,垂线段最短，则线段和最小"
     },
     {
       "title": "平行线+角平分线得等腰三角形",
@@ -1754,6 +1754,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "08baaf7",
+      "date": "2026-12-18 18:35:21 +0800",
+      "message": "fix(copy): 修正将军饮马+垂线段线段和最短（定点在角的边上）描述笔误",
+      "pushed": true
+    },
+    {
       "hash": "24ea8e6",
       "date": "2026-12-18 18:30:19 +0800",
       "message": "fix(images): 重绘彩色版角平分线垂直全等配图 (image210_v3.webp)，修正 DE 垂直度",
@@ -1835,12 +1841,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "889bf7c",
       "date": "2026-12-16 17:14:02 +0800",
       "message": "feat: add batch 17 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "57c2bbd",
-      "date": "2026-12-16 17:06:19 +0800",
-      "message": "feat: add batch 16 geometry models",
       "pushed": true
     }
   ],
