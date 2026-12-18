@@ -23846,7 +23846,7 @@
     "x": "角平分线的定义;平行线的性质定理3;三角形的内角和定理;；角平分线的定义;平行线的性质定理3;三角形的内角和定理;；角平分线的定义；\n平行线的性质定理3；\n三角形内角和180°；",
     "src": "de",
     "tp": "extend",
-    "img": "image166.webp",
+    "img": "image166_v2.webp",
     "areas": [],
     "model": "models/parallel_cointerior_bisectors_perp.html"
   },
@@ -23860,7 +23860,7 @@
     "x": "平行线的性质定理3;等式性质1;等式性质2;；平行线的性质定理3;等式性质1;等式性质2;；平行线的性质定理3；\n等式性质1；\n等式性质2；",
     "src": "de",
     "tp": "extend",
-    "img": "image167.webp",
+    "img": "image167_v2.webp",
     "areas": [],
     "model": "models/parallel_pencil.html"
   },
@@ -23874,7 +23874,7 @@
     "x": "平行线的性质定理2;等式性质1;等式性质2;；平行线的性质定理2;等式性质1;等式性质2;；平行线的性质定理2；\n等式性质1；\n等式性质2；",
     "src": "de",
     "tp": "extend",
-    "img": "image168.webp",
+    "img": "image168_v2.webp",
     "areas": [],
     "model": "models/parallel_pigfoot.html"
   },
@@ -23888,7 +23888,7 @@
     "x": "平行线的性质定理1;三角形的外角等于它不相邻的两个内角的和;；平行线的性质定理1;三角形的外角等于它不相邻的两个内角的和;；平行线的性质定理1；\n三角形的外角等于它不相邻的两个内角的和；",
     "src": "de",
     "tp": "extend",
-    "img": "image169.webp",
+    "img": "image169_v2.webp",
     "areas": [],
     "model": "models/parallel_stinky_foot.html"
   },
@@ -23902,7 +23902,7 @@
     "x": "平行线的性质定理1;三角形的外角等于它不相邻的两个内角的和;；平行线的性质定理1;三角形的外角等于它不相邻的两个内角的和;；平行线的性质定理1；\n三角形的外角等于它不相邻的两个内角的和；",
     "src": "de",
     "tp": "extend",
-    "img": "image170.webp",
+    "img": "image170_v2.webp",
     "areas": [],
     "model": "models/parallel_fracture.html"
   },
@@ -23916,7 +23916,7 @@
     "x": "平行线的性质定理2;等式性质1;等式性质2;；平行线的性质定理2;等式性质1;等式性质2;；平行线的性质定理2；\n等式性质1;\n等式性质2；",
     "src": "de",
     "tp": "extend",
-    "img": "image171.webp",
+    "img": "image171_v2.webp",
     "areas": [],
     "model": "models/parallel_sawtooth.html"
   },
@@ -23930,7 +23930,7 @@
     "x": "平行线的性质定理3；平行线的性质定理3；两直线平行同旁内角互补",
     "src": "de",
     "tp": "extend",
-    "img": "eraser_model_v2.webp",
+    "img": "eraser_model_v3.webp",
     "areas": [],
     "model": "models/parallel_eraser.html"
   },

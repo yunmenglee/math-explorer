@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-18 18:37:33",
+  "generated_at": "2026-12-18 19:01:01",
   "git": {
-    "local_head": "08baaf7",
-    "local_head_full": "08baaf7a465ebd56624f41a60dc646efcc6d9a1f",
-    "origin_head": "08baaf7",
-    "origin_head_full": "08baaf7a465ebd56624f41a60dc646efcc6d9a1f",
+    "local_head": "2bae81e",
+    "local_head_full": "2bae81ee217064b02015d71d3b87915df06e0f48",
+    "origin_head": "2bae81e",
+    "origin_head_full": "2bae81ee217064b02015d71d3b87915df06e0f48",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
@@ -1754,6 +1754,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "2bae81e",
+      "date": "2026-12-18 18:39:36 +0800",
+      "message": "fix(copy): 修正将军饮马+垂线段线段和最短（定点在角的内部）描述笔误",
+      "pushed": true
+    },
+    {
       "hash": "08baaf7",
       "date": "2026-12-18 18:35:21 +0800",
       "message": "fix(copy): 修正将军饮马+垂线段线段和最短（定点在角的边上）描述笔误",
@@ -1835,12 +1841,6 @@
       "hash": "9f33f86",
       "date": "2026-12-16 17:29:02 +0800",
       "message": "feat: add batch 18 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "889bf7c",
-      "date": "2026-12-16 17:14:02 +0800",
-      "message": "feat: add batch 17 geometry models",
       "pushed": true
     }
   ],
