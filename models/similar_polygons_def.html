@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似多边形的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .stat.warn{background:#fff7ed;border-color:#fed7aa}
+  .stat.warn .v{color:#ea580c}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似多边形的定义：对应角相等，且对应边成比例（缺一不可）</div>
+    <div class="hint">分别调节矩形的横向缩放 kₓ 与纵向缩放 kᵧ，感受“仅对应角相等但边不成比例”时不相似</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <rect id="r0" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" rx="2"/>
+      <rect id="r1" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="2.4" rx="2"/>
+      <g id="lbls"></g>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>横向比例 kₓ：<strong id="kxLbl">1.40</strong></span><input id="kxSlider" type="range" min="0.8" max="1.8" step="0.05" value="1.4" oninput="setK('x',this.value)"></div>
+    <div class="ctrl-item"><span>纵向比例 kᵧ：<strong id="kyLbl">1.40</strong></span><input id="kySlider" type="range" min="0.8" max="1.8" step="0.05" value="1.4" oninput="setK('y',this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">对应角</div><div class="v">均为 90° ✓</div></div>
+    <div class="stat"><div class="k">宽之比 (kₓ)</div><div class="v" id="vKx">1.40</div></div>
+    <div class="stat"><div class="k">高之比 (kᵧ)</div><div class="v" id="vKy">1.40</div></div>
+    <div class="stat ok" id="stBox"><div class="k">相似判定</div><div class="v" id="vSim">相似多边形 ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="matchXY()">✨ 令 kₓ = kᵧ（相似）</button>
+    <button onclick="setXY(1.7, 1.0)">反例：矩形不全相似</button>
+    <button onclick="setXY(1.4, 1.4)">↺ 复位</button>
+  </div>
+</div>
+<script>
+const w0 = 120, h0 = 80;
+let kx = 1.4, ky = 1.4;
+
+function render(){
+  const r0 = document.getElementById('r0'), r1 = document.getElementById('r1');
+  const x0 = 145 - w0/2, y0 = 175 - h0/2;
+  r0.setAttribute('x', x0); r0.setAttribute('y', y0); r0.setAttribute('width', w0); r0.setAttribute('height', h0);
+
+  const w1 = w0*kx, h1 = h0*ky;
+  const x1 = 445 - w1/2, y1 = 175 - h1/2;
+  const sim = Math.abs(kx - ky) < 0.01;
+  r1.setAttribute('x', x1); r1.setAttribute('y', y1); r1.setAttribute('width', w1); r1.setAttribute('height', h1);
+  r1.setAttribute('stroke', sim ? '#059669' : '#ea580c');
+  r1.setAttribute('fill', sim ? 'rgba(16,185,129,0.14)' : 'rgba(249,115,22,0.12)');
+
+  document.getElementById('lbls').innerHTML = `
+    <text x="${x0+w0/2}" y="${y0+h0+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">w = ${w0}</text>
+    <text x="${x0-18}" y="${y0+h0/2+4}" text-anchor="end" font-size="12" font-weight="700" fill="#4f46e5">h = ${h0}</text>
+    <text x="${x1+w1/2}" y="${y1+h1+18}" text-anchor="middle" font-size="12" font-weight="700" fill="${sim?'#059669':'#ea580c'}">w' = ${w1.toFixed(0)}</text>
+    <text x="${x1-12}" y="${y1+h1/2+4}" text-anchor="end" font-size="12" font-weight="700" fill="${sim?'#059669':'#ea580c'}">h' = ${h1.toFixed(0)}</text>
+  `;
+
+  document.getElementById('kxLbl').textContent = kx.toFixed(2);
+  document.getElementById('kyLbl').textContent = ky.toFixed(2);
+  document.getElementById('vKx').textContent = kx.toFixed(2);
+  document.getElementById('vKy').textContent = ky.toFixed(2);
+
+  const box = document.getElementById('stBox');
+  box.className = 'stat ' + (sim ? 'ok' : 'warn');
+  document.getElementById('vSim').textContent = sim ? '相似多边形 ✓' : '不相似 (边不成比例)';
+  const badge = document.getElementById('badge');
+  badge.textContent = sim
+    ? `✓ 四个角均为 90° 且 kₓ = kᵧ = ${kx.toFixed(2)} ⇒ 两个矩形相似`
+    : `⚠️ 虽然四角都是 90°，但宽比 ${kx.toFixed(2)} ≠ 高比 ${ky.toFixed(2)} ⇒ 不相似！`;
+  badge.setAttribute('fill', sim ? '#059669' : '#ea580c');
+}
+
+function setK(axis, v){ if(axis==='x') kx=Number(v); else ky=Number(v); render(); }
+function matchXY(){ setXY(kx, kx); }
+function setXY(x,y){ kx=x; ky=y; document.getElementById('kxSlider').value=x; document.getElementById('kySlider').value=y; render(); }
+render();
+</script>
+</body>
+</html>

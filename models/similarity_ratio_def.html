@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>相似比的定义 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">相似比的定义：相似多边形对应边的比叫做相似比 (k = a' / a)</div>
+    <div class="hint">拖动滑块改变相似比 k，观察放大 (k&gt;1)、全等 (k=1) 与缩小 (k&lt;1) 三种情形及顺序倒数关系</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="p0" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon id="p1" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+      <text id="lbl0" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5"></text>
+      <text id="lbl1" text-anchor="middle" font-size="12" font-weight="700" fill="#059669"></text>
+      <text id="badge" x="320" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>相似比 k = F' 与 F 的比：<strong id="kLbl">1.50</strong></span>
+    <input id="kSlider" type="range" min="0.5" max="1.8" step="0.05" value="1.5" oninput="setK(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">F' 对 F 的相似比</div><div class="v" id="vK">1.50</div></div>
+    <div class="stat"><div class="k">F 对 F' 的相似比 (1/k)</div><div class="v" id="vInv">0.67</div></div>
+    <div class="stat ok"><div class="k">缩放类型</div><div class="v" id="vType">放大 (k &gt; 1)</div></div>
+    <div class="stat"><div class="k">边长关系</div><div class="v" id="vSide">a' = 1.50a</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="setK(0.5)">缩小 (k = 0.5)</button>
+    <button onclick="setK(1.0)">全等 (k = 1.0)</button>
+    <button onclick="setK(1.5)">放大 (k = 1.5)</button>
+  </div>
+</div>
+<script>
+const base = [{x:0,y:-55},{x:52,y:-17},{x:32,y:45},{x:-32,y:45},{x:-52,y:-17}];
+const a0 = 64;
+let kVal = 1.5;
+
+function render(){
+  document.getElementById('p0').setAttribute('points', base.map(p=>`${160+p.x},${175+p.y}`).join(' '));
+  document.getElementById('p1').setAttribute('points', base.map(p=>`${450+p.x*kVal},${175+p.y*kVal}`).join(' '));
+
+  const l0 = document.getElementById('lbl0'), l1 = document.getElementById('lbl1');
+  l0.setAttribute('x', 160); l0.setAttribute('y', 240); l0.textContent = `底边 a = ${a0}`;
+  l1.setAttribute('x', 450); l1.setAttribute('y', 175 + 45*kVal + 20); l1.textContent = `底边 a' = ${(a0*kVal).toFixed(1)}`;
+
+  document.getElementById('kLbl').textContent = kVal.toFixed(2);
+  document.getElementById('vK').textContent = kVal.toFixed(2);
+  document.getElementById('vInv').textContent = (1/kVal).toFixed(2);
+  document.getElementById('vSide').textContent = `a' = ${kVal.toFixed(2)}a`;
+  const tp = Math.abs(kVal-1)<0.01 ? '全等图形 (k = 1)' : (kVal>1 ? '放大 (k > 1)' : '缩小 (k < 1)');
+  document.getElementById('vType').textContent = tp;
+  document.getElementById('badge').textContent = `✓ 注意顺序：F'∽F 的相似比为 ${kVal.toFixed(2)}，反过来 F∽F' 的相似比为 ${(1/kVal).toFixed(2)}`;
+}
+
+function setK(v){ kVal=Number(v); document.getElementById('kSlider').value=kVal; render(); }
+render();
+</script>
+</body>
+</html>

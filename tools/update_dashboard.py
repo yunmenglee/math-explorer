@@ -120,6 +120,11 @@ BATCH_MAP = {
     'models/similar_tri_prop_altitudes.html': '第 20 批',
     'models/similar_tri_prop_bisectors.html': '第 20 批',
     'models/similar_tri_prop_perimeter.html': '第 20 批',
+    'models/similar_tri_prop_area.html': '第 21 批',
+    'models/similar_polygons_def.html': '第 21 批',
+    'models/similarity_ratio_def.html': '第 21 批',
+    'models/similar_polygons_prop.html': '第 21 批',
+    'models/parallel_cointerior_bisectors_perp.html': '第 21 批',
 }
 
 MODEL_KEYWORDS = (

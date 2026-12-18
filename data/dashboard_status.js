@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 10:35:48",
+  "generated_at": "2026-12-18 10:49:31",
   "git": {
-    "local_head": "0f683fc",
-    "local_head_full": "0f683fc3d3301ad3a51737dae23b087b16ba3018",
-    "origin_head": "0f683fc",
-    "origin_head_full": "0f683fc3d3301ad3a51737dae23b087b16ba3018",
+    "local_head": "1f7ff20",
+    "local_head_full": "1f7ff20f97324e14746c45b20aa33233bf541368",
+    "origin_head": "1f7ff20",
+    "origin_head_full": "1f7ff20f97324e14746c45b20aa33233bf541368",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 106,
-    "pushed_models": 101,
+    "generated_models": 111,
+    "pushed_models": 106,
     "pending_push_models": 5,
-    "candidate_models": 35,
+    "candidate_models": 30,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -701,7 +701,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_sides.html",
       "batch": "第 20 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "2.对应边成比例"
     },
     {
@@ -713,7 +713,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_medians.html",
       "batch": "第 20 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对应中线之比等于对应边之比"
     },
     {
@@ -725,7 +725,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_altitudes.html",
       "batch": "第 20 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对应高线之比等于对应边之比"
     },
     {
@@ -737,7 +737,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_bisectors.html",
       "batch": "第 20 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对应角平分线之比等于对应边之比"
     },
     {
@@ -749,8 +749,68 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_perimeter.html",
       "batch": "第 20 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "周长之比等于相似比"
+    },
+    {
+      "title": "相似三角形的面积比",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_tri_prop_area.html",
+      "batch": "第 21 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "面积之比等于相似比的平方"
+    },
+    {
+      "title": "相似多边形的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_polygons_def.html",
+      "batch": "第 21 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "对应角相 等，对应成比例 的两个多边形 叫 做 相 似多边形"
+    },
+    {
+      "title": "相似比的定义",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similarity_ratio_def.html",
+      "batch": "第 21 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "相似多边形对应边的比也叫做相似比"
+    },
+    {
+      "title": "相似多边形的性质",
+      "stage": "初中",
+      "c1": "图形的变化",
+      "c2": "图形的相似",
+      "c3": "",
+      "model": "models/similar_polygons_prop.html",
+      "batch": "第 21 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "相似多边形的周长之比等于相似比；相似多边形的面积之比等于相\n似比的平方"
+    },
+    {
+      "title": "平行线内两同旁内角平分线互相垂直",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "平行线",
+      "c3": "平行线性质结合其它",
+      "model": "models/parallel_cointerior_bisectors_perp.html",
+      "batch": "第 21 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行线内两同旁内角的角平分线互相垂直（所成角度为90度）"
     },
     {
       "title": "平行线模型-铅笔型",
@@ -1295,66 +1355,6 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "candidates": [
     {
-      "title": "相似三角形的面积比",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "面积之比等于相似比的平方"
-    },
-    {
-      "title": "相似多边形的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "对应角相 等，对应成比例 的两个多边形 叫 做 相 似多边形"
-    },
-    {
-      "title": "相似比的定义",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "相似多边形对应边的比也叫做相似比"
-    },
-    {
-      "title": "相似多边形的性质",
-      "stage": "初中",
-      "c1": "图形的变化",
-      "c2": "图形的相似",
-      "c3": "",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "相似多边形的周长之比等于相似比；相似多边形的面积之比等于相\n似比的平方"
-    },
-    {
-      "title": "平行线内两同旁内角平分线互相垂直",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "平行线",
-      "c3": "平行线性质结合其它",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行线内两同旁内角的角平分线互相垂直（所成角度为90度）"
-    },
-    {
       "title": "平行+中点8字型全等",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1755,6 +1755,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "1f7ff20",
+      "date": "2026-12-18 10:44:51 +0800",
+      "message": "feat: add batch 20 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "0f683fc",
       "date": "2026-12-17 10:44:45 +0800",
       "message": "feat: add batch 19 geometry models",
@@ -1836,12 +1842,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "c44bdd5",
       "date": "2026-12-16 13:49:18 +0800",
       "message": "data: 平行弦间的弧相等 换白底配图(image280_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "2384d84",
-      "date": "2026-12-16 13:47:53 +0800",
-      "message": "data: 过圆内一点的最短弦 换新版配图(image279_v3)",
       "pushed": true
     }
   ],

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行线内两同旁内角平分线互相垂直 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  .ctrl-row input[type=range]{flex:1;min-width:140px;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .proof{margin-top:8px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;line-height:1.6;color:#334155}
+  .proof .eq{color:#dc2626;font-weight:700}
+  .proof .con{color:#ea580c;font-weight:700}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平行线内两同旁内角平分线互相垂直（AD ∥ BF ⇒ AC ⊥ BC）</div>
+    <div class="hint">1:1 对齐参考图：拖动截线 AB 倾斜角，观察 ∠1=∠2、∠3=∠4 且 ∠ACB 恒为 90°</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <!-- parallel lines AD and BF -->
+      <line x1="70" y1="78" x2="560" y2="78" stroke="#1e293b" stroke-width="2.4"/>
+      <line x1="70" y1="258" x2="560" y2="258" stroke="#1e293b" stroke-width="2.4"/>
+      <!-- transversal AB -->
+      <line id="segAB" stroke="#4f46e5" stroke-width="2.4"/>
+      <!-- angle bisectors AC and BC -->
+      <line id="rayAC" stroke="#ef4444" stroke-width="2.3"/>
+      <line id="rayBC" stroke="#0ea5e9" stroke-width="2.3"/>
+      <g id="arcs"></g>
+      <path id="rtC" fill="none" stroke="#059669" stroke-width="2"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-row">
+    <span>同旁内角 ∠ABF 大小：<strong id="angLbl">56°</strong></span>
+    <input id="angSlider" type="range" min="30" max="140" value="56" oninput="setAng(this.value)">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠1 = ∠2 (½∠BAD)</div><div class="v" id="v12">62.0°</div></div>
+    <div class="stat"><div class="k">∠3 = ∠4 (½∠ABF)</div><div class="v" id="v34">28.0°</div></div>
+    <div class="stat"><div class="k">∠2 + ∠3</div><div class="v" id="vSum">90.0°</div></div>
+    <div class="stat ok"><div class="k">AC 与 BC 关系</div><div class="v">∠ACB = 90° (⊥) ✓</div></div>
+  </div>
+  <div class="proof">
+    <div><span class="eq">AC</span> 平分 <span class="eq">∠BAD</span>，<span class="eq">BC</span> 平分 <span class="eq">∠ABF</span>（角平分线的性质）⇒ <span class="eq">∠1 = ∠2</span>，<span class="eq">∠3 = ∠4</span>；</div>
+    <div><span class="eq">AD ∥ BF</span>（两直线平行，同旁内角互补）⇒ <span class="eq">∠1 + ∠2 + ∠3 + ∠4 = 180°</span>；等量代换得 <span class="con">∠2 + ∠3 = 90° / AC ⊥ BC</span>。</div>
+  </div>
+  <div class="btns">
+    <button onclick="setAng(56)">↺ 复位 (参考图角度)</button>
+    <button onclick="setAng(90)">截线垂直 (∠ABF = 90°)</button>
+    <button onclick="setAng(120)">钝角情形 (∠ABF = 120°)</button>
+  </div>
+</div>
+<script>
+const yT = 78, yB = 258, H = yB - yT;
+let angABF = 56;
+
+function arc(V, a1, a2, r, col){
+  const p1 = {x: V.x + r*Math.cos(a1), y: V.y + r*Math.sin(a1)};
+  const p2 = {x: V.x + r*Math.cos(a2), y: V.y + r*Math.sin(a2)};
+  const d = a2 - a1;
+  const sw = d >= 0 ? 1 : 0;
+  return `<path d="M ${V.x} ${V.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sw} ${p2.x} ${p2.y} Z" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.4"/>`;
+}
+
+function render(){
+  const B = {x: 195, y: yB};
+  const abfRad = angABF * Math.PI / 180;
+  const A = {x: B.x + H / Math.tan(abfRad), y: yT};
+
+  // Angles in SVG coords (x right, y down)
+  // At A: AD is angle 0; AB is angle PI - abfRad (going down-left)
+  const badRad = Math.PI - abfRad;
+  const a1 = badRad / 2; // direction of AC from A
+  // At B: BF is angle 0; BA is angle -abfRad (going up-right)
+  const a4 = -abfRad / 2; // direction of BC from B
+
+  // Intersect AC and BC: A + s*(cos a1, sin a1) = B + t*(cos a4, sin a4)
+  const dx1 = Math.cos(a1), dy1 = Math.sin(a1);
+  const dx2 = Math.cos(a4), dy2 = Math.sin(a4);
+  const det = dx1*(-dy2) - dy1*(-dx2);
+  const s = ((B.x-A.x)*(-dy2) - (B.y-A.y)*(-dx2)) / det;
+  const C = {x: A.x + s*dx1, y: A.y + s*dy1};
+
+  const setL = (id, p, q) => { const el=document.getElementById(id); el.setAttribute('x1',p.x); el.setAttribute('y1',p.y); el.setAttribute('x2',q.x); el.setAttribute('y2',q.y); };
+  setL('segAB', A, B);
+  setL('rayAC', A, {x: C.x + 28*dx1, y: C.y + 28*dy1});
+  setL('rayBC', B, {x: C.x + 36*dx2, y: C.y + 36*dy2});
+
+  // Angle arcs for 1, 2, 3, 4
+  document.getElementById('arcs').innerHTML =
+    arc(A, 0, a1, 30, '#ef4444') +
+    arc(A, a1, badRad, 26, '#f97316') +
+    arc(B, -abfRad, a4, 28, '#0284c7') +
+    arc(B, a4, 0, 32, '#0ea5e9');
+
+  // Right angle marker at C (between CA and CB)
+  const u1x = -dx1, u1y = -dy1, u2x = -dx2, u2y = -dy2, rs = 12;
+  document.getElementById('rtC').setAttribute('d',
+    `M ${C.x+rs*u1x} ${C.y+rs*u1y} L ${C.x+rs*u1x+rs*u2x} ${C.y+rs*u1y+rs*u2y} L ${C.x+rs*u2x} ${C.y+rs*u2y}`);
+
+  const lblPos = (V, angMid, dist) => ({x: V.x + dist*Math.cos(angMid), y: V.y + dist*Math.sin(angMid) + 4});
+  const l1 = lblPos(A, a1/2, 42);
+  const l2 = lblPos(A, (a1+badRad)/2, 38);
+  const l3 = lblPos(B, (-abfRad+a4)/2, 40);
+  const l4 = lblPos(B, a4/2, 44);
+
+  const D = {x: Math.max(A.x + 120, 440), y: yT};
+  const F = {x: 470, y: yB};
+
+  document.getElementById('pts').innerHTML = `
+    <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+    <text x="${A.x}" y="${A.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">A</text>
+    <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+    <text x="${B.x}" y="${B.y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">B</text>
+    <circle cx="${C.x}" cy="${C.y}" r="5" fill="#059669" stroke="#fff" stroke-width="1.8"/>
+    <text x="${C.x-2}" y="${C.y+22}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">C</text>
+    <text x="${D.x}" y="${D.y-10}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">D</text>
+    <text x="${F.x}" y="${F.y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">F</text>
+    <text x="${l1.x}" y="${l1.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">1</text>
+    <text x="${l2.x}" y="${l2.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#f97316">2</text>
+    <text x="${l3.x}" y="${l3.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">3</text>
+    <text x="${l4.x}" y="${l4.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0ea5e9">4</text>
+  `;
+
+  const halfBAD = ((180 - angABF) / 2).toFixed(1);
+  const halfABF = (angABF / 2).toFixed(1);
+  document.getElementById('angLbl').textContent = angABF + '°';
+  document.getElementById('v12').textContent = halfBAD + '°';
+  document.getElementById('v34').textContent = halfABF + '°';
+  document.getElementById('vSum').textContent = (Number(halfBAD)+Number(halfABF)).toFixed(1) + '°';
+  document.getElementById('badge').textContent = `✓ ∠1=∠2=${halfBAD}°，∠3=∠4=${halfABF}° ⇒ ∠2+∠3=90°，AC ⊥ BC！`;
+}
+
+function setAng(v){ angABF = Number(v); document.getElementById('angSlider').value = angABF; render(); }
+render();
+</script>
+</body>
+</html>
