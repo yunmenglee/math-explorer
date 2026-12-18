@@ -140,6 +140,11 @@ BATCH_MAP = {
     'models/triangle_midline_4_congruent.html': '第 24 批',
     'models/rect_one_diag_rt_congruent.html': '第 24 批',
     'models/rect_two_diag_4_iso_congruent.html': '第 24 批',
+    'models/perp_diag_quad_area.html': '第 25 批',
+    'models/rhombus_drink_perp_min.html': '第 25 批',
+    'models/square_perp_equal.html': '第 25 批',
+    'models/square_center_overlap_area.html': '第 25 批',
+    'models/two_centers_bisect_area.html': '第 25 批',
 }
 
 MODEL_KEYWORDS = (

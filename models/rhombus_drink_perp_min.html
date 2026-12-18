@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菱形中将军饮马+垂线段最短求最值</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 11px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  input[type=range] { width: 100%; accent-color: #0d9488; }
+  .btn-row { display: flex; gap: 8px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.primary { background: #ea580c; color: #fff; border-color: #ea580c; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+  .ok { color: #059669; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>菱形中将军饮马 + 垂线段最短</h1>
+    <p>利用菱形轴对称性得 PC = PA，故 PC + PE = PA + PE ≥ AE′（AE′ ⊥ BC 即菱形的高）</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 360"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>动点 P（在 BD 上） <span id="pVal">30%</span></label><input type="range" id="pSlider" min="5" max="95" value="30"></div>
+      <div class="ctrl"><label>动点 E（在 BC 上） <span id="eVal">32%</span></label><input type="range" id="eSlider" min="5" max="95" value="32"></div>
+      <div class="btn-row">
+        <button class="primary" id="optBtn">吸附最优解</button>
+        <button id="resetBtn">重置</button>
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">A、P、E′ 共线且 AE′ ⊥ BC 时，PC + PE 最小 = 菱形的高</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const cx = 280, cy = 180, rx = 205, ry = 135;
+const A = [cx, cy-ry], B = [cx-rx, cy], C = [cx, cy+ry], D = [cx+rx, cy];
+// Foot E' of perpendicular from A to BC
+const BC = [C[0]-B[0], C[1]-B[1]], lenBC2 = BC[0]*BC[0]+BC[1]*BC[1];
+const tOpt = ((A[0]-B[0])*BC[0] + (A[1]-B[1])*BC[1]) / lenBC2;
+const Ep = [B[0] + tOpt*BC[0], B[1] + tOpt*BC[1]];
+// Intersection P' of AE' with BD (y = cy)
+const sOpt = (cy - A[1]) / (Ep[1] - A[1]);
+const Pp = [A[0] + sOpt*(Ep[0]-A[0]), cy];
+const pOptPct = Math.round((Pp[0]-B[0])/(D[0]-B[0])*100);
+const eOptPct = Math.round(tOpt*100);
+
+function draw() {
+  svg.innerHTML = '';
+  const pT = +pSlider.value/100, eT = +eSlider.value/100;
+  pVal.textContent = Math.round(pT*100) + '%';
+  eVal.textContent = Math.round(eT*100) + '%';
+  const P = [B[0] + pT*(D[0]-B[0]), cy];
+  const E = [B[0] + eT*BC[0], B[1] + eT*BC[1]];
+
+  el('polygon', { points: `${A} ${B} ${C} ${D}`, fill: '#fef9c3', stroke: '#1e3a8a', 'stroke-width': 2.5 });
+  el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+  el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#0d9488', 'stroke-width': 2.6 });
+
+  // Optimal altitude AE'
+  el('line', { x1: A[0], y1: A[1], x2: Ep[0], y2: Ep[1], stroke: '#ea580c', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' });
+  const uBC = [BC[0]/Math.sqrt(lenBC2), BC[1]/Math.sqrt(lenBC2)];
+  const uEA = [(A[0]-Ep[0])/Math.hypot(A[0]-Ep[0], A[1]-Ep[1]), (A[1]-Ep[1])/Math.hypot(A[0]-Ep[0], A[1]-Ep[1])];
+  const r = 11;
+  el('path', { d: `M ${Ep[0]+uBC[0]*r},${Ep[1]+uBC[1]*r} L ${Ep[0]+uBC[0]*r+uEA[0]*r},${Ep[1]+uBC[1]*r+uEA[1]*r} L ${Ep[0]+uEA[0]*r},${Ep[1]+uEA[1]*r}`, fill: 'none', stroke: '#ea580c', 'stroke-width': 1.8 });
+
+  // PA, PC, PE
+  el('line', { x1: P[0], y1: P[1], x2: A[0], y2: A[1], stroke: '#d946ef', 'stroke-width': 2.6 });
+  el('line', { x1: P[0], y1: P[1], x2: C[0], y2: C[1], stroke: '#d946ef', 'stroke-width': 2.6 });
+  el('line', { x1: P[0], y1: P[1], x2: E[0], y2: E[1], stroke: '#16a34a', 'stroke-width': 2.8 });
+
+  for (const [x, y, c] of [[A[0],A[1],'#1e3a8a'],[B[0],B[1],'#1e3a8a'],[C[0],C[1],'#1e3a8a'],[D[0],D[1],'#1e3a8a'],[P[0],P[1],'#2563eb'],[E[0],E[1],'#16a34a'],[Ep[0],Ep[1],'#ea580c']]) {
+    el('circle', { cx: x, cy: y, r: 4.8, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+  }
+  txt(A[0], A[1]-18, 'A', '#1e293b'); txt(B[0]-18, B[1], 'B', '#1e293b');
+  txt(C[0], C[1]+20, 'C', '#1e293b'); txt(D[0]+18, D[1], 'D', '#1e293b');
+  txt(P[0]-8, P[1]-18, 'P'); txt(E[0]-16, E[1]+14, 'E'); txt(Ep[0]-14, Ep[1]+18, "E′", '#ea580c');
+
+  const k = 40;
+  const PC = Math.hypot(P[0]-C[0], P[1]-C[1])/k;
+  const PE = Math.hypot(P[0]-E[0], P[1]-E[1])/k;
+  const minH = Math.hypot(A[0]-Ep[0], A[1]-Ep[1])/k;
+  const sum = PC + PE;
+  const ok = Math.abs(sum - minH) < 0.08;
+  info.innerHTML = `
+    <div>PC (= PA) = <strong>${PC.toFixed(2)}</strong></div>
+    <div>PE = <strong>${PE.toFixed(2)}</strong></div>
+    <div>当前 PC + PE = <span class="${ok ? 'ok' : 'hl'}">${sum.toFixed(2)}</span></div>
+    <div>最小值 AE′<sub>⊥</sub> = <span class="ans">${minH.toFixed(2)}</span></div>
+  `;
+}
+optBtn.onclick = () => { pSlider.value = pOptPct; eSlider.value = eOptPct; draw(); };
+resetBtn.onclick = () => { pSlider.value = 30; eSlider.value = 32; draw(); };
+pSlider.oninput = draw; eSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

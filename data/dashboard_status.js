@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 11:55:11",
+  "generated_at": "2026-12-18 11:59:56",
   "git": {
-    "local_head": "913bf5a",
-    "local_head_full": "913bf5a2d8cb83b859740d9824fb76d6cd60209d",
-    "origin_head": "913bf5a",
-    "origin_head_full": "913bf5a2d8cb83b859740d9824fb76d6cd60209d",
+    "local_head": "8655bce",
+    "local_head_full": "8655bcedba115dcb97d49c810c5b5301039ab132",
+    "origin_head": "8655bce",
+    "origin_head_full": "8655bcedba115dcb97d49c810c5b5301039ab132",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 126,
-    "pushed_models": 121,
+    "generated_models": 131,
+    "pushed_models": 126,
     "pending_push_models": 5,
-    "candidate_models": 15,
+    "candidate_models": 10,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -1265,7 +1265,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallelogram_two_diag_congruence.html",
       "batch": "第 24 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行四边形两对角线分得的两组相对的三角形全等"
     },
     {
@@ -1277,7 +1277,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallelogram_one_diag_congruence.html",
       "batch": "第 24 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行四边形一条对角线分得的两个三角形全等"
     },
     {
@@ -1313,7 +1313,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/triangle_midline_4_congruent.html",
       "batch": "第 24 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "三角形的三条中位线将原三角形分得四个三角形全等"
     },
     {
@@ -1325,7 +1325,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rect_one_diag_rt_congruent.html",
       "batch": "第 24 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "矩形一条对角线将矩形分为两个直角三角形，且这两个直角三角形全等"
     },
     {
@@ -1337,7 +1337,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rect_two_diag_4_iso_congruent.html",
       "batch": "第 24 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "矩形两条对角线将矩形分为四个等腰三角形，且相对的两个等腰三角形全等"
     },
     {
@@ -1353,6 +1353,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "图形沿某条直线折叠，\n1折叠后与折叠前的两部分是对称的；\n2.折叠前后两个图形全等，对应边相等、对应角相等；\n3.设边长，找直角三角形勾股定理列方程"
     },
     {
+      "title": "对角线垂直的四边形面积公式",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "菱形",
+      "model": "models/perp_diag_quad_area.html",
+      "batch": "第 25 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "菱形的面积等于对角线乘积的一半"
+    },
+    {
       "title": "菱形中的对称模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1365,6 +1377,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "菱形对角形上的点与相邻两边构成的两个三角形全等"
     },
     {
+      "title": "菱形中将军饮马+垂线段最短求最值",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "菱形",
+      "model": "models/rhombus_drink_perp_min.html",
+      "batch": "第 25 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "菱形对角线上一个动点P，一边上一个动点E和菱形一个角的顶点C，CP+PE最小值为菱形的高"
+    },
+    {
       "title": "菱形中的将军饮马",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1375,6 +1399,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "菱形对角线有一个动点，在对角线的同侧的两边上有两个定点，两定点与动点连线的线段和最小为一定点与另一定点关于对角线对称点的连线。"
+    },
+    {
+      "title": "正方形垂直必相等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/square_perp_equal.html",
+      "batch": "第 25 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "正方形内两组对边上的点构成的两条线段互相垂直时，这两条线段相等"
     },
     {
       "title": "正方形中的三垂直相似",
@@ -1413,6 +1449,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "正方形共顶点模型（手拉手模型），必出现两个三角形全等，且手拉手后两个条线段的夹角=90°"
     },
     {
+      "title": "过正方形对称中心的重叠面积",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/square_center_overlap_area.html",
+      "batch": "第 25 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "一个正方形的顶点在另一个正方形的对称中心，两个正方形重叠的面积=被过对称中心正方形面积的四分之一。"
+    },
+    {
       "title": "过中心对称图形对称中心的任一直线平分面积",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1423,6 +1471,18 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "过平行四边形中心对称点的真线将平行四边形的面积平分"
+    },
+    {
+      "title": "两对称中心连线平分面积",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "正方形",
+      "model": "models/two_centers_bisect_area.html",
+      "batch": "第 25 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个中心对称图形叠放或平放在同一平面内，用一条直线将两个图形面积平分——过两个中心对称图形的对称中心连线即可平分面积"
     },
     {
       "title": "定点定长求最值",
@@ -1534,66 +1594,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "对角线垂直的四边形面积公式",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "菱形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "菱形的面积等于对角线乘积的一半"
-    },
-    {
-      "title": "菱形中将军饮马+垂线段最短求最值",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "菱形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "菱形对角线上一个动点P，一边上一个动点E和菱形一个角的顶点C，CP+PE最小值为菱形的高"
-    },
-    {
-      "title": "正方形垂直必相等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "正方形内两组对边上的点构成的两条线段互相垂直时，这两条线段相等"
-    },
-    {
-      "title": "过正方形对称中心的重叠面积",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "一个正方形的顶点在另一个正方形的对称中心，两个正方形重叠的面积=被过对称中心正方形面积的四分之一。"
-    },
-    {
-      "title": "两对称中心连线平分面积",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "正方形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个中心对称图形叠放或平放在同一平面内，用一条直线将两个图形面积平分——过两个中心对称图形的对称中心连线即可平分面积"
-    },
     {
       "title": "线圆最值",
       "stage": "初中",
@@ -1755,6 +1755,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "8655bce",
+      "date": "2026-12-18 11:55:11 +0800",
+      "message": "feat: add batch 24 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "913bf5a",
       "date": "2026-12-18 11:50:34 +0800",
       "message": "feat: add batch 23 geometry models and colorized static images",
@@ -1836,12 +1842,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "85bebea",
       "date": "2026-12-16 15:33:01 +0800",
       "message": "feat: add batch 11 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "f3a43f3",
-      "date": "2026-12-16 14:30:29 +0800",
-      "message": "data: 三角形滚动路径问题 换白底配图(image288_v2)",
       "pushed": true
     }
   ],

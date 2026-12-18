@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>过正方形对称中心的重叠面积</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #7c3aed; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>过正方形对称中心的重叠面积</h1>
+    <p>正方形 OA₁B₁C₁ 的顶点固定在正方形 ABCD 的对称中心 O，绕 O 旋转时重叠面积恒定不变</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 380"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>旋转角 θ <span id="angVal">22°</span></label><input type="range" id="angSlider" min="0" max="90" value="22"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">S<sub>重叠</sub> = S<sub>△OEB</sub> + S<sub>△OBF</sub> = S<sub>△AOB</sub> = ¼ S<sub>正方形ABCD</sub></div>
+        <div style="font-size:12px;color:#475569;">依据：△AOE ≅ △BOF（ASA）</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function draw() {
+  svg.innerHTML = '';
+  const deg = +angSlider.value, th = deg * Math.PI / 180;
+  angVal.textContent = deg + '°';
+  const Ox = 320, Oy = 155, half = 110;
+  const A = [Ox-half, Oy-half], D = [Ox+half, Oy-half], B = [Ox-half, Oy+half], C = [Ox+half, Oy+half];
+  // Rotating square side L = 210, angle of OA1 measured CCW from (-1,0) downward
+  const L = 195;
+  const a1 = Math.PI - th; // ray OA1 goes left-slightly-up/down: actually reference has E on AB, F on BC
+  const angE = Math.PI - th; // math CCW from +x: if th=22°, angE=158° (left and up)
+  const angF = angE + Math.PI/2; // 248° (down and left)
+  const u1 = [Math.cos(angE), -Math.sin(angE)];
+  const u2 = [Math.cos(angF), -Math.sin(angF)];
+  const A1 = [Ox + L*u1[0], Oy + L*u1[1]];
+  const C1 = [Ox + L*u2[0], Oy + L*u2[1]];
+  const B1 = [Ox + L*(u1[0]+u2[0]), Oy + L*(u1[1]+u2[1])];
+
+  // Intersections E (with AB: x=Ox-half) and F (with BC: y=Oy+half)
+  const tE = (-half) / u1[0];
+  const E = [Ox-half, Oy + tE*u1[1]];
+  const tF = (half) / u2[1];
+  const F = [Ox + tF*u2[0], Oy+half];
+
+  // Base square ABCD
+  el('rect', { x: A[0], y: A[1], width: 2*half, height: 2*half, fill: '#f8fafc', stroke: '#1e293b', 'stroke-width': 2.5 });
+  // Diagonals
+  el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#94a3b8', 'stroke-width': 1.8 });
+  el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#94a3b8', 'stroke-width': 1.8 });
+
+  // Shaded overlap quadrilateral OEBF (colored into △OEB and △OBF)
+  el('polygon', { points: `${Ox},${Oy} ${E} ${B}`, fill: 'rgba(37,99,235,0.28)', stroke: 'none' });
+  el('polygon', { points: `${Ox},${Oy} ${B} ${F}`, fill: 'rgba(234,88,12,0.28)', stroke: 'none' });
+  el('polygon', { points: `${Ox},${Oy} ${E} ${B} ${F}`, fill: 'none', stroke: '#2563eb', 'stroke-width': 2.4 });
+
+  // Rotating square OA1B1C1
+  el('polygon', { points: `${Ox},${Oy} ${A1} ${B1} ${C1}`, fill: 'rgba(124,58,237,0.08)', stroke: '#7c3aed', 'stroke-width': 2.4 });
+
+  // Highlight congruent △AOE and △BOF slightly
+  el('polygon', { points: `${Ox},${Oy} ${A} ${E}`, fill: 'rgba(22,163,74,0.2)', stroke: '#16a34a', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
+
+  for (const [x, y] of [[Ox,Oy], E, F]) el('circle', { cx: x, cy: y, r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5 });
+  txt(A[0]-12, A[1]-14, 'A'); txt(D[0]+14, D[1]-14, 'D');
+  txt(B[0]-16, B[1]+12, 'B'); txt(C[0]+16, C[1]+12, 'C');
+  txt(Ox+14, Oy-14, 'O', '#dc2626');
+  txt(E[0]-18, E[1]+2, 'E', '#dc2626'); txt(F[0], F[1]+22, 'F', '#dc2626');
+  txt(A1[0]-16, A1[1]-12, 'A₁', '#7c3aed');
+  txt(B1[0]-18, B1[1]+12, 'B₁', '#7c3aed');
+  txt(C1[0]+14, C1[1]+16, 'C₁', '#7c3aed');
+
+  const sqArea = (2*half/40)**2;
+  const ovArea = sqArea / 4;
+  info.innerHTML = `
+    <div>正方形 ABCD 面积 = <strong>${sqArea.toFixed(2)}</strong></div>
+    <div>△AOE ≅ △BOF（旋转角 θ = ${deg}°）</div>
+    <div>当前重叠面积 = <span class="hl">${ovArea.toFixed(2)}</span>（恒等于 ¼）</div>
+  `;
+}
+angSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

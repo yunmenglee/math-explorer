@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>对角线垂直的四边形面积公式</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 280px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 11px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .btn-row { display: flex; gap: 8px; }
+  button { flex: 1; padding: 6px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>对角线互相垂直的四边形面积公式</h1>
+    <p>AC ⊥ BD（垂足为 O），则 S<sub>四边形ABCD</sub> = S<sub>△ABD</sub> + S<sub>△CBD</sub> = ½ AC · BD</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 380"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="rhombBtn">预设：菱形</button>
+        <button id="genBtn">预设：一般四边形</button>
+      </div>
+      <div class="ctrl"><label>OA <span id="oaVal">85</span></label><input type="range" id="oa" min="45" max="170" value="85"></div>
+      <div class="ctrl"><label>OC <span id="ocVal">125</span></label><input type="range" id="oc" min="45" max="170" value="125"></div>
+      <div class="ctrl"><label>OB <span id="obVal">85</span></label><input type="range" id="ob" min="45" max="170" value="85"></div>
+      <div class="ctrl"><label>OD <span id="odVal">150</span></label><input type="range" id="od" min="45" max="180" value="150"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div class="ans">S = ½ AC · BD</div>
+        <div style="font-size:12px;color:#475569;">注：考试解答题不能直接套用，需拆成两个三角形求面积相加。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const ids = ['oa', 'oc', 'ob', 'od'];
+function draw() {
+  svg.innerHTML = '';
+  const OA = +oa.value, OC = +oc.value, OB = +ob.value, OD = +od.value;
+  oaVal.textContent = OA; ocVal.textContent = OC; obVal.textContent = OB; odVal.textContent = OD;
+  const cx = 250, cy = 205, th = Math.PI / 4; // BD along 45°, AC along -45°
+  const uBD = [Math.cos(th), -Math.sin(th)];
+  const uAC = [-Math.sin(th), -Math.cos(th)];
+  const A = [cx + OA*uAC[0], cy + OA*uAC[1]];
+  const C = [cx - OC*uAC[0], cy - OC*uAC[1]];
+  const D = [cx + OD*uBD[0], cy + OD*uBD[1]];
+  const B = [cx - OB*uBD[0], cy - OB*uBD[1]];
+  const O = [cx, cy];
+
+  el('polygon', { points: `${A} ${B} ${D}`, fill: 'rgba(56,189,248,0.22)', stroke: '#0284c7', 'stroke-width': 2.2 });
+  el('polygon', { points: `${C} ${B} ${D}`, fill: 'rgba(251,146,60,0.22)', stroke: '#ea580c', 'stroke-width': 2.2 });
+  el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#dc2626', 'stroke-width': 2.8 });
+  el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#2563eb', 'stroke-width': 2.8 });
+  const s = 12;
+  const p1 = [O[0]+uBD[0]*s, O[1]+uBD[1]*s], p2 = [p1[0]-uAC[0]*s, p1[1]-uAC[1]*s], p3 = [O[0]-uAC[0]*s, O[1]-uAC[1]*s];
+  el('path', { d: `M ${p1} L ${p2} L ${p3}`, fill: 'rgba(100,116,139,0.25)', stroke: '#475569', 'stroke-width': 1.8 });
+  for (const [x, y] of [A, B, C, D, O]) el('circle', { cx: x, cy: y, r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5 });
+  txt(A[0]-16, A[1]-10, 'A'); txt(D[0]+14, D[1]-12, 'D');
+  txt(B[0]-14, B[1]+14, 'B'); txt(C[0]+14, C[1]+14, 'C');
+  txt(O[0]-12, O[1]-14, 'O');
+
+  const k = 30;
+  const ac = (OA+OC)/k, bd = (OB+OD)/k;
+  const s1 = 0.5*(OA/k)*bd, s2 = 0.5*(OC/k)*bd;
+  info.innerHTML = `
+    <div>S<sub>△ABD</sub> = ½·AO·BD = <strong>${s1.toFixed(2)}</strong></div>
+    <div>S<sub>△CBD</sub> = ½·CO·BD = <strong>${s2.toFixed(2)}</strong></div>
+    <div>AC = ${ac.toFixed(2)}，BD = ${bd.toFixed(2)}</div>
+    <div><span class="hl">½·AC·BD = ${(0.5*ac*bd).toFixed(2)}</span></div>
+  `;
+}
+rhombBtn.onclick = () => { oa.value = oc.value = 110; ob.value = od.value = 140; draw(); };
+genBtn.onclick = () => { oa.value = 85; oc.value = 125; ob.value = 85; od.value = 150; draw(); };
+ids.forEach(id => document.getElementById(id).oninput = draw);
+draw();
+</script>
+</body>
+</html>

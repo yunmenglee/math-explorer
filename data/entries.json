@@ -25242,7 +25242,8 @@
     "tp": "extend",
     "img": "image260_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/perp_diag_quad_area.html"
   },
   {
     "m": "初中",
@@ -25313,7 +25314,8 @@
     "tp": "extend",
     "img": "image264_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rhombus_drink_perp_min.html"
   },
   {
     "m": "初中",
@@ -25356,7 +25358,8 @@
     "tp": "extend",
     "img": "image266.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/square_perp_equal.html"
   },
   {
     "m": "初中",
@@ -25455,9 +25458,10 @@
     "x": "正方形的性质：对边平行;正方形的性质：四边相等;正方形的性质：邻边垂直;正方形的性质：对角线互垂;正方形的性质：对角线互分;正方形的性质：对角线相等;正方形的性质：对称性;ASA;全等三角形的性质;；正方形的性质：对边平行;正方形的性质：四边相等;正方形的性质：邻边垂直;正方形的性质：对角线互垂;正方形的性质：对角线互分;正方形的性质：对角线相等;正方形的性质：对称性;ASA;全等三角形的性质;；正方形的性质：对边平行；\n\n正方形的性质：四边相等；\n\n正方形的性质：邻边垂直；\n\n正方形的性质：对角线互垂；\n\n正方形的性质：对角线互分；\n\n正方形的性质：对角线相等；\n\n正方形的性质：对称性；\n\nASA；\n\n全等三角形的性质；",
     "src": "de",
     "tp": "extend",
-    "img": "image271_v2.webp",
+    "img": "image271_v3.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/square_center_overlap_area.html"
   },
   {
     "m": "初中",
@@ -25486,7 +25490,8 @@
     "tp": "extend",
     "img": "image273_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/two_centers_bisect_area.html"
   },
   {
     "m": "初中",

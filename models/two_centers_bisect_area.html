@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两对称中心连线平分面积</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #db2777, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #db2777; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>两对称中心连线平分面积</h1>
+    <p>过两个中心对称图形各自的对称中心 O₁、O₂ 作一条直线，该直线同时平分两图形面积</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 340"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="m1Btn" class="active">缺角型（减法）</button>
+        <button id="m2Btn">并列型（加法）</button>
+      </div>
+      <div class="ctrl"><label>直线偏转角度 <span id="angVal">0°</span></label><input type="range" id="angSlider" min="-20" max="20" value="0"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>方法：</strong></div>
+        <div class="ans">连接对称中心 O₁、O₂ 的直线必平分总面积</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+let mode = 1;
+function drawLineThrough(O1, O2, extraDeg, color = '#dc2626') {
+  const mx = (O1[0]+O2[0])/2, my = (O1[1]+O2[1])/2;
+  const base = Math.atan2(O2[1]-O1[1], O2[0]-O1[0]);
+  const a = base + extraDeg * Math.PI / 180;
+  const L = 240;
+  el('line', { x1: mx-L*Math.cos(a), y1: my-L*Math.sin(a), x2: mx+L*Math.cos(a), y2: my+L*Math.sin(a), stroke: color, 'stroke-width': 3 });
+}
+function draw() {
+  svg.innerHTML = '';
+  const extra = +angSlider.value;
+  angVal.textContent = (extra === 0 ? '0°（平分）' : (extra > 0 ? '+' : '') + extra + '°');
+  const col = extra === 0 ? '#dc2626' : '#94a3b8';
+
+  if (mode === 1) {
+    // Big parallelogram with small cutout parallelogram on bottom-left
+    const A = [165, 90], D = [415, 65], B = [95, 275], C = [345, 250];
+    const O2 = [(A[0]+C[0])/2, (A[1]+C[1])/2];
+    const c1 = [175, 222], c2 = [245, 215], c3 = [255, 259], c4 = [185, 266];
+    const O1 = [(c1[0]+c3[0])/2, (c1[1]+c3[1])/2];
+    el('polygon', { points: `${A} ${D} ${C} ${c3} ${c2} ${c1} ${c4} ${B}`, fill: '#fef3c7', stroke: '#1e3a8a', 'stroke-width': 2.5 });
+    // diagonals
+    el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#16a34a', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#2563eb', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    el('line', { x1: c1[0], y1: c1[1], x2: c3[0], y2: c3[1], stroke: '#a855f7', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
+    el('line', { x1: c2[0], y1: c2[1], x2: c4[0], y2: c4[1], stroke: '#a855f7', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
+    drawLineThrough(O1, O2, extra, col);
+    for (const [x, y] of [O1, O2]) el('circle', { cx: x, cy: y, r: 5.5, fill: '#0f172a', stroke: '#fff', 'stroke-width': 1.5 });
+    txt(O1[0]+18, O1[1]+14, 'O₁'); txt(O2[0]+18, O2[1]+14, 'O₂');
+    info.innerHTML = extra === 0
+      ? `<div>✅ 直线同时经过 <span class="hl">O₁</span> 和 <span class="hl">O₂</span>，同时平分大图形与挖空小图形 ⇒ 剩余面积恰好平分！</div>`
+      : `<div>⚠️ 当前偏转 ${extra}°，直线不再同时过两对称中心，面积不再平分。</div>`;
+  } else {
+    // Two adjacent parallelograms
+    const P1 = [[120,85],[320,80],[275,260],[75,265]];
+    const P2 = [[330,115],[455,105],[415,245],[290,255]];
+    const O1 = [(P1[0][0]+P1[2][0])/2, (P1[0][1]+P1[2][1])/2];
+    const O2 = [(P2[0][0]+P2[2][0])/2, (P2[0][1]+P2[2][1])/2];
+    el('polygon', { points: P1.join(' '), fill: '#dbeafe', stroke: '#1d4ed8', 'stroke-width': 2.5 });
+    el('polygon', { points: P2.join(' '), fill: '#dcfce7', stroke: '#16a34a', 'stroke-width': 2.5 });
+    el('line', { x1: P1[0][0], y1: P1[0][1], x2: P1[2][0], y2: P1[2][1], stroke: '#ea580c', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    el('line', { x1: P1[1][0], y1: P1[1][1], x2: P1[3][0], y2: P1[3][1], stroke: '#ea580c', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    el('line', { x1: P2[0][0], y1: P2[0][1], x2: P2[2][0], y2: P2[2][1], stroke: '#a855f7', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    el('line', { x1: P2[1][0], y1: P2[1][1], x2: P2[3][0], y2: P2[3][1], stroke: '#0d9488', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' });
+    drawLineThrough(O1, O2, extra, col);
+    for (const [x, y] of [O1, O2]) el('circle', { cx: x, cy: y, r: 5.5, fill: '#0f172a', stroke: '#fff', 'stroke-width': 1.5 });
+    txt(O1[0], O1[1]-18, 'O₁'); txt(O2[0], O2[1]-18, 'O₂');
+    info.innerHTML = extra === 0
+      ? `<div>✅ 直线同时经过 <span class="hl">O₁</span> 和 <span class="hl">O₂</span>，蓝、绿两个平行四边形面积各自平分 ⇒ 总面积恰好平分！</div>`
+      : `<div>⚠️ 当前偏转 ${extra}°，直线偏离两对称中心，总面积不再平分。</div>`;
+  }
+}
+m1Btn.onclick = () => { mode = 1; m1Btn.classList.add('active'); m2Btn.classList.remove('active'); angSlider.value = 0; draw(); };
+m2Btn.onclick = () => { mode = 2; m2Btn.classList.add('active'); m1Btn.classList.remove('active'); angSlider.value = 0; draw(); };
+angSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

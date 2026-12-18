@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正方形垂直必相等</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 11px; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>正方形垂直必相等（三垂直模型）</h1>
+    <p>正方形内连接两组对边上的两条线段互相垂直，则它们一定相等</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="m1Btn" class="active">① 过顶点 DE⊥AF</button>
+        <button id="m2Btn">② 一般 EF⊥GH</button>
+      </div>
+      <div class="ctrl"><label>点位置偏移 <span id="tVal">40%</span></label><input type="range" id="tSlider" min="15" max="80" value="40"></div>
+      <div class="ctrl" id="s2Wrap" style="display:none;"><label>平行平移位置 <span id="uVal">22%</span></label><input type="range" id="uSlider" min="8" max="42" value="22"></div>
+      <div class="box" id="info"></div>
+      <div class="box" id="concl"></div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+let mode = 1;
+function draw() {
+  svg.innerHTML = '';
+  const S = 240, x0 = 150, y0 = 60, x1 = x0+S, y1 = y0+S;
+  const t = +tSlider.value/100, u = +uSlider.value/100;
+  tVal.textContent = Math.round(t*100)+'%';
+  uVal.textContent = Math.round(u*100)+'%';
+  el('rect', { x: x0, y: y0, width: S, height: S, fill: '#bae6fd', stroke: '#0284c7', 'stroke-width': 2.4 });
+  txt(x0-16, y0-12, 'A'); txt(x1+16, y0-12, 'D');
+  txt(x0-16, y1+14, 'B'); txt(x1+16, y1+14, 'C');
+
+  if (mode === 1) {
+    const E = [x0, y0 + t*S], F = [x0 + t*S, y1];
+    const A = [x0, y0], D = [x1, y0];
+    el('polygon', { points: `${A} ${[x0,y1]} ${F}`, fill: 'rgba(234,88,12,0.22)' });
+    el('polygon', { points: `${D} ${A} ${E}`, fill: 'rgba(22,163,74,0.22)' });
+    el('line', { x1: D[0], y1: D[1], x2: E[0], y2: E[1], stroke: '#dc2626', 'stroke-width': 3 });
+    el('line', { x1: A[0], y1: A[1], x2: F[0], y2: F[1], stroke: '#dc2626', 'stroke-width': 3 });
+    // intersection
+    const d1 = [E[0]-D[0], E[1]-D[1]], d2 = [F[0]-A[0], F[1]-A[1]];
+    const len = Math.hypot(d1[0], d1[1]);
+    const k = (S*t) / (1 + t*t);
+    const P = [x0 + t*k, y0 + k];
+    const u1 = [d1[0]/len, d1[1]/len], u2 = [d2[0]/len, d2[1]/len], r = 10;
+    el('path', { d: `M ${P[0]+u1[0]*r},${P[1]+u1[1]*r} L ${P[0]+u1[0]*r+u2[0]*r},${P[1]+u1[1]*r+u2[1]*r} L ${P[0]+u2[0]*r},${P[1]+u2[1]*r}`, fill: 'none', stroke: '#1e293b', 'stroke-width': 1.8 });
+    txt(E[0]-18, E[1], 'E'); txt(F[0], F[1]+20, 'F');
+    const L = (len/40).toFixed(2);
+    info.innerHTML = `<div>已知 DE ⊥ AF</div><div>由三垂直模型：<span class="hl">△ABF ≅ △DAE</span></div><div>DE = <strong>${L}</strong>，AF = <strong>${L}</strong></div>`;
+    concl.innerHTML = `<div class="ans">DE = AF</div>`;
+  } else {
+    const dy = (t - 0.15) * S * 0.7; // vertical rise of EF
+    const yE = y1 - 0.25*S, yF = yE - dy;
+    const E = [x0, yE], F = [x1, yF], N = [x1, yE];
+    const xG = x0 + u*S, xH = xG + dy;
+    const G = [xG, y0], H = [xH, y1], M = [xG, y1];
+    el('line', { x1: xG, y1: y0, x2: xG, y2: y1, stroke: '#1e293b', 'stroke-width': 1.8 });
+    el('line', { x1: x0, y1: yE, x2: x1, y2: yE, stroke: '#1e293b', 'stroke-width': 1.8 });
+    el('polygon', { points: `${E} ${F} ${N}`, fill: 'rgba(22,163,74,0.22)' });
+    el('polygon', { points: `${G} ${H} ${M}`, fill: 'rgba(234,88,12,0.22)' });
+    el('line', { x1: E[0], y1: E[1], x2: F[0], y2: F[1], stroke: '#dc2626', 'stroke-width': 3 });
+    el('line', { x1: G[0], y1: G[1], x2: H[0], y2: H[1], stroke: '#dc2626', 'stroke-width': 3 });
+    txt(E[0]-18, E[1], 'E'); txt(F[0]+18, F[1], 'F'); txt(N[0]+18, N[1], 'N', '#dc2626');
+    txt(G[0], G[1]-16, 'G'); txt(H[0], H[1]+20, 'H'); txt(M[0], M[1]+20, 'M', '#dc2626');
+    const L = (Math.hypot(S, dy)/40).toFixed(2);
+    info.innerHTML = `<div>作辅助线 GM ⊥ BC，EN ⊥ CD</div><div><span class="hl">△GMH ≅ △ENF</span></div><div>EF = <strong>${L}</strong>，GH = <strong>${L}</strong></div>`;
+    concl.innerHTML = `<div class="ans">EF = GH</div>`;
+  }
+}
+m1Btn.onclick = () => { mode = 1; m1Btn.classList.add('active'); m2Btn.classList.remove('active'); s2Wrap.style.display = 'none'; draw(); };
+m2Btn.onclick = () => { mode = 2; m2Btn.classList.add('active'); m1Btn.classList.remove('active'); s2Wrap.style.display = 'block'; draw(); };
+tSlider.oninput = draw; uSlider.oninput = draw; draw();
+</script>
+</body>
+</html>
