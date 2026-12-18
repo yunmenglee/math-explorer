@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 10:49:31",
+  "generated_at": "2026-12-18 11:29:58",
   "git": {
-    "local_head": "1f7ff20",
-    "local_head_full": "1f7ff20f97324e14746c45b20aa33233bf541368",
-    "origin_head": "1f7ff20",
-    "origin_head_full": "1f7ff20f97324e14746c45b20aa33233bf541368",
+    "local_head": "7045495",
+    "local_head_full": "70454954c94626ef3d92d16215195e54aec97a0a",
+    "origin_head": "7045495",
+    "origin_head_full": "70454954c94626ef3d92d16215195e54aec97a0a",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 111,
-    "pushed_models": 106,
+    "generated_models": 116,
+    "pushed_models": 111,
     "pending_push_models": 5,
-    "candidate_models": 30,
+    "candidate_models": 25,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -761,7 +761,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_tri_prop_area.html",
       "batch": "第 21 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "面积之比等于相似比的平方"
     },
     {
@@ -773,7 +773,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_polygons_def.html",
       "batch": "第 21 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "对应角相 等，对应成比例 的两个多边形 叫 做 相 似多边形"
     },
     {
@@ -785,7 +785,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similarity_ratio_def.html",
       "batch": "第 21 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "相似多边形对应边的比也叫做相似比"
     },
     {
@@ -797,7 +797,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/similar_polygons_prop.html",
       "batch": "第 21 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "相似多边形的周长之比等于相似比；相似多边形的面积之比等于相\n似比的平方"
     },
     {
@@ -809,7 +809,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/parallel_cointerior_bisectors_perp.html",
       "batch": "第 21 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行线内两同旁内角的角平分线互相垂直（所成角度为90度）"
     },
     {
@@ -981,6 +981,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "一条直线上有三个相等的角，且有一组等边，两个等角的两边与第三个角构成的两个三角形全等"
     },
     {
+      "title": "平行+中点8字型全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/parallel_midpoint_8_congruence.html",
+      "batch": "第 22 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "给出一组平行线，平行线间给出一条线段和一个中点，必存在8字型全等"
+    },
+    {
       "title": "半角模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1015,6 +1027,54 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "两个三角形的边互相平行且有公共边时，两个三角形全等"
+    },
+    {
+      "title": "角平分线性质全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/angle_bisector_prop_congruence.html",
+      "batch": "第 22 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "过角平分线上的点作角两边的垂线构成的两个三角形全等；"
+    },
+    {
+      "title": "角平分线等边全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/angle_bisector_eq_sides_congruence.html",
+      "batch": "第 22 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
+    },
+    {
+      "title": "角平分线垂直全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/angle_bisector_perp_congruence.html",
+      "batch": "第 22 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
+    },
+    {
+      "title": "角平分线选址方法",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "全等三角形",
+      "c3": "全等三角形的性质与判定",
+      "model": "models/angle_bisector_location.html",
+      "batch": "第 22 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平面内的三条直线两两相交，在平面内选取一点到三条直线的距离相等。\n①做三角形内三个角的角平分线并延长；\n②分别作三角形外角角平分线并反向延长；\n所有角平分线的交点即为选址的位置"
     },
     {
       "title": "同侧线段和最小值（将军饮马）模型",
@@ -1354,66 +1414,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "平行+中点8字型全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "给出一组平行线，平行线间给出一条线段和一个中点，必存在8字型全等"
-    },
-    {
-      "title": "角平分线性质全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "过角平分线上的点作角两边的垂线构成的两个三角形全等；"
-    },
-    {
-      "title": "角平分线等边全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
-    },
-    {
-      "title": "角平分线垂直全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
-    },
-    {
-      "title": "角平分线选址方法",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "全等三角形",
-      "c3": "全等三角形的性质与判定",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平面内的三条直线两两相交，在平面内选取一点到三条直线的距离相等。\n①做三角形内三个角的角平分线并延长；\n②分别作三角形外角角平分线并反向延长；\n所有角平分线的交点即为选址的位置"
-    },
     {
       "title": "将军饮马+垂线段线段和最短（定点在角的边上）",
       "stage": "初中",
@@ -1755,6 +1755,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "7045495",
+      "date": "2026-12-18 11:24:53 +0800",
+      "message": "feat: add batch 21 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "1f7ff20",
       "date": "2026-12-18 10:44:51 +0800",
       "message": "feat: add batch 20 geometry models",
@@ -1836,12 +1842,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "c34b19d",
       "date": "2026-12-16 14:19:56 +0800",
       "message": "data: 钝角三角形最小覆盖圆 换白底配图(image282_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "c44bdd5",
-      "date": "2026-12-16 13:49:18 +0800",
-      "message": "data: 平行弦间的弧相等 换白底配图(image280_v2)",
       "pushed": true
     }
   ],

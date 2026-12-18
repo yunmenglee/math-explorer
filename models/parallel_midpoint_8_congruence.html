@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>平行+中点8字型全等 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">平行 + 中点 8 字型全等：l₁ ∥ l₂ 且 O 为 AB 中点 ⇒ △AOC ≅ △BOD</div>
+    <div class="hint">1:1 对齐参考图：调节 AC 与线段斜率，实时验证 ∠1=∠2、∠3=∠4、AO=BO 与 CO=DO</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <line x1="80" y1="82" x2="560" y2="82" stroke="#1e293b" stroke-width="2.4"/>
+      <line x1="80" y1="242" x2="560" y2="242" stroke="#1e293b" stroke-width="2.4"/>
+      <text x="60" y="87" font-size="14" font-weight="700" fill="#1e293b">l₁</text>
+      <text x="60" y="247" font-size="14" font-weight="700" fill="#1e293b">l₂</text>
+      <polygon id="triTop" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="2.2"/>
+      <polygon id="triBot" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="2.2"/>
+      <g id="arcs"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>底边 CA 宽度：<strong id="wLbl">170</strong></span><input id="wSlider" type="range" min="110" max="240" value="170" oninput="setW(this.value)"></div>
+    <div class="ctrl-item"><span>线段倾斜偏移：<strong id="sLbl">0</strong></span><input id="sSlider" type="range" min="-60" max="60" value="0" oninput="setS(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠1 = ∠2 (内错角)</div><div class="v" id="v12">0°</div></div>
+    <div class="stat"><div class="k">∠3 = ∠4 (内错角)</div><div class="v" id="v34">0°</div></div>
+    <div class="stat"><div class="k">AO = BO / CO = DO</div><div class="v" id="vLen">0</div></div>
+    <div class="stat ok"><div class="k">全等判定</div><div class="v">△AOC ≅ △BOD ✓</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetState()">↺ 复位 (参考图对称位置)</button>
+  </div>
+</div>
+<script>
+const O = {x:320, y:162}, yT = 82, yB = 242;
+let w = 170, skew = 0;
+
+function ang(V, P){ return Math.atan2(P.y-V.y, P.x-V.x); }
+function arc(V, a1, a2, r, col){
+  const p1={x:V.x+r*Math.cos(a1),y:V.y+r*Math.sin(a1)}, p2={x:V.x+r*Math.cos(a2),y:V.y+r*Math.sin(a2)};
+  let d = a2 - a1;
+  while(d > Math.PI) d -= 2*Math.PI;
+  while(d < -Math.PI) d += 2*Math.PI;
+  const sw = d >= 0 ? 1 : 0;
+  return `<path d="M ${V.x} ${V.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sw} ${p2.x} ${p2.y} Z" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.5"/>`;
+}
+function degBetween(V, P, Q){
+  const u={x:P.x-V.x,y:P.y-V.y}, v={x:Q.x-V.x,y:Q.y-V.y};
+  return (Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)))))*180/Math.PI).toFixed(1)+'°';
+}
+
+function render(){
+  const C = {x: O.x - w/2 + skew, y: yT};
+  const A = {x: O.x + w/2 + skew, y: yT};
+  const D = {x: 2*O.x - C.x, y: yB};
+  const B = {x: 2*O.x - A.x, y: yB};
+
+  document.getElementById('triTop').setAttribute('points', `${C.x},${C.y} ${A.x},${A.y} ${O.x},${O.y}`);
+  document.getElementById('triBot').setAttribute('points', `${B.x},${B.y} ${D.x},${D.y} ${O.x},${O.y}`);
+
+  document.getElementById('arcs').innerHTML =
+    arc(C, ang(C,A), ang(C,D), 24, '#ef4444') +
+    arc(D, ang(D,B), ang(D,C), 24, '#ef4444') +
+    arc(A, ang(A,C), ang(A,B), 24, '#0ea5e9') +
+    arc(B, ang(B,D), ang(B,A), 24, '#0ea5e9');
+
+  const lbPos = (V, P, Q, r) => {
+    const a1=ang(V,P), a2=ang(V,Q);
+    let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+    const am = a1 + d/2;
+    return {x: V.x+r*Math.cos(am), y: V.y+r*Math.sin(am)+4};
+  };
+  const p1=lbPos(C,A,D,36), p2=lbPos(D,B,C,36), p3=lbPos(A,C,B,36), p4=lbPos(B,D,A,36);
+
+  document.getElementById('pts').innerHTML = `
+    <circle cx="${C.x}" cy="${C.y}" r="4.5" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+    <text x="${C.x}" y="${C.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">C</text>
+    <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+    <text x="${A.x}" y="${A.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">A</text>
+    <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+    <text x="${B.x}" y="${B.y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">B</text>
+    <circle cx="${D.x}" cy="${D.y}" r="4.5" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+    <text x="${D.x}" y="${D.y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">D</text>
+    <circle cx="${O.x}" cy="${O.y}" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.8"/>
+    <text x="${O.x-16}" y="${O.y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">O</text>
+    <text x="${p1.x}" y="${p1.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">1</text>
+    <text x="${p2.x}" y="${p2.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">2</text>
+    <text x="${p3.x}" y="${p3.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">3</text>
+    <text x="${p4.x}" y="${p4.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">4</text>
+  `;
+
+  const ao = Math.hypot(A.x-O.x, A.y-O.y).toFixed(0);
+  const co = Math.hypot(C.x-O.x, C.y-O.y).toFixed(0);
+  document.getElementById('wLbl').textContent = w;
+  document.getElementById('sLbl').textContent = skew;
+  document.getElementById('v12').textContent = degBetween(C,A,D);
+  document.getElementById('v34').textContent = degBetween(A,C,B);
+  document.getElementById('vLen').textContent = `${ao} / ${co}`;
+  document.getElementById('badge').textContent = `✓ l₁∥l₂ ⇒ ∠1=∠2，∠3=∠4；O为AB中点 ⇒ AO=BO ⇒ △AOC ≅ △BOD (AAS/ASA)`;
+}
+
+function setW(v){ w=Number(v); document.getElementById('wSlider').value=w; render(); }
+function setS(v){ skew=Number(v); document.getElementById('sSlider').value=skew; render(); }
+function resetState(){ setW(170); setS(0); }
+render();
+</script>
+</body>
+</html>

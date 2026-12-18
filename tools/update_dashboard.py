@@ -125,6 +125,11 @@ BATCH_MAP = {
     'models/similarity_ratio_def.html': '第 21 批',
     'models/similar_polygons_prop.html': '第 21 批',
     'models/parallel_cointerior_bisectors_perp.html': '第 21 批',
+    'models/parallel_midpoint_8_congruence.html': '第 22 批',
+    'models/angle_bisector_prop_congruence.html': '第 22 批',
+    'models/angle_bisector_eq_sides_congruence.html': '第 22 批',
+    'models/angle_bisector_perp_congruence.html': '第 22 批',
+    'models/angle_bisector_location.html': '第 22 批',
 }
 
 MODEL_KEYWORDS = (

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>角平分线等边全等 · 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#475569}
+  @media(max-width:560px){.ctrl-grid{grid-template-columns:1fr}}
+  .ctrl-item{display:flex;align-items:center;gap:8px}
+  .ctrl-item input{flex:1;accent-color:#4f46e5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">角平分线等边全等：OC 平分 ∠AOB 且 OA = OB ⇒ △AOC ≅ △BOC (SAS)</div>
+    <div class="hint">1:1 对齐参考图：调节等边 OA=OB 与 OC 长度，观察 AC=BC 始终相等且 △AOC ≅ △BOC</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 320">
+      <polygon id="triA" fill="rgba(79,70,229,0.12)" stroke="none"/>
+      <polygon id="triB" fill="rgba(16,185,129,0.12)" stroke="none"/>
+      <line id="rayOA" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="rayOB" stroke="#1e293b" stroke-width="2.4"/>
+      <line id="segOC" stroke="#4f46e5" stroke-width="2.4"/>
+      <line id="segAC" stroke="#ef4444" stroke-width="2.4"/>
+      <line id="segBC" stroke="#ef4444" stroke-width="2.4"/>
+      <g id="marks"></g>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="ctrl-grid">
+    <div class="ctrl-item"><span>等边 OA = OB：<strong id="sLbl">190</strong></span><input id="sSlider" type="range" min="110" max="260" value="190" oninput="setS(this.value)"></div>
+    <div class="ctrl-item"><span>公共边 OC：<strong id="cLbl">310</strong></span><input id="cSlider" type="range" min="180" max="420" value="310" oninput="setC(this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">∠1 = ∠2</div><div class="v">26.0°</div></div>
+    <div class="stat"><div class="k">OA = OB</div><div class="v" id="vOA">190</div></div>
+    <div class="stat"><div class="k">AC = BC</div><div class="v" id="vAC">0</div></div>
+    <div class="stat ok"><div class="k">全等判定</div><div class="v">△AOC ≅ △BOC (SAS)</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="resetState()">↺ 复位</button>
+  </div>
+</div>
+<script>
+const O = {x:95, y:255}, ang = 52;
+let sideLen = 190, ocLen = 310;
+
+function render(){
+  const aRad = -ang * Math.PI / 180;
+  const hRad = aRad / 2;
+  const A = {x: O.x + sideLen*Math.cos(aRad), y: O.y + sideLen*Math.sin(aRad)};
+  const B = {x: O.x + sideLen, y: O.y};
+  const C = {x: O.x + ocLen*Math.cos(hRad), y: O.y + ocLen*Math.sin(hRad)};
+
+  const setL=(id,p,q)=>{const el=document.getElementById(id);el.setAttribute('x1',p.x);el.setAttribute('y1',p.y);el.setAttribute('x2',q.x);el.setAttribute('y2',q.y);};
+  setL('rayOA', O, {x:O.x+320*Math.cos(aRad), y:O.y+320*Math.sin(aRad)});
+  setL('rayOB', O, {x:O.x+470, y:O.y});
+  setL('segOC', O, C);
+  setL('segAC', A, C); setL('segBC', B, C);
+
+  document.getElementById('triA').setAttribute('points', `${O.x},${O.y} ${A.x},${A.y} ${C.x},${C.y}`);
+  document.getElementById('triB').setAttribute('points', `${O.x},${O.y} ${B.x},${B.y} ${C.x},${C.y}`);
+
+  const r1=38, r2=46;
+  document.getElementById('marks').innerHTML = `
+    <path d="M ${O.x+r1*Math.cos(aRad)} ${O.y+r1*Math.sin(aRad)} A ${r1} ${r1} 0 0 1 ${O.x+r1*Math.cos(hRad)} ${O.y+r1*Math.sin(hRad)}" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+    <path d="M ${O.x+r2*Math.cos(hRad)} ${O.y+r2*Math.sin(hRad)} A ${r2} ${r2} 0 0 1 ${O.x+r2} ${O.y}" fill="none" stroke="#0284c7" stroke-width="1.8"/>
+  `;
+
+  const l1 = {x: O.x+56*Math.cos(aRad*0.75), y: O.y+56*Math.sin(aRad*0.75)+4};
+  const l2 = {x: O.x+64*Math.cos(aRad*0.25), y: O.y+64*Math.sin(aRad*0.25)+4};
+  document.getElementById('pts').innerHTML = `
+    <circle cx="${O.x}" cy="${O.y}" r="4.5" fill="#1e293b" stroke="#fff" stroke-width="1.5"/>
+    <text x="${O.x-14}" y="${O.y+18}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">O</text>
+    <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+    <text x="${A.x-14}" y="${A.y-8}" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">A</text>
+    <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+    <text x="${B.x}" y="${B.y+22}" text-anchor="middle" font-size="14" font-weight="700" fill="#059669">B</text>
+    <circle cx="${C.x}" cy="${C.y}" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.8"/>
+    <text x="${C.x+16}" y="${C.y+4}" text-anchor="middle" font-size="14" font-weight="700" fill="#ef4444">C</text>
+    <text x="${l1.x}" y="${l1.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">1</text>
+    <text x="${l2.x}" y="${l2.y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">2</text>
+  `;
+
+  const ac = Math.hypot(C.x-A.x, C.y-A.y).toFixed(1);
+  document.getElementById('sLbl').textContent = sideLen;
+  document.getElementById('cLbl').textContent = ocLen;
+  document.getElementById('vOA').textContent = sideLen;
+  document.getElementById('vAC').textContent = ac;
+  document.getElementById('badge').textContent = `✓ OA=OB=${sideLen}，∠1=∠2=26°，OC=OC=${ocLen} ⇒ △AOC ≅ △BOC (SAS)，AC=BC=${ac}`;
+}
+
+function setS(v){ sideLen=Number(v); document.getElementById('sSlider').value=sideLen; render(); }
+function setC(v){ ocLen=Number(v); document.getElementById('cSlider').value=ocLen; render(); }
+function resetState(){ setS(190); setC(310); }
+render();
+</script>
+</body>
+</html>

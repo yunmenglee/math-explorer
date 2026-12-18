@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>角平分线选址方法（到三条直线距离相等）· 动态交互模型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1e293b;padding:12px 14px;user-select:none}
+  .wrap{max-width:760px;margin:0 auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;color:#0f172a}
+  .hint{font-size:12px;color:#64748b}
+  .stage{position:relative;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:#64748b;margin-bottom:2px}
+  .stat .v{font-size:13px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
+  .stat.ok{background:#ecfdf5;border-color:#a7f3d0}
+  .stat.ok .v{color:#059669}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+  button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{border-color:#6366f1;color:#4f46e5;background:#eef2ff}
+  button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title">角平分线选址方法：平面内三条两两相交直线，共有 4 个点到三线距离相等</div>
+    <div class="hint">1:1 对齐参考图：切换查看 1 个内心 + 3 个旁心及其与三条直线相切的等距圆</div>
+  </div>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 380">
+      <g id="extLines"></g>
+      <g id="bisLines"></g>
+      <g id="circles"></g>
+      <polygon id="tri" fill="rgba(79,70,229,0.08)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+      <g id="pts"></g>
+      <text id="badge" x="320" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#059669"></text>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat ok"><div class="k">满足条件总点数</div><div class="v">共 4 个点 ✓</div></div>
+    <div class="stat"><div class="k">三角形内部</div><div class="v">1 个（内心 I）</div></div>
+    <div class="stat"><div class="k">三角形外部</div><div class="v">3 个（旁心 Jₐ, Jᵦ, J꜀）</div></div>
+    <div class="stat"><div class="k">当前选中半径</div><div class="v" id="vR">内切圆</div></div>
+  </div>
+  <div class="btns">
+    <button id="bAll" class="on" onclick="setFocus('all')">显示全部 4 个选址点</button>
+    <button id="bI" onclick="setFocus('I')">仅看内心 I (内切圆)</button>
+    <button id="bJA" onclick="setFocus('JA')">看旁心 Jₐ (A对侧)</button>
+    <button id="bJB" onclick="setFocus('JB')">看旁心 Jᵦ (B对侧)</button>
+    <button id="bJC" onclick="setFocus('JC')">看旁心 J꜀ (C对侧)</button>
+  </div>
+</div>
+<script>
+const A = {x:320, y:122}, B = {x:225, y:192}, C = {x:385, y:212};
+let focus = 'all';
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function extLine(P, Q, pad1, pad2){
+  const dx=Q.x-P.x, dy=Q.y-P.y, l=Math.hypot(dx,dy);
+  return {x1:P.x-pad1*dx/l, y1:P.y-pad1*dy/l, x2:Q.x+pad2*dx/l, y2:Q.y+pad2*dy/l};
+}
+
+function render(){
+  const a=dist(B,C), b=dist(A,C), c=dist(A,B), p=a+b+c;
+  const area = Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
+
+  const I  = {k:'I',  x:(a*A.x+b*B.x+c*C.x)/p,    y:(a*A.y+b*B.y+c*C.y)/p,    r:2*area/p, col:'#059669'};
+  const JA = {k:'Jₐ', x:(-a*A.x+b*B.x+c*C.x)/(-a+b+c), y:(-a*A.y+b*B.y+c*C.y)/(-a+b+c), r:2*area/(-a+b+c), col:'#ef4444'};
+  const JB = {k:'Jᵦ', x:(a*A.x-b*B.x+c*C.x)/(a-b+c),   y:(a*A.y-b*B.y+c*C.y)/(a-b+c),   r:2*area/(a-b+c), col:'#0ea5e9'};
+  const JC = {k:'J꜀', x:(a*A.x+b*B.x-c*C.x)/(a+b-c),   y:(a*A.y+b*B.y-c*C.y)/(a+b-c),   r:2*area/(a+b-c), col:'#f59e0b'};
+
+  document.getElementById('tri').setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+
+  const lines = [extLine(A,B,170,190), extLine(B,C,150,170), extLine(C,A,160,160)];
+  document.getElementById('extLines').innerHTML = lines.map(l =>
+    `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#475569" stroke-width="1.6"/>`
+  ).join('');
+
+  const bLines = [
+    [JA, JB], [JB, JC], [JC, JA],
+    [A, JA], [B, JB], [C, JC]
+  ];
+  document.getElementById('bisLines').innerHTML = bLines.map(([p1,p2]) =>
+    `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>`
+  ).join('');
+
+  const centers = [I, JA, JB, JC];
+  const mapKey = {all:'all', I:'I', JA:'Jₐ', JB:'Jᵦ', JC:'J꜀'};
+  const shownCircles = focus === 'all' ? [I] : centers.filter(pt => pt.k === mapKey[focus]);
+  document.getElementById('circles').innerHTML = shownCircles.map(pt =>
+    `<circle cx="${pt.x}" cy="${pt.y}" r="${pt.r}" fill="${pt.col}" fill-opacity="0.10" stroke="${pt.col}" stroke-width="1.8" stroke-dasharray="5,3"/>`
+  ).join('');
+
+  document.getElementById('pts').innerHTML = `
+    <text x="${A.x}" y="${A.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">A</text>
+    <text x="${B.x-16}" y="${B.y+12}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">B</text>
+    <text x="${C.x+16}" y="${C.y+12}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">C</text>
+    ${centers.map(pt => {
+      const active = focus==='all' || pt.k===mapKey[focus];
+      return `<circle cx="${pt.x}" cy="${pt.y}" r="${active?6.5:4}" fill="${pt.col}" opacity="${active?1:0.35}" stroke="#fff" stroke-width="1.8"/>
+              <text x="${pt.x+12}" y="${pt.y+5}" font-size="12" font-weight="700" fill="${pt.col}" opacity="${active?1:0.35}">${pt.k}</text>`;
+    }).join('')}
+  `;
+
+  const sel = centers.find(pt => pt.k === mapKey[focus]) || I;
+  document.getElementById('vR').textContent = focus==='all' ? `内心 r = ${I.r.toFixed(1)}` : `${sel.k} 半径 = ${sel.r.toFixed(1)}`;
+  document.getElementById('badge').textContent = focus==='all'
+    ? '✓ 内角平分线交点(1个内心) + 外角平分线交点(3个旁心) = 共 4 个选址位置！'
+    : `✓ 点 ${sel.k} 到三条直线距离相等（相切圆半径 = ${sel.r.toFixed(1)}）`;
+}
+
+function setFocus(f){
+  focus = f;
+  ['All','I','JA','JB','JC'].forEach(k => {
+    const id = 'b'+k;
+    const match = (k==='All' && f==='all') || (k===f);
+    document.getElementById(id).classList.toggle('on', match);
+  });
+  render();
+}
+render();
+</script>
+</body>
+</html>
