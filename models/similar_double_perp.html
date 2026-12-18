@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双垂直相似（射影定理）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #0284c7; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>双垂直相似（直角三角形斜边高线）</h1>
+    <p>Rt△ABC 中 ∠B = 90°，BD ⊥ AC，分得三个两两相似的直角三角形</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 340"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>直角边 AB 长度 <span id="abVal">155</span></label><input type="range" id="abSlider" min="95" max="210" value="155"></div>
+      <div class="ctrl"><label>直角边 BC 长度 <span id="bcVal">280</span></label><input type="range" id="bcSlider" min="160" max="340" value="280"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">△ABD ∽ △BCD ∽ △ACB</div>
+        <div style="font-size:12px;color:#475569;">等角：∠A = ∠1，∠2 = ∠C</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function rt(V, u1, u2, s = 11, c = '#1e293b') {
+  const l1 = Math.hypot(u1[0], u1[1]), l2 = Math.hypot(u2[0], u2[1]);
+  const a = [u1[0]/l1*s, u1[1]/l1*s], b = [u2[0]/l2*s, u2[1]/l2*s];
+  el('path', { d: `M ${V[0]+a[0]},${V[1]+a[1]} L ${V[0]+a[0]+b[0]},${V[1]+a[1]+b[1]} L ${V[0]+b[0]},${V[1]+b[1]}`, fill: 'none', stroke: c, 'stroke-width': 1.8 });
+}
+function draw() {
+  svg.innerHTML = '';
+  const ab = +abSlider.value, bc = +bcSlider.value;
+  abVal.textContent = ab; bcVal.textContent = bc;
+  const B = [110, 270], A = [110, 270-ab], C = [110+bc, 270];
+  const AC = [C[0]-A[0], C[1]-A[1]], ac2 = AC[0]*AC[0] + AC[1]*AC[1];
+  const t = ((B[0]-A[0])*AC[0] + (B[1]-A[1])*AC[1]) / ac2;
+  const D = [A[0]+t*AC[0], A[1]+t*AC[1]];
+
+  el('polygon', { points: `${A} ${B} ${D}`, fill: '#7dd3fc', stroke: '#0284c7', 'stroke-width': 2 });
+  el('polygon', { points: `${B} ${C} ${D}`, fill: '#bae6fd', stroke: '#0284c7', 'stroke-width': 2 });
+  el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#1e293b', 'stroke-width': 2.6 });
+  rt(B, [0,-1], [1,0]); rt(D, [C[0]-D[0],C[1]-D[1]], [B[0]-D[0],B[1]-D[1]]);
+
+  txt(A[0]-16, A[1]-8, 'A'); txt(B[0]-18, B[1]+10, 'B');
+  txt(C[0]+18, C[1]+10, 'C'); txt(D[0]+10, D[1]-18, 'D');
+  txt(B[0]+34, B[1]-16, '1', '#dc2626', 14);
+  txt(B[0]+16, B[1]-36, '2', '#ea580c', 14);
+
+  const k = 40;
+  const AD = Math.hypot(D[0]-A[0], D[1]-A[1])/k, DC = Math.hypot(C[0]-D[0], C[1]-D[1])/k;
+  const BD = Math.hypot(D[0]-B[0], D[1]-B[1])/k;
+  info.innerHTML = `
+    <div>BD² = <span class="hl">${(BD*BD).toFixed(2)}</span>，AD·DC = <span class="hl">${(AD*DC).toFixed(2)}</span></div>
+    <div>AB² = <strong>${((ab/k)**2).toFixed(2)}</strong>，AD·AC = <strong>${(AD*(AD+DC)).toFixed(2)}</strong></div>
+    <div>BC² = <strong>${((bc/k)**2).toFixed(2)}</strong>，DC·AC = <strong>${(DC*(AD+DC)).toFixed(2)}</strong></div>
+  `;
+}
+abSlider.oninput = draw; bcSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

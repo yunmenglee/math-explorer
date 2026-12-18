@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斜8字型相似</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #4f46e5; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>斜 8 字型相似（对顶角 + 反平行）</h1>
+    <p>线段 AD 与 BC 相交于 O，当 ∠B = ∠D（非内错角）时，△AOB ∽ △COD</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>相似比 k（OC/OA） <span id="kVal">1.35</span></label><input type="range" id="kSlider" min="80" max="175" value="135"></div>
+      <div class="ctrl"><label>对顶角夹角 <span id="angVal">74°</span></label><input type="range" id="angSlider" min="48" max="110" value="74"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>判定（AA）：</strong></div>
+        <div>∠B = ∠D，∠AOB = ∠COD</div>
+        <div class="ans">⇒ △AOB ∽ △COD</div>
+        <div style="font-size:12px;color:#475569;">注意对应关系：OA/OC = OB/OD = AB/CD</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const dist = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+function arcAt(V, p1, p2, col, r = 24) {
+  const a1 = Math.atan2(p1[1]-V[1], p1[0]-V[0]), a2 = Math.atan2(p2[1]-V[1], p2[0]-V[0]);
+  let da = a2 - a1; while (da > Math.PI) da -= 2*Math.PI; while (da < -Math.PI) da += 2*Math.PI;
+  el('path', { d: `M ${V[0]+r*Math.cos(a1)},${V[1]+r*Math.sin(a1)} A ${r} ${r} 0 0 ${da>0?1:0} ${V[0]+r*Math.cos(a2)},${V[1]+r*Math.sin(a2)}`, fill: 'none', stroke: col, 'stroke-width': 2.2 });
+}
+function draw() {
+  svg.innerHTML = '';
+  const k = +kSlider.value / 100, deg = +angSlider.value;
+  kVal.textContent = k.toFixed(2); angVal.textContent = deg + '°';
+  const O = [255, 165], th = deg * Math.PI / 180;
+  const u1 = [-Math.cos(0.46), -Math.sin(0.46)]; // OA up-left
+  const u2 = [Math.cos(th - 0.46), -Math.sin(th - 0.46)]; // OB up-right
+  const OA = 128, OB = 92;
+  const A = [O[0] + OA*u1[0], O[1] + OA*u1[1]];
+  const B = [O[0] + OB*u2[0], O[1] + OB*u2[1]];
+  // △AOB ∽ △COD => OC = k*OA along -u2, OD = k*OB along -u1
+  const C = [O[0] - k*OA*u2[0], O[1] - k*OA*u2[1]];
+  const D = [O[0] - k*OB*u1[0], O[1] - k*OB*u1[1]];
+
+  el('polygon', { points: `${A} ${O} ${B}`, fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb', 'stroke-width': 2.4 });
+  el('polygon', { points: `${C} ${O} ${D}`, fill: 'rgba(234,88,12,0.16)', stroke: '#ea580c', 'stroke-width': 2.4 });
+  arcAt(O, A, B, '#dc2626', 22); arcAt(O, C, D, '#dc2626', 22);
+  arcAt(B, A, O, '#16a34a', 24); arcAt(D, C, O, '#16a34a', 24);
+
+  txt(A[0]-16, A[1]-10, 'A'); txt(B[0]+16, B[1]-10, 'B');
+  txt(C[0]-14, C[1]+16, 'C'); txt(D[0]+16, D[1]+14, 'D');
+  txt(O[0]-18, O[1]+2, 'O', '#dc2626');
+
+  info.innerHTML = `
+    <div>OC / OA = <span class="hl">${(dist(O,C)/OA).toFixed(2)}</span></div>
+    <div>OD / OB = <span class="hl">${(dist(O,D)/OB).toFixed(2)}</span></div>
+    <div>CD / AB = <span class="hl">${(dist(C,D)/dist(A,B)).toFixed(2)}</span></div>
+  `;
+}
+kSlider.oninput = draw; angSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

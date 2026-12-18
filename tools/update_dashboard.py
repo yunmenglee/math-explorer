@@ -145,6 +145,11 @@ BATCH_MAP = {
     'models/square_perp_equal.html': '第 25 批',
     'models/square_center_overlap_area.html': '第 25 批',
     'models/two_centers_bisect_area.html': '第 25 批',
+    'models/line_circle_min_dist.html': '第 26 批',
+    'models/similar_slant_a.html': '第 26 批',
+    'models/similar_slant_8.html': '第 26 批',
+    'models/similar_three_perp.html': '第 26 批',
+    'models/similar_double_perp.html': '第 26 批',
 }
 
 MODEL_KEYWORDS = (

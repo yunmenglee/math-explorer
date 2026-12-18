@@ -1,20 +1,20 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 11:59:56",
+  "generated_at": "2026-12-18 13:50:51",
   "git": {
-    "local_head": "8655bce",
-    "local_head_full": "8655bcedba115dcb97d49c810c5b5301039ab132",
-    "origin_head": "8655bce",
-    "origin_head_full": "8655bcedba115dcb97d49c810c5b5301039ab132",
+    "local_head": "0bd80f4",
+    "local_head_full": "0bd80f44ac62b9c9d6d7f7cf35dcc9f0e26d2f46",
+    "origin_head": "0bd80f4",
+    "origin_head_full": "0bd80f44ac62b9c9d6d7f7cf35dcc9f0e26d2f46",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 131,
-    "pushed_models": 126,
+    "generated_models": 136,
+    "pushed_models": 131,
     "pending_push_models": 5,
-    "candidate_models": 10,
+    "candidate_models": 5,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -1361,7 +1361,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/perp_diag_quad_area.html",
       "batch": "第 25 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "菱形的面积等于对角线乘积的一半"
     },
     {
@@ -1385,7 +1385,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/rhombus_drink_perp_min.html",
       "batch": "第 25 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "菱形对角线上一个动点P，一边上一个动点E和菱形一个角的顶点C，CP+PE最小值为菱形的高"
     },
     {
@@ -1409,7 +1409,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/square_perp_equal.html",
       "batch": "第 25 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "正方形内两组对边上的点构成的两条线段互相垂直时，这两条线段相等"
     },
     {
@@ -1457,7 +1457,7 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/square_center_overlap_area.html",
       "batch": "第 25 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "一个正方形的顶点在另一个正方形的对称中心，两个正方形重叠的面积=被过对称中心正方形面积的四分之一。"
     },
     {
@@ -1481,8 +1481,20 @@ window.__DASHBOARD_STATUS__ = {
       "model": "models/two_centers_bisect_area.html",
       "batch": "第 25 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个中心对称图形叠放或平放在同一平面内，用一条直线将两个图形面积平分——过两个中心对称图形的对称中心连线即可平分面积"
+    },
+    {
+      "title": "线圆最值",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "圆",
+      "c3": "圆的基本性质",
+      "model": "models/line_circle_min_dist.html",
+      "batch": "第 26 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "圆上一点到直线的最短距离，过圆心O作直线的垂线OP且与圆相较于点C，则最小值为PC"
     },
     {
       "title": "定点定长求最值",
@@ -1509,6 +1521,18 @@ window.__DASHBOARD_STATUS__ = {
       "desc": "平行于三角形一边的线段分得的两个三角形相似"
     },
     {
+      "title": "斜A型相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_slant_a.html",
+      "batch": "第 26 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个三角形有公共角且有另一组等角（非同位角）构成的斜A型相似"
+    },
+    {
       "title": "8字型相似",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1519,6 +1543,42 @@ window.__DASHBOARD_STATUS__ = {
       "generated": true,
       "push_state": "pushed",
       "desc": "两个三角形的两边共线且对边平行时，两个三角形相似"
+    },
+    {
+      "title": "斜8字型相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_slant_8.html",
+      "batch": "第 26 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "两个三角形的两边共线且有另一组角相等时（非内错角），两个三角形相似"
+    },
+    {
+      "title": "三垂直相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_three_perp.html",
+      "batch": "第 26 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "等两个三角形有三组边互相垂直时，构成的两个三角形相似"
+    },
+    {
+      "title": "双垂直相似",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "图形的变化",
+      "c3": "图形的相似",
+      "model": "models/similar_double_perp.html",
+      "batch": "第 26 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "直角三角形斜边上的高线分得三个直角三角形相似"
     },
     {
       "title": "非一线三等角相似",
@@ -1594,66 +1654,6 @@ window.__DASHBOARD_STATUS__ = {
     }
   ],
   "candidates": [
-    {
-      "title": "线圆最值",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "圆",
-      "c3": "圆的基本性质",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "圆上一点到直线的最短距离，过圆心O作直线的垂线OP且与圆相较于点C，则最小值为PC"
-    },
-    {
-      "title": "斜A型相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个三角形有公共角且有另一组等角（非同位角）构成的斜A型相似"
-    },
-    {
-      "title": "斜8字型相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "两个三角形的两边共线且有另一组角相等时（非内错角），两个三角形相似"
-    },
-    {
-      "title": "三垂直相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "等两个三角形有三组边互相垂直时，构成的两个三角形相似"
-    },
-    {
-      "title": "双垂直相似",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "图形的变化",
-      "c3": "图形的相似",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "直角三角形斜边上的高线分得三个直角三角形相似"
-    },
     {
       "title": "一线三等角相似",
       "stage": "初中",
@@ -1755,6 +1755,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "0bd80f4",
+      "date": "2026-12-18 11:59:56 +0800",
+      "message": "feat: add batch 25 geometry models and colorized image271_v3",
+      "pushed": true
+    },
+    {
       "hash": "8655bce",
       "date": "2026-12-18 11:55:11 +0800",
       "message": "feat: add batch 24 geometry models",
@@ -1836,12 +1842,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "44692e8",
       "date": "2026-12-16 15:34:50 +0800",
       "message": "feat: add batch 12 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "85bebea",
-      "date": "2026-12-16 15:33:01 +0800",
-      "message": "feat: add batch 11 geometry models",
       "pushed": true
     }
   ],

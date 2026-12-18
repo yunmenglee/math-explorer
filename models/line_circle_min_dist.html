@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>线圆最值</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 11px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .btn-row { display: flex; gap: 8px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.primary { background: #ea580c; color: #fff; border-color: #ea580c; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+  .ok { color: #059669; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>线圆最值（圆上一点到直线的最短距离）</h1>
+    <p>过圆心 O 作 OP ⊥ l，与圆相交于点 C，则圆上的点到直线的最小值为 CP = d − r</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 360"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>圆心距 d（OP） <span id="dVal">158</span></label><input type="range" id="dSlider" min="115" max="195" value="158"></div>
+      <div class="ctrl"><label>圆上动点 M 角度 <span id="mVal">35°</span></label><input type="range" id="mSlider" min="0" max="360" value="35"></div>
+      <div class="ctrl"><label>直线上动点 N 位置 <span id="nVal">55%</span></label><input type="range" id="nSlider" min="10" max="90" value="55"></div>
+      <div class="btn-row">
+        <button class="primary" id="optBtn">吸附最小值 CP</button>
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">最小距离 = CP = OP − r</div>
+        <div>最大距离 = OP + r</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const r = 92, angL = -22 * Math.PI / 180; // slanted line angle
+const uL = [Math.cos(angL), Math.sin(angL)];
+const nL = [-Math.sin(angL), Math.cos(angL)]; // points down-right toward line l
+const Ox = 225, Oy = 128;
+
+function draw() {
+  svg.innerHTML = '';
+  const d = +dSlider.value, mDeg = +mSlider.value, nT = +nSlider.value / 100;
+  dVal.textContent = d; mVal.textContent = mDeg + '°'; nVal.textContent = Math.round(nT*100) + '%';
+  const P = [Ox + nL[0]*d, Oy + nL[1]*d];
+  const C = [Ox + nL[0]*r, Oy + nL[1]*r];
+  const L1 = [P[0] - 240*uL[0], P[1] - 240*uL[1]];
+  const L2 = [P[0] + 275*uL[0], P[1] + 275*uL[1]];
+  const mRad = mDeg * Math.PI / 180;
+  const M = [Ox + r*Math.cos(mRad), Oy + r*Math.sin(mRad)];
+  const N = [L1[0] + nT*(L2[0]-L1[0]), L1[1] + nT*(L2[1]-L1[1])];
+
+  // Circle O
+  el('circle', { cx: Ox, cy: Oy, r, fill: 'rgba(219,234,254,0.28)', stroke: '#1e3a8a', 'stroke-width': 3 });
+  // Line l
+  el('line', { x1: L1[0], y1: L1[1], x2: L2[0], y2: L2[1], stroke: '#1e293b', 'stroke-width': 2.6 });
+  // Dashed radius OC + orange min segment CP
+  el('line', { x1: Ox, y1: Oy, x2: C[0], y2: C[1], stroke: '#1e293b', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' });
+  el('line', { x1: C[0], y1: C[1], x2: P[0], y2: P[1], stroke: '#ea580c', 'stroke-width': 4 });
+  // Right angle at P
+  const s = 12;
+  el('path', { d: `M ${P[0]-nL[0]*s},${P[1]-nL[1]*s} L ${P[0]-nL[0]*s+uL[0]*s},${P[1]-nL[1]*s+uL[1]*s} L ${P[0]+uL[0]*s},${P[1]+uL[1]*s}`, fill: 'none', stroke: '#1e293b', 'stroke-width': 2 });
+  // Dynamic MN
+  el('line', { x1: M[0], y1: M[1], x2: N[0], y2: N[1], stroke: '#16a34a', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' });
+
+  for (const [x, y, c] of [[Ox,Oy,'#1e293b'],[C[0],C[1],'#dc2626'],[P[0],P[1],'#dc2626'],[M[0],M[1],'#16a34a'],[N[0],N[1],'#16a34a']]) {
+    el('circle', { cx: x, cy: y, r: 4.8, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+  }
+  txt(Ox+12, Oy-14, 'O'); txt(C[0]-18, C[1]+10, 'C'); txt(P[0]+4, P[1]+22, 'P');
+  txt(L2[0]+14, L2[1]-2, 'l');
+  txt(M[0]+14, M[1]-10, 'M', '#16a34a', 14); txt(N[0], N[1]+20, 'N', '#16a34a', 14);
+
+  const k = 30;
+  const CP = (d - r)/k, MN = Math.hypot(M[0]-N[0], M[1]-N[1])/k;
+  const ok = Math.abs(MN - CP) < 0.08;
+  info.innerHTML = `
+    <div>半径 r = <strong>${(r/k).toFixed(2)}</strong>，OP = <strong>${(d/k).toFixed(2)}</strong></div>
+    <div>当前 MN = <span class="${ok ? 'ok' : 'hl'}">${MN.toFixed(2)}</span></div>
+    <div>最小值 CP = <span class="ans">${CP.toFixed(2)}</span></div>
+  `;
+}
+optBtn.onclick = () => {
+  const deg = Math.round(Math.atan2(nL[1], nL[0]) * 180 / Math.PI);
+  mSlider.value = (deg + 360) % 360;
+  nSlider.value = Math.round(240 / (240 + 275) * 100);
+  draw();
+};
+dSlider.oninput = draw; mSlider.oninput = draw; nSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

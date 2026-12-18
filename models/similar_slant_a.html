@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斜A型相似</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>斜 A 型相似（共角反平行）</h1>
+    <p>△ABC 与 △AED 有公共角 ∠A，且另一组角 ∠1 = ∠B（非同位角），则 △ABC ∽ △AED</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="ctrl"><label>相似比 k（AE/AB） <span id="kVal">0.55</span></label><input type="range" id="kSlider" min="32" max="72" value="55"></div>
+      <div class="ctrl"><label>顶角 A 偏移 <span id="axVal">270</span></label><input type="range" id="axSlider" min="185" max="360" value="270"></div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>判定（AA）：</strong></div>
+        <div>∠A = ∠A，∠1 = ∠B</div>
+        <div class="ans">⇒ △ABC ∽ △AED</div>
+        <div style="font-size:12px;color:#475569;">对应边成比例：AD/AC = AE/AB = DE/CB</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const dist = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+function draw() {
+  svg.innerHTML = '';
+  const k = +kSlider.value / 100, Ax = +axSlider.value;
+  kVal.textContent = k.toFixed(2); axVal.textContent = Ax;
+  const A = [Ax, 46], B = [115, 305], C = [425, 305];
+  const AB = dist(A, B), AC = dist(A, C);
+  // Make AE/AB = k => AE = k*AB, AD/AC = k => AD = k*AC (with D on AB, E on AC)
+  const AE = Math.min(k * AB, AC * 0.9), AD = Math.min(k * AC, AB * 0.9);
+  const actualK = Math.min(AE / AB, AD / AC);
+  const E = [A[0] + (C[0]-A[0])*(actualK*AB/AC), A[1] + (C[1]-A[1])*(actualK*AB/AC)];
+  const D = [A[0] + (B[0]-A[0])*(actualK*AC/AB), A[1] + (B[1]-A[1])*(actualK*AC/AB)];
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(226,232,240,0.28)', stroke: '#1e293b', 'stroke-width': 2.4 });
+  el('polygon', { points: `${A} ${D} ${E}`, fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb', 'stroke-width': 2.6 });
+  el('line', { x1: D[0], y1: D[1], x2: E[0], y2: E[1], stroke: '#2563eb', 'stroke-width': 3 });
+
+  // Angle arcs at A, B, E
+  for (const [V, p1, p2, col, r] of [
+    [A, B, C, '#dc2626', 28],
+    [B, A, C, '#16a34a', 28],
+    [E, A, D, '#16a34a', 28]
+  ]) {
+    const a1 = Math.atan2(p1[1]-V[1], p1[0]-V[0]), a2 = Math.atan2(p2[1]-V[1], p2[0]-V[0]);
+    let da = a2 - a1; while (da > Math.PI) da -= 2*Math.PI; while (da < -Math.PI) da += 2*Math.PI;
+    const sw = da > 0 ? 1 : 0;
+    el('path', { d: `M ${V[0]+r*Math.cos(a1)},${V[1]+r*Math.sin(a1)} A ${r} ${r} 0 0 ${sw} ${V[0]+r*Math.cos(a2)},${V[1]+r*Math.sin(a2)}`, fill: 'none', stroke: col, 'stroke-width': 2.2 });
+  }
+  txt(A[0], A[1]-18, 'A'); txt(B[0]-18, B[1]+10, 'B'); txt(C[0]+18, C[1]+10, 'C');
+  txt(D[0]-18, D[1]-4, 'D', '#2563eb'); txt(E[0]+18, E[1]-4, 'E', '#2563eb');
+  txt(E[0]-22, E[1]-18, '1', '#16a34a', 14);
+
+  info.innerHTML = `
+    <div>AE / AB = <span class="hl">${(dist(A,E)/AB).toFixed(2)}</span></div>
+    <div>AD / AC = <span class="hl">${(dist(A,D)/AC).toFixed(2)}</span></div>
+    <div>DE / BC = <span class="hl">${(dist(D,E)/dist(B,C)).toFixed(2)}</span></div>
+  `;
+}
+kSlider.oninput = draw; axSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

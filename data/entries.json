@@ -25561,7 +25561,8 @@
     "tp": "extend",
     "img": "image278_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/line_circle_min_dist.html"
   },
   {
     "m": "初中",
@@ -25913,7 +25914,8 @@
     "tp": "extend",
     "img": "image304.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_slant_a.html"
   },
   {
     "m": "初中",
@@ -25942,7 +25944,8 @@
     "tp": "extend",
     "img": "image306.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_slant_8.html"
   },
   {
     "m": "初中",
@@ -25956,7 +25959,8 @@
     "tp": "extend",
     "img": "image307.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_three_perp.html"
   },
   {
     "m": "初中",
@@ -25970,7 +25974,8 @@
     "tp": "extend",
     "img": "image308.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/similar_double_perp.html"
   },
   {
     "m": "初中",

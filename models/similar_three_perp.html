@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三垂直相似</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 540px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #0d9488; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>三垂直相似（K 字型 / 弦图型）</h1>
+    <p>三组边互相垂直时，通过“同角的余角相等”导角即可得到相似直角三角形</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 540 360"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="m1Btn" class="active">① 内含垂直型</button>
+        <button id="m2Btn">② K 字型辅助线</button>
+      </div>
+      <div class="ctrl"><label id="sLbl">BC 长度 <span id="sVal">115</span></label><input type="range" id="sSlider" min="70" max="155" value="115"></div>
+      <div class="box" id="info"></div>
+      <div class="box" id="concl"></div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 15) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function rt(V, u1, u2, s = 11, c = '#dc2626') {
+  const l1 = Math.hypot(u1[0], u1[1]), l2 = Math.hypot(u2[0], u2[1]);
+  const a = [u1[0]/l1*s, u1[1]/l1*s], b = [u2[0]/l2*s, u2[1]/l2*s];
+  el('path', { d: `M ${V[0]+a[0]},${V[1]+a[1]} L ${V[0]+a[0]+b[0]},${V[1]+a[1]+b[1]} L ${V[0]+b[0]},${V[1]+b[1]}`, fill: 'none', stroke: c, 'stroke-width': 1.8 });
+}
+let mode = 1;
+function draw() {
+  svg.innerHTML = '';
+  if (mode === 1) {
+    sLbl.firstChild.textContent = 'BC 长度 ';
+    const bc = +sSlider.value; sVal.textContent = bc;
+    const A = [170, 50], B = [170, 300], C = [170+bc, 300];
+    const ad = 135;
+    const D = [170+ad, 50];
+    // DE perp AC: vector AC = (bc, 250), so slope DE = -bc/250
+    const ae = ad * (bc / 250);
+    const E = [170, 50 + ae];
+    const dAC = [bc, 250], dDE = [-ad, ae];
+    const t = (ae * 250) / (bc*bc + 250*250);
+    const F = [170 + t*bc, 50 + t*250];
+    el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(37,99,235,0.12)', stroke: '#1e293b', 'stroke-width': 2.4 });
+    el('polygon', { points: `${D} ${A} ${E}`, fill: 'rgba(234,88,12,0.16)', stroke: '#1e293b', 'stroke-width': 2.4 });
+    rt(A, [1,0], [0,1]); rt(B, [0,-1], [1,0]); rt(F, [A[0]-F[0],A[1]-F[1]], [D[0]-F[0],D[1]-F[1]]);
+    txt(A[0]-16, A[1]-10, 'A', '#2563eb'); txt(B[0]-16, B[1]+10, 'B', '#2563eb');
+    txt(C[0]+16, C[1]+10, 'C', '#2563eb'); txt(D[0]+16, D[1]-10, 'D', '#2563eb');
+    txt(E[0]-16, E[1]+4, 'E', '#2563eb'); txt(F[0]+16, F[1]+8, 'F', '#2563eb');
+    txt(A[0]+12, A[1]+34, '1', '#16a34a', 13);
+    info.innerHTML = `<div>AD⊥AB，AB⊥BC，DE⊥AC</div><div>同角余角相等 ⇒ <span class="hl">∠D = ∠1</span></div><div>∠DAB = ∠B = ∠AFD = 90°</div>`;
+    concl.innerHTML = `<div class="ans">△ABC ∽ △DAE ∽ △DFA</div>`;
+  } else {
+    sLbl.firstChild.textContent = '直线倾角 ';
+    const ang = (+sSlider.value - 70) / 85 * 35 + 22; sVal.textContent = Math.round(ang) + '°';
+    const th = ang * Math.PI / 180;
+    const B = [205, 195], A = [205, 290], C = [375, 195];
+    const u = [Math.cos(th), -Math.sin(th)]; // line direction up-right
+    const proj = (P) => {
+      const t = (P[0]-B[0])*u[0] + (P[1]-B[1])*u[1];
+      return [B[0]+t*u[0], B[1]+t*u[1]];
+    };
+    const D = proj(A), E = proj(C);
+    el('line', { x1: B[0]-145*u[0], y1: B[1]-145*u[1], x2: B[0]+235*u[0], y2: B[1]+235*u[1], stroke: '#1e293b', 'stroke-width': 2.4 });
+    el('polygon', { points: `${A} ${D} ${B}`, fill: 'rgba(37,99,235,0.14)', stroke: 'none' });
+    el('polygon', { points: `${C} ${E} ${B}`, fill: 'rgba(234,88,12,0.14)', stroke: 'none' });
+    el('line', { x1: B[0], y1: B[1], x2: A[0], y2: A[1], stroke: '#1e293b', 'stroke-width': 2.6 });
+    el('line', { x1: B[0], y1: B[1], x2: C[0], y2: C[1], stroke: '#1e293b', 'stroke-width': 2.6 });
+    el('line', { x1: A[0], y1: A[1], x2: D[0], y2: D[1], stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-dasharray': '5 4' });
+    el('line', { x1: C[0], y1: C[1], x2: E[0], y2: E[1], stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-dasharray': '5 4' });
+    rt(B, [0,1], [1,0]); rt(D, [A[0]-D[0],A[1]-D[1]], u); rt(E, [C[0]-E[0],C[1]-E[1]], [-u[0],-u[1]]);
+    txt(B[0]-14, B[1]-14, 'B', '#2563eb'); txt(A[0], A[1]+20, 'A', '#2563eb');
+    txt(C[0]+14, C[1]+16, 'C', '#2563eb'); txt(D[0]-18, D[1]-10, 'D', '#2563eb'); txt(E[0]-10, E[1]-18, 'E', '#2563eb');
+    info.innerHTML = `<div>作 AD ⊥ 直线，CE ⊥ 直线</div><div>∠ABC = ∠ADB = ∠BEC = 90°</div><div>⇒ <span class="hl">∠ABD = ∠BCE</span></div>`;
+    concl.innerHTML = `<div class="ans">△ADB ∽ △BEC</div>`;
+  }
+}
+m1Btn.onclick = () => { mode = 1; m1Btn.classList.add('active'); m2Btn.classList.remove('active'); draw(); };
+m2Btn.onclick = () => { mode = 2; m2Btn.classList.add('active'); m1Btn.classList.remove('active'); draw(); };
+sSlider.oninput = draw; draw();
+</script>
+</body>
+</html>
