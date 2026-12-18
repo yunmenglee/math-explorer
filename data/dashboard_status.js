@@ -1,10 +1,10 @@
 window.__DASHBOARD_STATUS__ = {
-  "generated_at": "2026-12-18 16:32:23",
+  "generated_at": "2026-12-18 18:11:47",
   "git": {
-    "local_head": "c20d29d",
-    "local_head_full": "c20d29dedb4368d54abc91607e7fbc90b6ab65e4",
-    "origin_head": "c20d29d",
-    "origin_head_full": "c20d29dedb4368d54abc91607e7fbc90b6ab65e4",
+    "local_head": "2927d4a",
+    "local_head_full": "2927d4a60d35923b1d301b3fce21d930f215eff6",
+    "origin_head": "2927d4a",
+    "origin_head_full": "2927d4a60d35923b1d301b3fce21d930f215eff6",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
@@ -1062,7 +1062,7 @@ window.__DASHBOARD_STATUS__ = {
       "batch": "第 22 批",
       "generated": true,
       "push_state": "pushed",
-      "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
+      "desc": "角平分线上一点且垂直于角平分线与角两边相交，构成的两个三角形全等"
     },
     {
       "title": "角平分线选址方法",
@@ -1754,6 +1754,12 @@ window.__DASHBOARD_STATUS__ = {
   ],
   "recent_commits": [
     {
+      "hash": "2927d4a",
+      "date": "2026-12-18 16:32:23 +0800",
+      "message": "fix: remove duplicate '的' in entry 2849 description",
+      "pushed": true
+    },
+    {
       "hash": "c20d29d",
       "date": "2026-12-18 13:54:38 +0800",
       "message": "feat: add batch 27 (final) geometry models and colorized static images",
@@ -1835,12 +1841,6 @@ window.__DASHBOARD_STATUS__ = {
       "hash": "1199976",
       "date": "2026-12-16 16:35:14 +0800",
       "message": "feat: add batch 14 geometry models",
-      "pushed": true
-    },
-    {
-      "hash": "ee59804",
-      "date": "2026-12-16 16:13:31 +0800",
-      "message": "fix: widen default rectangle aspect ratio in rectangle_symmetry",
       "pushed": true
     }
   ],
