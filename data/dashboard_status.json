@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-18 11:29:58",
+  "generated_at": "2026-12-18 11:50:34",
   "git": {
-    "local_head": "7045495",
-    "local_head_full": "70454954c94626ef3d92d16215195e54aec97a0a",
-    "origin_head": "7045495",
-    "origin_head_full": "70454954c94626ef3d92d16215195e54aec97a0a",
+    "local_head": "856ee95",
+    "local_head_full": "856ee95812303adf9595ef2c55ce20ad51ed5811",
+    "origin_head": "856ee95",
+    "origin_head_full": "856ee95812303adf9595ef2c55ce20ad51ed5811",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 116,
-    "pushed_models": 111,
+    "generated_models": 121,
+    "pushed_models": 116,
     "pending_push_models": 5,
-    "candidate_models": 25,
+    "candidate_models": 20,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -989,7 +989,7 @@
       "model": "models/parallel_midpoint_8_congruence.html",
       "batch": "第 22 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "给出一组平行线，平行线间给出一条线段和一个中点，必存在8字型全等"
     },
     {
@@ -1037,7 +1037,7 @@
       "model": "models/angle_bisector_prop_congruence.html",
       "batch": "第 22 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "过角平分线上的点作角两边的垂线构成的两个三角形全等；"
     },
     {
@@ -1049,7 +1049,7 @@
       "model": "models/angle_bisector_eq_sides_congruence.html",
       "batch": "第 22 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
     },
     {
@@ -1061,7 +1061,7 @@
       "model": "models/angle_bisector_perp_congruence.html",
       "batch": "第 22 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "角平分线两边等边时，两边与角平分线上的点构成的两个三角形全等"
     },
     {
@@ -1073,7 +1073,7 @@
       "model": "models/angle_bisector_location.html",
       "batch": "第 22 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平面内的三条直线两两相交，在平面内选取一点到三条直线的距离相等。\n①做三角形内三个角的角平分线并延长；\n②分别作三角形外角角平分线并反向延长；\n所有角平分线的交点即为选址的位置"
     },
     {
@@ -1125,6 +1125,18 @@
       "desc": "角内部一定点P与角两边上两动点AB构成的三角形周长最小，分别过点P作角两边的对称点P'P''，则△PAB最小值为P'P''"
     },
     {
+      "title": "将军饮马+垂线段线段和最短（定点在角的边上）",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "等腰三角形",
+      "model": "models/general_drink_perp_shortest.html",
+      "batch": "第 23 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "有一个定点P和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
+    },
+    {
       "title": "将军饮马+垂线段线段和最短（定点在角的内部）",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1137,6 +1149,42 @@
       "desc": "有一个定点P在角的内部和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
     },
     {
+      "title": "平行线+角平分线得等腰三角形",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "等腰三角形",
+      "model": "models/parallel_bisector_isosceles.html",
+      "batch": "第 23 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "根据平行线间的内错角相等及角平分线分得的两个角相等，可以构成等腰三角形"
+    },
+    {
+      "title": "平行线+等腰三角形得角平分线",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "等腰三角形",
+      "model": "models/parallel_isosceles_bisector.html",
+      "batch": "第 23 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行线+等腰三角形可推出角平分线"
+    },
+    {
+      "title": "角平分线+等腰三角形得平行线",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "三角形的初步认识",
+      "c3": "等腰三角形",
+      "model": "models/bisector_isosceles_parallel.html",
+      "batch": "第 23 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "角平分线+等腰三角形可推出平行线"
+    },
+    {
       "title": "双勾股求线段",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1147,6 +1195,18 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "两个直角三角形有公共边，或有一组边相等，即可用双勾股列方程求线段"
+    },
+    {
+      "title": "等腰直角三角形旋转平方式",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "直角三角形",
+      "c3": "勾股定理及其运用",
+      "model": "models/isosceles_rt_rotation_sq.html",
+      "batch": "第 23 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "等腰直角三角形斜边上的一点与直角顶点连接，得到的三条线段满足平方式"
     },
     {
       "title": "等角直角三角形的底角平分线模型",
@@ -1414,66 +1474,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "将军饮马+垂线段线段和最短（定点在角的边上）",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "等腰三角形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "有一个定点P和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
-    },
-    {
-      "title": "平行线+角平分线得等腰三角形",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "等腰三角形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "根据平行线间的内错角相等及角平分线分得的两个角相等，可以构成等腰三角形"
-    },
-    {
-      "title": "平行线+等腰三角形得角平分线",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "等腰三角形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行线+等腰三角形可推出角平分线"
-    },
-    {
-      "title": "角平分线+等腰三角形得平行线",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "三角形的初步认识",
-      "c3": "等腰三角形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "角平分线+等腰三角形可推出平行线"
-    },
-    {
-      "title": "等腰直角三角形旋转平方式",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "直角三角形",
-      "c3": "勾股定理及其运用",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "等腰直角三角形斜边上的一点与直角顶点连接，得到的三条线段满足平方式"
-    },
     {
       "title": "平行四边形中两条对角线相关的全等",
       "stage": "初中",
@@ -1755,6 +1755,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "856ee95",
+      "date": "2026-12-18 11:30:37 +0800",
+      "message": "feat: add batch 22 geometry models",
+      "pushed": true
+    },
+    {
       "hash": "7045495",
       "date": "2026-12-18 11:24:53 +0800",
       "message": "feat: add batch 21 geometry models",
@@ -1836,12 +1842,6 @@
       "hash": "d4cf2fa",
       "date": "2026-12-16 14:24:03 +0800",
       "message": "data: 圆内接四边形的外角等于它的内对角 换白底配图(image283_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "c34b19d",
-      "date": "2026-12-16 14:19:56 +0800",
-      "message": "data: 钝角三角形最小覆盖圆 换白底配图(image282_v2)",
       "pushed": true
     }
   ],

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>将军饮马+垂线段最短（定点在角的边上）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; gap: 0; }
+  @media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 12px; display: flex; justify-content: center; align-items: center; background: #fafcff; }
+  svg { width: 100%; max-width: 600px; height: auto; touch-action: none; user-select: none; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.65; }
+  .val-row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+  .ok { color: #059669; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>将军饮马 + 垂线段最短（定点在角的边上）</h1>
+    <p>作定点 P 关于 OB 的对称点 P′，则 PM + MN = P′M + MN ≥ P′N（过 P′ 作 P′N ⊥ OA）</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap">
+      <svg id="scene" viewBox="0 0 600 420"></svg>
+    </div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="step1Btn">① 原问题</button>
+        <button id="step2Btn" class="active">② 对称转化</button>
+        <button id="step3Btn">③ 垂线段最短</button>
+      </div>
+      <div class="ctrl">
+        <label>∠AOB 角度 <span id="angVal">36°</span></label>
+        <input type="range" id="angSlider" min="20" max="60" value="36">
+      </div>
+      <div class="ctrl">
+        <label>动点 M（在 OB 上） <span id="mVal"></span></label>
+        <input type="range" id="mSlider" min="18" max="92" value="62">
+      </div>
+      <div class="ctrl">
+        <label>动点 N（在 OA 上） <span id="nVal"></span></label>
+        <input type="range" id="nSlider" min="10" max="90" value="44">
+      </div>
+      <div class="btn-row">
+        <button id="snapBtn">吸附最优解</button>
+        <button id="resetBtn">重置</button>
+      </div>
+      <div class="box" id="readout"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">P′N ⊥ OA，交 OB 于 M</div>
+        <div>此时 <span class="hl">PM + MN = P′N</span> 最小</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent = svg) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  parent.appendChild(node);
+  return node;
+}
+function textEl(x, y, txt, cls, fill = '#1e293b', size = 15, weight = '600', anchor = 'middle') {
+  const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': weight, 'font-style': cls ? 'italic' : 'normal', 'text-anchor': anchor, 'dominant-baseline': 'middle' });
+  t.textContent = txt;
+  return t;
+}
+function rightAngle(vx, vy, u1x, u1y, u2x, u2y, s = 11, color = '#64748b') {
+  const p1 = [vx + u1x * s, vy + u1y * s];
+  const p2 = [p1[0] + u2x * s, p1[1] + u2y * s];
+  const p3 = [vx + u2x * s, vy + u2y * s];
+  el('path', { d: `M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}`, fill: 'none', stroke: color, 'stroke-width': 1.8 });
+}
+
+let step = 2;
+const angSlider = document.getElementById('angSlider');
+const mSlider = document.getElementById('mSlider');
+const nSlider = document.getElementById('nSlider');
+const readout = document.getElementById('readout');
+
+function setStep(s) {
+  step = s;
+  ['step1Btn', 'step2Btn', 'step3Btn'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', i + 1 === s);
+  });
+  if (s === 3) snapOptimal(false);
+  draw();
+}
+
+function snapOptimal(redraw = true) {
+  const deg = +angSlider.value;
+  const th = deg * Math.PI / 180;
+  const Ox = 80, Oy = 345, pDist = 330;
+  const Px = Ox + pDist, Py = Oy;
+  // Reflect P across line through O with angle th
+  const Ppx = Ox + pDist * Math.cos(2 * th);
+  const Ppy = Oy - pDist * Math.sin(2 * th);
+  // Optimal N on OA: foot of perp from P' to OA (y = Oy)
+  const Nx = Ppx;
+  // Optimal M on OB: x = Nx, y = Oy - (Nx-Ox)*tan(th)
+  const mDist = (Nx - Ox) / Math.cos(th);
+  const nRatio = (Nx - Ox) / 420 * 100;
+  const mRatio = mDist / 420 * 100;
+  nSlider.value = Math.max(10, Math.min(90, Math.round(nRatio)));
+  mSlider.value = Math.max(18, Math.min(92, Math.round(mRatio)));
+  if (redraw) draw();
+}
+
+function draw() {
+  svg.innerHTML = '';
+  const deg = +angSlider.value;
+  const th = deg * Math.PI / 180;
+  document.getElementById('angVal').textContent = deg + '°';
+
+  const Ox = 80, Oy = 345, rayLen = 430;
+  const Ax = Ox + rayLen, Ay = Oy;
+  const Bx = Ox + rayLen * Math.cos(th), By = Oy - rayLen * Math.sin(th);
+
+  const pDist = 330;
+  const Px = Ox + pDist, Py = Oy;
+  const Ppx = Ox + pDist * Math.cos(2 * th);
+  const Ppy = Oy - pDist * Math.sin(2 * th);
+  const footOBx = (Px + Ppx) / 2, footOBy = (Py + Ppy) / 2;
+
+  const optNx = Ppx, optNy = Oy;
+  const optMx = optNx, optMy = Oy - (optNx - Ox) * Math.tan(th);
+
+  const nDist = (+nSlider.value / 100) * 420;
+  const mDist = (+mSlider.value / 100) * 420;
+  const Nx = step === 3 ? optNx : Ox + nDist;
+  const Ny = Oy;
+  const Mx = step === 3 ? optMx : Ox + mDist * Math.cos(th);
+  const My = step === 3 ? optMy : Oy - mDist * Math.sin(th);
+
+  document.getElementById('mVal').textContent = step === 3 ? '最优' : '';
+  document.getElementById('nVal').textContent = step === 3 ? '最优' : '';
+
+  // Angle arc at O
+  el('path', { d: `M ${Ox + 38} ${Oy} A 38 38 0 0 0 ${Ox + 38 * Math.cos(th)} ${Oy - 38 * Math.sin(th)}`, fill: 'rgba(37,99,235,0.1)', stroke: '#2563eb', 'stroke-width': 1.8 });
+
+  // Rays OA and OB
+  el('line', { x1: Ox, y1: Oy, x2: Ax, y2: Ay, stroke: '#1e293b', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+  el('line', { x1: Ox, y1: Oy, x2: Bx, y2: By, stroke: '#1e293b', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+
+  if (step >= 2) {
+    // Reflection line PP'
+    el('line', { x1: Px, y1: Py, x2: Ppx, y2: Ppy, stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+    // Right angle at foot on OB
+    const dx = Ppx - Px, dy = Ppy - Py, len = Math.hypot(dx, dy);
+    rightAngle(footOBx, footOBy, dx / len, dy / len, -Math.cos(th), Math.sin(th), 10, '#64748b');
+
+    // Optimal perpendicular P'N0
+    if (step === 3) {
+      el('line', { x1: Ppx, y1: Ppy, x2: optNx, y2: optNy, stroke: '#ea580c', 'stroke-width': 3.2 });
+      rightAngle(optNx, optNy, 0, -1, 1, 0, 11, '#ea580c');
+    } else {
+      el('line', { x1: Ppx, y1: Ppy, x2: optNx, y2: optNy, stroke: '#fb923c', 'stroke-width': 1.8, 'stroke-dasharray': '4 4' });
+      rightAngle(optNx, optNy, 0, -1, 1, 0, 10, '#fb923c');
+      // P'M and P'N
+      el('line', { x1: Ppx, y1: Ppy, x2: Mx, y2: My, stroke: '#16a34a', 'stroke-width': 2.4 });
+      el('line', { x1: Ppx, y1: Ppy, x2: Nx, y2: Ny, stroke: '#0284c7', 'stroke-width': 2.2, 'stroke-dasharray': '5 4' });
+    }
+  }
+
+  // PM and MN
+  el('line', { x1: Px, y1: Py, x2: Mx, y2: My, stroke: '#dc2626', 'stroke-width': 2.8 });
+  el('line', { x1: Mx, y1: My, x2: Nx, y2: Ny, stroke: '#2563eb', 'stroke-width': 2.8 });
+
+  // Points
+  const pts = [
+    [Ox, Oy, '#1e293b', 'O', Ox - 14, Oy + 16],
+    [Px, Py, '#dc2626', 'P', Px, Oy + 20],
+    [Mx, My, '#2563eb', 'M', Mx + 12, My - 14],
+    [Nx, Ny, '#0284c7', 'N', Nx, Oy + 20],
+  ];
+  if (step >= 2) pts.push([Ppx, Ppy, '#ea580c', "P′", Ppx - 6, Ppy - 18]);
+
+  for (const [x, y, c, lbl, lx, ly] of pts) {
+    el('circle', { cx: x, cy: y, r: 5.5, fill: c, stroke: '#fff', 'stroke-width': 2 });
+    textEl(lx, ly, lbl, true, '#dc2626', 16, '700');
+  }
+  textEl(Ax - 6, Ay + 20, 'A', true, '#1e293b', 15, '700');
+  textEl(Bx + 10, By - 12, 'B', true, '#1e293b', 15, '700');
+
+  const PM = Math.hypot(Px - Mx, Py - My) / 30;
+  const MN = Math.hypot(Mx - Nx, My - Ny) / 30;
+  const PpM = Math.hypot(Ppx - Mx, Ppy - My) / 30;
+  const PpN = Math.hypot(Ppx - Nx, Ppy - Ny) / 30;
+  const minVal = Math.hypot(Ppx - optNx, Ppy - optNy) / 30;
+  const sum = PM + MN;
+  const isOpt = Math.abs(sum - minVal) < 0.06;
+
+  readout.innerHTML = `
+    <div class="val-row"><span>PM</span><span class="hl">${PM.toFixed(2)}</span></div>
+    <div class="val-row"><span>MN</span><span>${MN.toFixed(2)}</span></div>
+    <div class="val-row"><span>P′M (= PM)</span><span>${PpM.toFixed(2)}</span></div>
+    <div class="val-row"><span>当前 PM + MN</span><span class="${isOpt ? 'ok' : 'hl'}">${sum.toFixed(2)}</span></div>
+    <div class="val-row"><span>最小值 P′N<sub>⊥</sub></span><span class="ans">${minVal.toFixed(2)}</span></div>
+    ${step >= 2 ? `<div style="margin-top:6px;font-size:12px;color:#475569;">${isOpt ? '✅ 已达到垂线段最短！' : `P′M + MN = ${sum.toFixed(2)} &gt; P′N = ${PpN.toFixed(2)}`}</div>` : ''}
+  `;
+}
+
+document.getElementById('step1Btn').onclick = () => setStep(1);
+document.getElementById('step2Btn').onclick = () => setStep(2);
+document.getElementById('step3Btn').onclick = () => setStep(3);
+document.getElementById('snapBtn').onclick = () => { setStep(2); snapOptimal(true); };
+document.getElementById('resetBtn').onclick = () => { angSlider.value = 36; mSlider.value = 62; nSlider.value = 44; setStep(2); };
+angSlider.oninput = draw;
+mSlider.oninput = () => { if (step === 3) setStep(2); else draw(); };
+nSlider.oninput = () => { if (step === 3) setStep(2); else draw(); };
+draw();
+</script>
+</body>
+</html>

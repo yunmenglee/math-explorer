@@ -24619,9 +24619,10 @@
     "x": "轴对称的性质;点到直线的垂线段的性质;；轴对称的性质;点到直线的垂线段的性质;；轴对称的性质；\n点到直线的垂线段的性质；",
     "src": "de",
     "tp": "extend",
-    "img": "image222_v2.webp",
+    "img": "image222_v3.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/general_drink_perp_shortest.html"
   },
   {
     "m": "初中",
@@ -24664,7 +24665,8 @@
     "tp": "extend",
     "img": "image225.png",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallel_bisector_isosceles.html"
   },
   {
     "m": "初中",
@@ -24678,7 +24680,8 @@
     "tp": "extend",
     "img": "image226.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallel_isosceles_bisector.html"
   },
   {
     "m": "初中",
@@ -24692,7 +24695,8 @@
     "tp": "extend",
     "img": "image227.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/bisector_isosceles_parallel.html"
   },
   {
     "m": "初中",
@@ -24831,9 +24835,10 @@
     "x": "等腰三角形的定义;直角三角形的判定定理;勾股定理;全等三角形的性质;；等腰三角形的定义;直角三角形的判定定理;勾股定理;全等三角形的性质;；等腰三角形的定义；\n直角三角形的判定定理；\n勾股定理；\n全等三角形的性质；",
     "src": "de",
     "tp": "extend",
-    "img": "image237_v2.webp",
+    "img": "image237_v3.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/isosceles_rt_rotation_sq.html"
   },
   {
     "m": "初中",

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角平分线+等腰三角形得平行线</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #059669, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 580px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #059669; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>角平分线 + 等腰三角形 ⇒ 平行线</h1>
+    <p>“知二推一”类型二：已知 OM 平分 ∠AOB 且 NO = NM，推出 MN ∥ OB</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap">
+      <svg id="scene" viewBox="0 0 580 360"></svg>
+    </div>
+    <div class="side">
+      <div class="ctrl">
+        <label>∠AOB 角度 <span id="angVal">52°</span></label>
+        <input type="range" id="angSlider" min="30" max="86" value="52">
+      </div>
+      <div class="ctrl">
+        <label>等腰腰长 NO = NM <span id="lenVal">170</span></label>
+        <input type="range" id="lenSlider" min="110" max="220" value="170">
+      </div>
+      <div class="box" id="proof"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">MN ∥ OB（内错角相等，两直线平行）</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent = svg) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  parent.appendChild(n);
+  return n;
+}
+function txt(x, y, s, fill = '#1e293b', size = 16, italic = true) {
+  const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': italic ? 'italic' : 'normal', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+  t.textContent = s;
+  return t;
+}
+function arcPath(cx, cy, r, a1, a2) {
+  const x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1);
+  const x2 = cx + r * Math.cos(a2), y2 = cy - r * Math.sin(a2);
+  const sweep = a2 > a1 ? 0 : 1;
+  return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2} Z`;
+}
+function tick(x1, y1, x2, y2, color = '#dc2626') {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  const nx = -dy / len * 7, ny = dx / len * 7;
+  el('line', { x1: mx - nx, y1: my - ny, x2: mx + nx, y2: my + ny, stroke: color, 'stroke-width': 2.5 });
+}
+
+const angSlider = document.getElementById('angSlider');
+const lenSlider = document.getElementById('lenSlider');
+
+function draw() {
+  svg.innerHTML = '';
+  const deg = +angSlider.value;
+  const L = +lenSlider.value;
+  const th = deg * Math.PI / 180;
+  document.getElementById('angVal').textContent = deg + '°';
+  document.getElementById('lenVal').textContent = L;
+
+  const Ox = 95, Oy = 278;
+  const Nx = Ox + L * Math.cos(th), Ny = Oy - L * Math.sin(th);
+  const Mx = Nx + L, My = Ny;
+  const Ax = Ox + (L + 100) * Math.cos(th), Ay = Oy - (L + 100) * Math.sin(th);
+  const Bx = Math.min(540, Math.max(Mx + 55, 460));
+
+  el('polygon', { points: `${Ox},${Oy} ${Nx},${Ny} ${Mx},${My}`, fill: 'rgba(16,185,129,0.09)' });
+
+  el('line', { x1: Ox, y1: Oy, x2: Ax, y2: Ay, stroke: '#1e293b', 'stroke-width': 2.4 });
+  el('line', { x1: Ox, y1: Oy, x2: Bx, y2: Oy, stroke: '#ea580c', 'stroke-width': 3 });
+  el('line', { x1: Nx - 70, y1: Ny, x2: Math.min(545, Mx + 65), y2: My, stroke: '#ea580c', 'stroke-width': 2.4, 'stroke-dasharray': '6 4' });
+
+  // Equal legs NO = NM (red)
+  el('line', { x1: Ox, y1: Oy, x2: Nx, y2: Ny, stroke: '#dc2626', 'stroke-width': 4 });
+  el('line', { x1: Nx, y1: Ny, x2: Mx, y2: My, stroke: '#dc2626', 'stroke-width': 4 });
+  tick(Ox, Oy, Nx, Ny);
+  tick(Nx, Ny, Mx, My);
+
+  // Known bisector OM (blue)
+  el('line', { x1: Ox, y1: Oy, x2: Mx, y2: My, stroke: '#2563eb', 'stroke-width': 3 });
+
+  // Angles
+  const h = th / 2;
+  el('path', { d: arcPath(Ox, Oy, 42, 0, h), fill: 'rgba(37,99,235,0.2)', stroke: '#2563eb', 'stroke-width': 2 });
+  el('path', { d: arcPath(Ox, Oy, 48, h, th), fill: 'rgba(37,99,235,0.2)', stroke: '#2563eb', 'stroke-width': 2 });
+  el('path', { d: arcPath(Mx, My, 42, Math.PI, Math.PI + h), fill: 'rgba(234,88,12,0.25)', stroke: '#ea580c', 'stroke-width': 2.2 });
+
+  // Concluded parallel arrows
+  for (const [ax, ay] of [[Mx + 30, My], [Ox + 200, Oy]]) {
+    el('path', { d: `M ${ax-6} ${ay-5} L ${ax+2} ${ay} L ${ax-6} ${ay+5}`, fill: 'none', stroke: '#ea580c', 'stroke-width': 2.4 });
+  }
+
+  for (const [x, y, c] of [[Ox, Oy, '#dc2626'], [Nx, Ny, '#dc2626'], [Mx, My, '#2563eb']]) {
+    el('circle', { cx: x, cy: y, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.8 });
+  }
+  txt(Ox - 16, Oy + 4, 'O', '#dc2626');
+  txt(Ax + 12, Ay - 12, 'A', '#1e293b');
+  txt(Bx + 14, Oy + 2, 'B', '#1e293b');
+  txt(Nx - 12, Ny - 18, 'N', '#dc2626');
+  txt(Mx + 8, My - 18, 'M', '#dc2626');
+
+  document.getElementById('proof').innerHTML = `
+    <div>① 已知 <span class="hl">OM 平分 ∠AOB</span> ⇒ ∠AOM = ∠BOM</div>
+    <div>② 已知 <span class="hl">NO = NM</span> ⇒ ∠NOM = ∠NMO</div>
+    <div>③ 等量代换 ⇒ ∠BOM = ∠NMO = <span class="ans">${(deg/2).toFixed(1)}°</span></div>
+    <div>④ 内错角相等 ⇒ <span class="ans">MN ∥ OB</span></div>
+  `;
+}
+
+angSlider.oninput = draw;
+lenSlider.oninput = draw;
+draw();
+</script>
+</body>
+</html>

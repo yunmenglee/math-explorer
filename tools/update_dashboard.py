@@ -130,6 +130,11 @@ BATCH_MAP = {
     'models/angle_bisector_eq_sides_congruence.html': '第 22 批',
     'models/angle_bisector_perp_congruence.html': '第 22 批',
     'models/angle_bisector_location.html': '第 22 批',
+    'models/general_drink_perp_shortest.html': '第 23 批',
+    'models/parallel_bisector_isosceles.html': '第 23 批',
+    'models/parallel_isosceles_bisector.html': '第 23 批',
+    'models/bisector_isosceles_parallel.html': '第 23 批',
+    'models/isosceles_rt_rotation_sq.html': '第 23 批',
 }
 
 MODEL_KEYWORDS = (

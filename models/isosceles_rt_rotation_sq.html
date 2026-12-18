@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>等腰直角三角形旋转平方式</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 600px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #4f46e5; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .val-row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>等腰直角三角形旋转平方式</h1>
+    <p>将 △ABP 绕直角顶点 A 逆时针旋转 90° 至 △ACP′，构成 Rt△PCP′，得 BP² + CP² = 2AP²</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap">
+      <svg id="scene" viewBox="0 0 600 380"></svg>
+    </div>
+    <div class="side">
+      <div class="ctrl">
+        <label>点 P 位置（斜边 BC 上） <span id="pVal">30%</span></label>
+        <input type="range" id="pSlider" min="10" max="85" value="30">
+      </div>
+      <div class="ctrl">
+        <label>旋转动画进度 <span id="rotVal">90°</span></label>
+        <input type="range" id="rotSlider" min="0" max="90" value="90">
+      </div>
+      <div class="box" id="readout"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">BP² + CP² = 2AP²</div>
+        <div style="font-size:12px;color:#475569;">依据：△ABP ≅ △ACP′ ⇒ ∠PCP′ = 90°，在 Rt△PCP′ 中由勾股定理得证。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent = svg) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  parent.appendChild(n);
+  return n;
+}
+function txt(x, y, s, fill = '#1e293b', size = 15, italic = true, weight = '700') {
+  const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': weight, 'font-style': italic ? 'italic' : 'normal', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+  t.textContent = s;
+  return t;
+}
+function rotateCCW(px, py, cx, cy, deg) {
+  // In SVG y-down coordinates, math CCW is negative angle
+  const a = -deg * Math.PI / 180;
+  const dx = px - cx, dy = py - cy;
+  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+}
+function rightAngle(vx, vy, u1x, u1y, u2x, u2y, s = 12, color = '#dc2626') {
+  const p1 = [vx + u1x * s, vy + u1y * s];
+  const p2 = [p1[0] + u2x * s, p1[1] + u2y * s];
+  const p3 = [vx + u2x * s, vy + u2y * s];
+  el('path', { d: `M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}`, fill: 'none', stroke: color, 'stroke-width': 2 });
+}
+
+const pSlider = document.getElementById('pSlider');
+const rotSlider = document.getElementById('rotSlider');
+
+function draw() {
+  svg.innerHTML = '';
+  const t = +pSlider.value / 100;
+  const rot = +rotSlider.value;
+  document.getElementById('pVal').textContent = Math.round(t * 100) + '%';
+  document.getElementById('rotVal').textContent = rot + '°';
+
+  const Ax = 250, Ay = 75, H = 195;
+  const Bx = Ax - H, By = Ay + H;
+  const Cx = Ax + H, Cy = Ay + H;
+  const Px = Bx + (Cx - Bx) * t, Py = By;
+
+  const [Ppx, Ppy] = rotateCCW(Px, Py, Ax, Ay, rot);
+  const [Bpx, Bpy] = rotateCCW(Bx, By, Ax, Ay, rot);
+
+  // Shaded rotated triangle
+  el('polygon', { points: `${Ax},${Ay} ${Bpx},${Bpy} ${Ppx},${Ppy}`, fill: 'rgba(37,99,235,0.12)', stroke: '#2563eb', 'stroke-width': 2.2 });
+
+  // Original triangle ABP (dashed once rotated)
+  el('polygon', { points: `${Ax},${Ay} ${Bx},${By} ${Px},${Py}`, fill: rot > 10 ? 'rgba(148,163,184,0.12)' : 'rgba(37,99,235,0.12)', stroke: '#64748b', 'stroke-width': 2, 'stroke-dasharray': rot > 10 ? '6 5' : 'none' });
+
+  // Base triangle ABC
+  el('line', { x1: Ax, y1: Ay, x2: Cx, y2: Cy, stroke: '#1e293b', 'stroke-width': 2.6 });
+  el('line', { x1: Px, y1: Py, x2: Cx, y2: Cy, stroke: '#1e293b', 'stroke-width': 2.8 });
+  el('line', { x1: Ax, y1: Ay, x2: Px, y2: Py, stroke: '#dc2626', 'stroke-width': 3 });
+
+  if (rot > 0) {
+    el('line', { x1: Ax, y1: Ay, x2: Ppx, y2: Ppy, stroke: '#dc2626', 'stroke-width': 3 });
+    // Rotation arc for P -> P'
+    const rAP = Math.hypot(Px - Ax, Py - Ay);
+    const aStart = Math.atan2(Ay - Py, Px - Ax);
+    const aEnd = Math.atan2(Ay - Ppy, Ppx - Ax);
+    const arcPts = [];
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const a = aStart + (aEnd - aStart) * (i / steps);
+      arcPts.push(`${Ax + rAP * 0.42 * Math.cos(a)},${Ay - rAP * 0.42 * Math.sin(a)}`);
+    }
+    el('polyline', { points: arcPts.join(' '), fill: 'none', stroke: '#7c3aed', 'stroke-width': 2, 'stroke-dasharray': '4 3' });
+  }
+
+  // When fully rotated, highlight Rt triangle PCP' and hypotenuse PP'
+  if (rot === 90) {
+    el('polygon', { points: `${Px},${Py} ${Cx},${Cy} ${Ppx},${Ppy}`, fill: 'rgba(234,88,12,0.1)', stroke: 'none' });
+    el('line', { x1: Px, y1: Py, x2: Ppx, y2: Ppy, stroke: '#ea580c', 'stroke-width': 3 });
+    el('line', { x1: Cx, y1: Cy, x2: Ppx, y2: Ppy, stroke: '#16a34a', 'stroke-width': 3 });
+    // Right angle at A between AP and AP'
+    const lAP = Math.hypot(Px - Ax, Py - Ay);
+    rightAngle(Ax, Ay, (Px - Ax) / lAP, (Py - Ay) / lAP, (Ppx - Ax) / lAP, (Ppy - Ay) / lAP, 13, '#dc2626');
+    // Right angle at C between CP and CP'
+    const lCP = Math.hypot(Cx - Px, Cy - Py);
+    const lCPp = Math.hypot(Ppx - Cx, Ppy - Cy);
+    rightAngle(Cx, Cy, (Px - Cx) / lCP, (Py - Cy) / lCP, (Ppx - Cx) / lCPp, (Ppy - Cy) / lCPp, 13, '#ea580c');
+  }
+
+  // Points
+  for (const [x, y, c] of [[Ax, Ay, '#1e293b'], [Bx, By, '#64748b'], [Cx, Cy, '#1e293b'], [Px, Py, '#dc2626'], [Ppx, Ppy, '#2563eb']]) {
+    el('circle', { cx: x, cy: y, r: 5.2, fill: c, stroke: '#fff', 'stroke-width': 1.8 });
+  }
+  txt(Ax, Ay - 18, 'A', '#dc2626', 16);
+  txt(Bx - 16, By + 10, 'B', '#dc2626', 16);
+  txt(Cx + 16, Cy + 10, 'C', '#dc2626', 16);
+  txt(Px, Py + 22, 'P', '#dc2626', 16);
+  if (rot > 5) txt(Ppx + 18, Ppy - 12, "P′", '#dc2626', 16);
+
+  // Label 45° angles
+  txt(Bx + 44, By - 12, '45°', '#475569', 12, false, '600');
+  txt(Cx - 44, Cy - 12, '45°', '#475569', 12, false, '600');
+
+  const scale = 35;
+  const BP = Math.hypot(Px - Bx, Py - By) / scale;
+  const CP = Math.hypot(Cx - Px, Cy - Py) / scale;
+  const AP = Math.hypot(Px - Ax, Py - Ay) / scale;
+  const lhs = BP * BP + CP * CP;
+  const rhs = 2 * AP * AP;
+
+  document.getElementById('readout').innerHTML = `
+    <div class="val-row"><span>BP (= CP′)</span><span>${BP.toFixed(2)}</span></div>
+    <div class="val-row"><span>CP</span><span>${CP.toFixed(2)}</span></div>
+    <div class="val-row"><span>AP (= AP′)</span><span>${AP.toFixed(2)}</span></div>
+    <div class="val-row"><span>BP² + CP²</span><span class="hl">${lhs.toFixed(2)}</span></div>
+    <div class="val-row"><span>2AP² (= PP′²)</span><span class="ans">${rhs.toFixed(2)}</span></div>
+  `;
+}
+
+pSlider.oninput = draw;
+rotSlider.oninput = draw;
+draw();
+</script>
+</body>
+</html>
