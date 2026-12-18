@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-18 13:54:38",
+  "generated_at": "2026-12-18 16:32:23",
   "git": {
-    "local_head": "335e7b3",
-    "local_head_full": "335e7b3d654e2b82f34506accc071320266082bf",
-    "origin_head": "335e7b3",
-    "origin_head_full": "335e7b3d654e2b82f34506accc071320266082bf",
+    "local_head": "c20d29d",
+    "local_head_full": "c20d29dedb4368d54abc91607e7fbc90b6ab65e4",
+    "origin_head": "c20d29d",
+    "origin_head_full": "c20d29dedb4368d54abc91607e7fbc90b6ab65e4",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
@@ -12,8 +12,8 @@
   "summary": {
     "total_entries": 3706,
     "generated_models": 141,
-    "pushed_models": 136,
-    "pending_push_models": 5,
+    "pushed_models": 141,
+    "pending_push_models": 0,
     "candidate_models": 0,
     "empty_shell": 742,
     "todo_entries": 577,
@@ -1589,7 +1589,7 @@
       "model": "models/similar_one_line_three_eq.html",
       "batch": "第 27 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "一条直线上有三个相等的角，两个等角的两边与第三个角构成的两个三角形相似"
     },
     {
@@ -1625,7 +1625,7 @@
       "model": "models/similar_shared_vertex.html",
       "batch": "第 27 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "两个三角形有公共顶点，且有两组角对应相等（共顶点的角相等，两边对应成比例）时，构成两组相似三角形"
     },
     {
@@ -1637,7 +1637,7 @@
       "model": "models/div_pt_parallel_similar.html",
       "batch": "第 27 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "过分点作平行构造相似\n1.过分点作平行不能破坏原已知条件（已知线段）；\n2.在待求线段上不能出现新交点；"
     },
     {
@@ -1673,7 +1673,7 @@
       "model": "models/grid_congruent_perp.html",
       "batch": "第 27 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "作网格中斜置线段的垂线"
     },
     {
@@ -1685,8 +1685,8 @@
       "model": "models/rt_tri_similar_hl.html",
       "batch": "第 27 批",
       "generated": true,
-      "push_state": "uncommitted",
-      "desc": "给出两个直角三角形，当斜边与其中一个直角边的比等于另一个直角三角形的的斜边与直角边的比即可得到两个直角三角形的相似"
+      "push_state": "pushed",
+      "desc": "给出两个直角三角形，当斜边与其中一个直角边的比等于另一个直角三角形的斜边与直角边的比即可得到两个直角三角形的相似"
     },
     {
       "title": "三角形等高模型",
@@ -1753,6 +1753,12 @@
     }
   ],
   "recent_commits": [
+    {
+      "hash": "c20d29d",
+      "date": "2026-12-18 13:54:38 +0800",
+      "message": "feat: add batch 27 (final) geometry models and colorized static images",
+      "pushed": true
+    },
     {
       "hash": "335e7b3",
       "date": "2026-12-18 13:50:51 +0800",
@@ -1835,12 +1841,6 @@
       "hash": "ee59804",
       "date": "2026-12-16 16:13:31 +0800",
       "message": "fix: widen default rectangle aspect ratio in rectangle_symmetry",
-      "pushed": true
-    },
-    {
-      "hash": "b73331b",
-      "date": "2026-12-16 15:41:15 +0800",
-      "message": "feat: add batch 13 geometry models",
       "pushed": true
     }
   ],
