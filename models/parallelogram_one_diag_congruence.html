@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平行四边形中一条对角线相关的全等</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>平行四边形中一条对角线相关的全等</h1>
+    <p>平行四边形 ABCD 中连接对角线 AC，利用对边相等与公共边可得 △ABC ≅ △CDA（SSS）</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 340"></svg></div>
+    <div class="side">
+      <div class="ctrl">
+        <label>倾斜角 <span id="skewVal">68°</span></label>
+        <input type="range" id="skewSlider" min="45" max="125" value="68">
+      </div>
+      <div class="ctrl">
+        <label>旋转重合演示 <span id="rotVal">0°</span></label>
+        <input type="range" id="rotSlider" min="0" max="180" value="0">
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论（SSS）：</strong></div>
+        <div class="ans">△ABC ≅ △CDA</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function rot(pt, c, deg) {
+  const a = deg * Math.PI / 180, dx = pt[0] - c[0], dy = pt[1] - c[1];
+  return [c[0] + dx*Math.cos(a) - dy*Math.sin(a), c[1] + dx*Math.sin(a) + dy*Math.cos(a)];
+}
+const skewSlider = document.getElementById('skewSlider'), rotSlider = document.getElementById('rotSlider');
+function draw() {
+  svg.innerHTML = '';
+  const deg = +skewSlider.value, r = +rotSlider.value, W = 285, H = 175;
+  document.getElementById('skewVal').textContent = deg + '°';
+  document.getElementById('rotVal').textContent = r + '°';
+  const dx = H / Math.tan(deg * Math.PI / 180), cx = 280, cy = 170;
+  const A = [cx - W/2 + dx/2, cy - H/2], D = [cx + W/2 + dx/2, cy - H/2];
+  const B = [cx - W/2 - dx/2, cy + H/2], C = [cx + W/2 - dx/2, cy + H/2];
+  const O = [(A[0]+C[0])/2, (A[1]+C[1])/2];
+
+  el('polygon', { points: `${A} ${B} ${C}`, fill: 'rgba(56,189,248,0.45)', stroke: '#0284c7', 'stroke-width': 2.5 });
+  const rA = rot(A, O, r), rC = rot(C, O, r), rD = rot(D, O, r);
+  el('polygon', { points: `${rA} ${rC} ${rD}`, fill: 'rgba(251,146,60,0.38)', stroke: '#ea580c', 'stroke-width': 2.5 });
+  el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#dc2626', 'stroke-width': 3 });
+  for (const [x, y] of [A, B, C, D]) el('circle', { cx: x, cy: y, r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5 });
+  txt(A[0]-14, A[1]-14, 'A'); txt(D[0]+14, D[1]-14, 'D');
+  txt(B[0]-14, B[1]+16, 'B'); txt(C[0]+14, C[1]+16, 'C');
+
+  const AC = (Math.hypot(C[0]-A[0], C[1]-A[1])/40).toFixed(2);
+  const AB = (Math.hypot(B[0]-A[0], B[1]-A[1])/40).toFixed(2);
+  document.getElementById('info').innerHTML = `
+    <div>① <span class="hl">AD = BC</span> = ${(W/40).toFixed(2)}</div>
+    <div>② <span class="hl">AB = CD</span> = ${AB}</div>
+    <div>③ 公共边 <span class="hl">AC = AC</span> = ${AC}</div>
+    <div style="margin-top:4px;font-size:12px;color:#475569;">拖动滑块可将 △CDA 绕 AC 中点旋转 180° 与 △ABC 完全重合</div>
+  `;
+}
+skewSlider.oninput = draw; rotSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

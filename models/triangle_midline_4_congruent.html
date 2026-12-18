@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角形中位线分得四个全等三角形</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #ea580c, #dc2626); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #ea580c; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>三角形中位线分得四个全等三角形</h1>
+    <p>D、E、F 分别为 AB、AC、BC 的中点，三条中位线将 △ABC 分成四个全等的三角形</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 360"></svg></div>
+    <div class="side">
+      <div class="ctrl">
+        <label>顶点 A 横坐标 <span id="axVal">320</span></label>
+        <input type="range" id="axSlider" min="150" max="430" value="320">
+      </div>
+      <div class="ctrl">
+        <label>顶点 A 高度 <span id="ayVal">55</span></label>
+        <input type="range" id="aySlider" min="35" max="140" value="55">
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div><span class="sw" style="background:#ef4444"></span>△ADE ≅ <span class="sw" style="background:#38bdf8"></span>△DBF</div>
+        <div>≅ <span class="sw" style="background:#facc15"></span>△EFD ≅ <span class="sw" style="background:#86efac"></span>△FEC</div>
+        <div class="ans" style="margin-top:4px;">每个小三角形面积 = ¼ S<sub>△ABC</sub></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const mid = (p, q) => [(p[0]+q[0])/2, (p[1]+q[1])/2];
+const dist = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+const axSlider = document.getElementById('axSlider'), aySlider = document.getElementById('aySlider');
+function draw() {
+  svg.innerHTML = '';
+  const A = [+axSlider.value, +aySlider.value], B = [95, 305], C = [465, 305];
+  document.getElementById('axVal').textContent = A[0];
+  document.getElementById('ayVal').textContent = A[1];
+  const D = mid(A, B), E = mid(A, C), F = mid(B, C);
+  el('polygon', { points: `${A} ${D} ${E}`, fill: '#ef4444', stroke: '#1e293b', 'stroke-width': 2 });
+  el('polygon', { points: `${D} ${B} ${F}`, fill: '#38bdf8', stroke: '#1e293b', 'stroke-width': 2 });
+  el('polygon', { points: `${D} ${E} ${F}`, fill: '#fde047', stroke: '#1e293b', 'stroke-width': 2 });
+  el('polygon', { points: `${E} ${F} ${C}`, fill: '#86efac', stroke: '#1e293b', 'stroke-width': 2 });
+  for (const [x, y] of [A, B, C, D, E, F]) el('circle', { cx: x, cy: y, r: 4, fill: '#1e293b', stroke: '#fff', 'stroke-width': 1.2 });
+  txt(A[0], A[1]-18, 'A'); txt(B[0]-18, B[1]+10, 'B'); txt(C[0]+18, C[1]+10, 'C');
+  txt(D[0]-18, D[1]-8, 'D'); txt(E[0]+18, E[1]-8, 'E'); txt(F[0], F[1]+20, 'F');
+  const s = 40;
+  document.getElementById('info').innerHTML = `
+    <div>中位线 = 对应底边一半（SSS 全等）：</div>
+    <div>DE = ½ BC = <strong>${(dist(D,E)/s).toFixed(2)}</strong></div>
+    <div>DF = ½ AC = <strong>${(dist(D,F)/s).toFixed(2)}</strong></div>
+    <div>EF = ½ AB = <strong>${(dist(E,F)/s).toFixed(2)}</strong></div>
+  `;
+}
+axSlider.oninput = draw; aySlider.oninput = draw; draw();
+</script>
+</body>
+</html>

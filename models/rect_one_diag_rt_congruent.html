@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>矩形对角线分两直角三角形全等</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #0284c7; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>矩形对角线分两直角三角形全等</h1>
+    <p>矩形 ABCD 中，一条对角线 AC 将其分为两个全等的直角三角形</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 320"></svg></div>
+    <div class="side">
+      <div class="ctrl">
+        <label>矩形宽度 <span id="wVal">340</span></label>
+        <input type="range" id="wSlider" min="180" max="420" value="340">
+      </div>
+      <div class="ctrl">
+        <label>矩形高度 <span id="hVal">160</span></label>
+        <input type="range" id="hSlider" min="110" max="220" value="160">
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论（HL / SAS / SSS）：</strong></div>
+        <div class="ans">Rt△ABC ≅ Rt△CDA</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+const wSlider = document.getElementById('wSlider'), hSlider = document.getElementById('hSlider');
+function draw() {
+  svg.innerHTML = '';
+  const W = +wSlider.value, H = +hSlider.value;
+  document.getElementById('wVal').textContent = W;
+  document.getElementById('hVal').textContent = H;
+  const x0 = (560 - W)/2, y0 = (320 - H)/2, x1 = x0 + W, y1 = y0 + H;
+  el('polygon', { points: `${x0},${y0} ${x0},${y1} ${x1},${y1}`, fill: '#7dd3fc', stroke: '#0284c7', 'stroke-width': 2.5 });
+  el('polygon', { points: `${x0},${y0} ${x1},${y0} ${x1},${y1}`, fill: '#bae6fd', stroke: '#0284c7', 'stroke-width': 2.5 });
+  el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#dc2626', 'stroke-width': 3 });
+  // Right angles at B and D
+  el('path', { d: `M ${x0+14} ${y1} L ${x0+14} ${y1-14} L ${x0} ${y1-14}`, fill: 'none', stroke: '#1e293b', 'stroke-width': 2 });
+  el('path', { d: `M ${x1-14} ${y0} L ${x1-14} ${y0+14} L ${x1} ${y0+14}`, fill: 'none', stroke: '#1e293b', 'stroke-width': 2 });
+  txt(x0-16, y0-12, 'A'); txt(x1+16, y0-12, 'D');
+  txt(x0-16, y1+14, 'B'); txt(x1+16, y1+14, 'C');
+  const diag = (Math.hypot(W, H)/40).toFixed(2);
+  document.getElementById('info').innerHTML = `
+    <div>∠B = ∠D = <span class="hl">90°</span></div>
+    <div>AB = CD = ${(H/40).toFixed(2)}</div>
+    <div>BC = DA = ${(W/40).toFixed(2)}</div>
+    <div>公共斜边 AC = <span class="hl">${diag}</span></div>
+  `;
+}
+wSlider.oninput = draw; hSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

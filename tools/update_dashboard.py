@@ -135,6 +135,11 @@ BATCH_MAP = {
     'models/parallel_isosceles_bisector.html': '第 23 批',
     'models/bisector_isosceles_parallel.html': '第 23 批',
     'models/isosceles_rt_rotation_sq.html': '第 23 批',
+    'models/parallelogram_two_diag_congruence.html': '第 24 批',
+    'models/parallelogram_one_diag_congruence.html': '第 24 批',
+    'models/triangle_midline_4_congruent.html': '第 24 批',
+    'models/rect_one_diag_rt_congruent.html': '第 24 批',
+    'models/rect_two_diag_4_iso_congruent.html': '第 24 批',
 }
 
 MODEL_KEYWORDS = (

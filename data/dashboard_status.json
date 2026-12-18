@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-18 11:50:34",
+  "generated_at": "2026-12-18 11:55:11",
   "git": {
-    "local_head": "856ee95",
-    "local_head_full": "856ee95812303adf9595ef2c55ce20ad51ed5811",
-    "origin_head": "856ee95",
-    "origin_head_full": "856ee95812303adf9595ef2c55ce20ad51ed5811",
+    "local_head": "913bf5a",
+    "local_head_full": "913bf5a2d8cb83b859740d9824fb76d6cd60209d",
+    "origin_head": "913bf5a",
+    "origin_head_full": "913bf5a2d8cb83b859740d9824fb76d6cd60209d",
     "ahead_count": 0,
     "last_push_status": "success",
     "last_push_note": "第 7-8 批 10 个初中几何模型推送成功"
   },
   "summary": {
     "total_entries": 3706,
-    "generated_models": 121,
-    "pushed_models": 116,
+    "generated_models": 126,
+    "pushed_models": 121,
     "pending_push_models": 5,
-    "candidate_models": 20,
+    "candidate_models": 15,
     "empty_shell": 742,
     "todo_entries": 577,
     "empty_desc": 759
@@ -1133,7 +1133,7 @@
       "model": "models/general_drink_perp_shortest.html",
       "batch": "第 23 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "有一个定点P和动点N在角的一边OA上，在另一边OB上有一个动点M，使PM+MN最小\n作P关于另一边OB的对称点P‘，过P’作PN⊥OA，交OB于点M，P'N=PM+PN ,垂线段最短，则线段和最小"
     },
     {
@@ -1157,7 +1157,7 @@
       "model": "models/parallel_bisector_isosceles.html",
       "batch": "第 23 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "根据平行线间的内错角相等及角平分线分得的两个角相等，可以构成等腰三角形"
     },
     {
@@ -1169,7 +1169,7 @@
       "model": "models/parallel_isosceles_bisector.html",
       "batch": "第 23 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "平行线+等腰三角形可推出角平分线"
     },
     {
@@ -1181,7 +1181,7 @@
       "model": "models/bisector_isosceles_parallel.html",
       "batch": "第 23 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "角平分线+等腰三角形可推出平行线"
     },
     {
@@ -1205,7 +1205,7 @@
       "model": "models/isosceles_rt_rotation_sq.html",
       "batch": "第 23 批",
       "generated": true,
-      "push_state": "uncommitted",
+      "push_state": "pushed",
       "desc": "等腰直角三角形斜边上的一点与直角顶点连接，得到的三条线段满足平方式"
     },
     {
@@ -1257,6 +1257,30 @@
       "desc": "四边形ABCD有一组邻边相等AB=AD且对角互补∠B+∠D=180°，延长CB至点E使BE=CD,根据SAS可证△ADC≌△ABE"
     },
     {
+      "title": "平行四边形中两条对角线相关的全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "平行四边形的性质",
+      "model": "models/parallelogram_two_diag_congruence.html",
+      "batch": "第 24 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行四边形两对角线分得的两组相对的三角形全等"
+    },
+    {
+      "title": "平行四边形中一个对角线相关的全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "平行四边形的性质",
+      "model": "models/parallelogram_one_diag_congruence.html",
+      "batch": "第 24 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "平行四边形一条对角线分得的两个三角形全等"
+    },
+    {
       "title": "平行四边形内的一半模型",
       "stage": "初中",
       "c1": "几何的初步认识",
@@ -1279,6 +1303,42 @@
       "generated": true,
       "push_state": "pushed",
       "desc": "平行四边形外有一动点，四个顶点与动点连接，构成了四三角形，存在特殊的面积关系"
+    },
+    {
+      "title": "三角形中位线分得全等三角形",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "四边形",
+      "c3": "中位线",
+      "model": "models/triangle_midline_4_congruent.html",
+      "batch": "第 24 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "三角形的三条中位线将原三角形分得四个三角形全等"
+    },
+    {
+      "title": "矩形对角线分两直角三角形全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "矩形",
+      "model": "models/rect_one_diag_rt_congruent.html",
+      "batch": "第 24 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "矩形一条对角线将矩形分为两个直角三角形，且这两个直角三角形全等"
+    },
+    {
+      "title": "矩形对角线分四个等腰三角形全等",
+      "stage": "初中",
+      "c1": "几何的初步认识",
+      "c2": "特殊平行四边形",
+      "c3": "矩形",
+      "model": "models/rect_two_diag_4_iso_congruent.html",
+      "batch": "第 24 批",
+      "generated": true,
+      "push_state": "uncommitted",
+      "desc": "矩形两条对角线将矩形分为四个等腰三角形，且相对的两个等腰三角形全等"
     },
     {
       "title": "矩形折叠求线段的一般解法",
@@ -1474,66 +1534,6 @@
     }
   ],
   "candidates": [
-    {
-      "title": "平行四边形中两条对角线相关的全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "平行四边形的性质",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行四边形两对角线分得的两组相对的三角形全等"
-    },
-    {
-      "title": "平行四边形中一个对角线相关的全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "平行四边形的性质",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "平行四边形一条对角线分得的两个三角形全等"
-    },
-    {
-      "title": "三角形中位线分得全等三角形",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "四边形",
-      "c3": "中位线",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "三角形的三条中位线将原三角形分得四个三角形全等"
-    },
-    {
-      "title": "矩形对角线分两直角三角形全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "矩形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "矩形一条对角线将矩形分为两个直角三角形，且这两个直角三角形全等"
-    },
-    {
-      "title": "矩形对角线分四个等腰三角形全等",
-      "stage": "初中",
-      "c1": "几何的初步认识",
-      "c2": "特殊平行四边形",
-      "c3": "矩形",
-      "model": "",
-      "batch": "待制作候选",
-      "generated": false,
-      "push_state": "todo",
-      "desc": "矩形两条对角线将矩形分为四个等腰三角形，且相对的两个等腰三角形全等"
-    },
     {
       "title": "对角线垂直的四边形面积公式",
       "stage": "初中",
@@ -1755,6 +1755,12 @@
   ],
   "recent_commits": [
     {
+      "hash": "913bf5a",
+      "date": "2026-12-18 11:50:34 +0800",
+      "message": "feat: add batch 23 geometry models and colorized static images",
+      "pushed": true
+    },
+    {
       "hash": "856ee95",
       "date": "2026-12-18 11:30:37 +0800",
       "message": "feat: add batch 22 geometry models",
@@ -1836,12 +1842,6 @@
       "hash": "f3a43f3",
       "date": "2026-12-16 14:30:29 +0800",
       "message": "data: 三角形滚动路径问题 换白底配图(image288_v2)",
-      "pushed": true
-    },
-    {
-      "hash": "d4cf2fa",
-      "date": "2026-12-16 14:24:03 +0800",
-      "message": "data: 圆内接四边形的外角等于它的内对角 换白底配图(image283_v2)",
       "pushed": true
     }
   ],

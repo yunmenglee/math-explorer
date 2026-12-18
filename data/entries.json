@@ -24996,7 +24996,8 @@
     "tp": "extend",
     "img": "image245.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallelogram_two_diag_congruence.html"
   },
   {
     "m": "初中",
@@ -25010,7 +25011,8 @@
     "tp": "extend",
     "img": "image246.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/parallelogram_one_diag_congruence.html"
   },
   {
     "m": "初中",
@@ -25096,7 +25098,8 @@
     "tp": "extend",
     "img": "image10_v2.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/triangle_midline_4_congruent.html"
   },
   {
     "m": "初中",
@@ -25138,7 +25141,8 @@
     "tp": "extend",
     "img": "image252.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rect_one_diag_rt_congruent.html"
   },
   {
     "m": "初中",
@@ -25152,7 +25156,8 @@
     "tp": "extend",
     "img": "image253.webp",
     "imt": "",
-    "areas": []
+    "areas": [],
+    "model": "models/rect_two_diag_4_iso_congruent.html"
   },
   {
     "m": "初中",

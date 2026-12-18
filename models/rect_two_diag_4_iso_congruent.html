@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>矩形对角线分四个等腰三角形全等</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .btn-row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>矩形对角线分四个等腰三角形全等</h1>
+    <p>矩形对角线相等且互相平分，OA = OB = OC = OD，分出四个等腰三角形且相对全等</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 320"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="g1Btn" class="active">△AOD≅△COB</button>
+        <button id="g2Btn">△AOB≅△COD</button>
+      </div>
+      <div class="ctrl">
+        <label>矩形宽度 <span id="wVal">340</span></label>
+        <input type="range" id="wSlider" min="180" max="420" value="340">
+      </div>
+      <div class="ctrl">
+        <label>矩形高度 <span id="hVal">160</span></label>
+        <input type="range" id="hSlider" min="110" max="220" value="160">
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论：</strong></div>
+        <div class="ans">△AOD、△BOC、△AOB、△COD 为等腰三角形</div>
+        <div class="ans">△AOD ≅ △COB，△AOB ≅ △COD</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#1e293b', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+function tick(p1, p2) {
+  const mx = (p1[0]+p2[0])/2, my = (p1[1]+p2[1])/2;
+  const dx = p2[0]-p1[0], dy = p2[1]-p1[1], l = Math.hypot(dx, dy);
+  const nx = -dy/l*6, ny = dx/l*6;
+  el('line', { x1: mx-nx, y1: my-ny, x2: mx+nx, y2: my+ny, stroke: '#dc2626', 'stroke-width': 2.2 });
+}
+let group = 1;
+const wSlider = document.getElementById('wSlider'), hSlider = document.getElementById('hSlider');
+function draw() {
+  svg.innerHTML = '';
+  const W = +wSlider.value, H = +hSlider.value;
+  document.getElementById('wVal').textContent = W;
+  document.getElementById('hVal').textContent = H;
+  const x0 = (560-W)/2, y0 = (320-H)/2, x1 = x0+W, y1 = y0+H;
+  const A = [x0, y0], D = [x1, y0], B = [x0, y1], C = [x1, y1], O = [280, 160];
+  el('polygon', { points: `${A} ${B} ${C} ${D}`, fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 2.5 });
+  if (group === 1) {
+    el('polygon', { points: `${A} ${O} ${D}`, fill: 'rgba(234,88,12,0.28)', stroke: '#ea580c', 'stroke-width': 2.2 });
+    el('polygon', { points: `${B} ${O} ${C}`, fill: 'rgba(22,163,74,0.28)', stroke: '#16a34a', 'stroke-width': 2.2 });
+  } else {
+    el('polygon', { points: `${A} ${O} ${B}`, fill: 'rgba(234,88,12,0.28)', stroke: '#ea580c', 'stroke-width': 2.2 });
+    el('polygon', { points: `${C} ${O} ${D}`, fill: 'rgba(22,163,74,0.28)', stroke: '#16a34a', 'stroke-width': 2.2 });
+  }
+  el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#dc2626', 'stroke-width': 2.6 });
+  el('line', { x1: x0, y1: y1, x2: x1, y2: y0, stroke: '#dc2626', 'stroke-width': 2.6 });
+  [A, B, C, D].forEach(P => tick(O, P));
+  el('circle', { cx: O[0], cy: O[1], r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5 });
+  txt(x0-16, y0-12, 'A'); txt(x1+16, y0-12, 'D');
+  txt(x0-16, y1+14, 'B'); txt(x1+16, y1+14, 'C');
+  txt(O[0], O[1]+22, 'O', '#dc2626');
+  const halfDiag = (Math.hypot(W, H)/80).toFixed(2);
+  document.getElementById('info').innerHTML = `
+    <div>对角线相等且互相平分：</div>
+    <div><span class="hl">OA = OB = OC = OD = ${halfDiag}</span></div>
+    <div>因此四个小三角形均为等腰三角形</div>
+  `;
+}
+document.getElementById('g1Btn').onclick = () => { group = 1; g1Btn.classList.add('active'); g2Btn.classList.remove('active'); draw(); };
+document.getElementById('g2Btn').onclick = () => { group = 2; g2Btn.classList.add('active'); g1Btn.classList.remove('active'); draw(); };
+wSlider.oninput = draw; hSlider.oninput = draw; draw();
+</script>
+</body>
+</html>

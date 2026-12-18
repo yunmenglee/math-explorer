@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平行四边形中两条对角线相关的全等</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #1e293b; padding: 14px; }
+  .card { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,0.08); overflow: hidden; }
+  .header { padding: 14px 18px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .header h1 { font-size: 18px; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.92; }
+  .main { display: grid; grid-template-columns: 1fr 270px; }
+  @media (max-width: 740px) { .main { grid-template-columns: 1fr; } }
+  .canvas-wrap { padding: 14px; background: #fafcff; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 560px; height: auto; }
+  .side { padding: 14px 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: #2563eb; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { flex: 1; padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: #334155; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+  .hl { color: #dc2626; font-weight: 700; }
+  .ans { color: #ea580c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>平行四边形中两条对角线相关的全等</h1>
+    <p>平行四边形 ABCD 的两条对角线互相平分，将图形分成两组相对的全等三角形</p>
+  </div>
+  <div class="main">
+    <div class="canvas-wrap"><svg id="scene" viewBox="0 0 560 340"></svg></div>
+    <div class="side">
+      <div class="btn-row">
+        <button id="g1Btn" class="active">上下组 △AOD≅△COB</button>
+        <button id="g2Btn">左右组 △AOB≅△COD</button>
+      </div>
+      <div class="ctrl">
+        <label>倾斜角 <span id="skewVal">68°</span></label>
+        <input type="range" id="skewSlider" min="45" max="125" value="68">
+      </div>
+      <div class="ctrl">
+        <label>底边宽度 <span id="wVal">290</span></label>
+        <input type="range" id="wSlider" min="200" max="340" value="290">
+      </div>
+      <div class="box" id="info"></div>
+      <div class="box">
+        <div><strong>结论（SSS）：</strong></div>
+        <div class="ans">△AOD ≅ △COB</div>
+        <div class="ans">△AOB ≅ △COD</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById('scene'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p = svg) { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) n.setAttribute(k, v); p.appendChild(n); return n; }
+function txt(x, y, s, fill = '#dc2626', size = 16) { const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': '700', 'font-style': 'italic', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = s; return t; }
+let group = 1;
+const skewSlider = document.getElementById('skewSlider'), wSlider = document.getElementById('wSlider');
+function draw() {
+  svg.innerHTML = '';
+  const deg = +skewSlider.value, W = +wSlider.value, H = 175;
+  document.getElementById('skewVal').textContent = deg + '°';
+  document.getElementById('wVal').textContent = W;
+  const dx = H / Math.tan(deg * Math.PI / 180);
+  const cx = 280, cy = 170;
+  const A = [cx - W/2 + dx/2, cy - H/2], D = [cx + W/2 + dx/2, cy - H/2];
+  const B = [cx - W/2 - dx/2, cy + H/2], C = [cx + W/2 - dx/2, cy + H/2];
+  const O = [(A[0]+C[0])/2, (A[1]+C[1])/2];
+
+  // Base fill
+  el('polygon', { points: `${A} ${B} ${C} ${D}`, fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 2.5 });
+  // Highlight congruent pair
+  if (group === 1) {
+    el('polygon', { points: `${A} ${O} ${D}`, fill: 'rgba(234,88,12,0.28)', stroke: '#ea580c', 'stroke-width': 2.5 });
+    el('polygon', { points: `${B} ${O} ${C}`, fill: 'rgba(22,163,74,0.28)', stroke: '#16a34a', 'stroke-width': 2.5 });
+  } else {
+    el('polygon', { points: `${A} ${O} ${B}`, fill: 'rgba(234,88,12,0.28)', stroke: '#ea580c', 'stroke-width': 2.5 });
+    el('polygon', { points: `${C} ${O} ${D}`, fill: 'rgba(22,163,74,0.28)', stroke: '#16a34a', 'stroke-width': 2.5 });
+  }
+  el('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#dc2626', 'stroke-width': 2.6 });
+  el('line', { x1: B[0], y1: B[1], x2: D[0], y2: D[1], stroke: '#dc2626', 'stroke-width': 2.6 });
+  for (const [x, y] of [A, B, C, D, O]) el('circle', { cx: x, cy: y, r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5 });
+  txt(A[0]-14, A[1]-14, 'A'); txt(D[0]+14, D[1]-14, 'D');
+  txt(B[0]-14, B[1]+16, 'B'); txt(C[0]+14, C[1]+16, 'C');
+  txt(O[0], O[1]+20, 'O');
+
+  const OA = (Math.hypot(A[0]-O[0], A[1]-O[1])/40).toFixed(2);
+  const OB = (Math.hypot(B[0]-O[0], B[1]-O[1])/40).toFixed(2);
+  const AB = (Math.hypot(B[0]-A[0], B[1]-A[1])/40).toFixed(2);
+  const AD = (W/40).toFixed(2);
+  document.getElementById('info').innerHTML = `
+    <div>对角线互相平分：</div>
+    <div><span class="hl">OA = OC</span> = ${OA}</div>
+    <div><span class="hl">OB = OD</span> = ${OB}</div>
+    <div>对边相等：<span class="hl">AB = CD</span> = ${AB}，<span class="hl">AD = BC</span> = ${AD}</div>
+  `;
+}
+document.getElementById('g1Btn').onclick = () => { group = 1; g1Btn.classList.add('active'); g2Btn.classList.remove('active'); draw(); };
+document.getElementById('g2Btn').onclick = () => { group = 2; g2Btn.classList.add('active'); g1Btn.classList.remove('active'); draw(); };
+skewSlider.oninput = draw; wSlider.oninput = draw; draw();
+</script>
+</body>
+</html>
